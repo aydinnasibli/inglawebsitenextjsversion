@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     keywords: "dil kursu, IELTS hazırlıq, SAT, preschool, korporativ təlim, tədris proqramları",
 };
 
-export const revalidate = 60;
+export const revalidate = 600;
 
 export default async function ServicesPageRoute() {
     const services = await client.fetch<SanityServiceItem[]>(SERVICES_QUERY);

@@ -49,7 +49,7 @@ export default async function FairPage({ params }: FairPageProps) {
         fair = await client.fetch<SanityFair>(
             FAIR_BY_SLUG_QUERY,
             { slug },
-            { cache: 'force-cache', next: { revalidate: 3600 } }
+            { cache: 'force-cache', next: { revalidate: 600 } }
         );
     } catch (error) {
         console.error('Error fetching fair:', error);

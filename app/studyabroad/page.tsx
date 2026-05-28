@@ -21,11 +21,11 @@ async function getStudyAbroadData() {
         const [countriesData, fairsData] = await Promise.all([
             client.fetch<SanityCountry[]>(COUNTRIES_QUERY, {}, {
                 cache: 'force-cache',
-                next: { revalidate: 3600 },
+                next: { revalidate: 600 },
             }),
             client.fetch<SanityFair[]>(FAIRS_QUERY, {}, {
                 cache: 'force-cache',
-                next: { revalidate: 3600 },
+                next: { revalidate: 600 },
             }),
         ]);
 

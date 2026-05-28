@@ -7,10 +7,10 @@ import { BentoItem } from "@/components/BentoBox";
 import { HomepageNewsData } from "@/types/news";
 
 type CategoryImages = {
-    services?:    { img?: any } | null;
+    services?: { img?: any } | null;
     studyabroad?: { img?: any } | null;
-    preschool?:   { img?: any } | null;
-    training?:    { img?: any } | null;
+    preschool?: { img?: any } | null;
+    training?: { img?: any } | null;
 };
 
 function resolveImg(ref?: any): string | null {
@@ -76,14 +76,14 @@ async function getBentoData(): Promise<BentoItem[]> {
         const cmsBento = await client.fetch<BentoItem[]>(
             HOMEPAGE_BENTO_QUERY,
             {},
-            { cache: 'force-cache', next: { revalidate: 3600 } }
+            { cache: 'force-cache', next: { revalidate: 600 } }
         );
         if (Array.isArray(cmsBento) && cmsBento.length > 0) return cmsBento;
 
         const imgs = await client.fetch<CategoryImages>(
             BENTO_CATEGORY_IMAGES_QUERY,
             {},
-            { cache: 'force-cache', next: { revalidate: 3600 } }
+            { cache: 'force-cache', next: { revalidate: 600 } }
         );
         return buildBentoFromImages(imgs ?? {});
     } catch (error) {
@@ -97,7 +97,7 @@ async function getNewsData(): Promise<HomepageNewsData> {
         const data = await client.fetch<HomepageNewsData>(
             HOMEPAGE_NEWS_QUERY,
             {},
-            { cache: 'force-cache', next: { revalidate: 1800 } }
+            { cache: 'force-cache', next: { revalidate: 600 } }
         );
         return data ?? { featured: null, latest: [] };
     } catch (error) {

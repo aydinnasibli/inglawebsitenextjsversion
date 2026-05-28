@@ -10,7 +10,7 @@ import { postQuery, postSlugsQuery } from '@/sanity/lib/queries'
 import { BlogPost } from '@/types/sanity'
 import { urlFor } from '@/sanity/lib/image'
 
-export const revalidate = 1800
+export const revalidate = 600
 
 interface Props {
     params: Promise<{ slug: string }>
@@ -58,7 +58,7 @@ const portableTextComponents: PortableTextComponents = {
                 <div className="relative w-full h-[400px] my-8 rounded-2xl overflow-hidden shadow-lg border border-slate-200 dark:border-slate-800">
                     <Image
                         src={urlFor(value).url()}
-                        alt={value.alt || ' ' }
+                        alt={value.alt || ' '}
                         fill
                         sizes="100vw"
                         className="object-cover"

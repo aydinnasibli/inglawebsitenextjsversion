@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     keywords: "preschool baku, uşaq bağçası, erkən inkişaf, ingilis dili uşaqlar, 2-6 yaş, ingla preschool",
 };
 
-export const revalidate = 60;
+export const revalidate = 600;
 
 export default async function PreschoolPage() {
     const data = await client.fetch<SanityPreschoolServiceItem[]>(PRESCHOOL_SERVICES_QUERY);

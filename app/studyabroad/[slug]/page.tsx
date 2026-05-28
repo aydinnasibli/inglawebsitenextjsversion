@@ -66,7 +66,7 @@ async function getCountryData(slug: string) {
             { slug },
             {
                 cache: 'force-cache',
-                next: { revalidate: 3600 }
+                next: { revalidate: 600 }
             }
         );
 
@@ -80,7 +80,7 @@ async function getCountryData(slug: string) {
                 { countryId: country._id },
                 {
                     cache: 'force-cache',
-                    next: { revalidate: 3600 }
+                    next: { revalidate: 600 }
                 }
             ),
 

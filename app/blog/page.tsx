@@ -5,7 +5,7 @@ import { postsQuery, categoriesQuery } from '@/sanity/lib/queries'
 import { BlogPost, Category } from '@/types/sanity'
 import BlogClient from './BlogClient'
 
-export const revalidate = 1800
+export const revalidate = 600
 
 export const metadata: Metadata = {
     title: 'Blog | Ingla School',

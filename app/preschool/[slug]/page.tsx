@@ -36,7 +36,7 @@ export default async function PreschoolServicePage({ params }: PageProps) {
         service = await client.fetch<SanityPreschoolServiceItem>(
             PRESCHOOL_SERVICE_BY_SLUG_QUERY,
             { slug },
-            { cache: "force-cache", next: { revalidate: 3600 } }
+            { cache: "force-cache", next: { revalidate: 600 } }
         );
     } catch (error) {
         console.error("Error fetching preschool service:", error);

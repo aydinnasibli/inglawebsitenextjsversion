@@ -23,7 +23,7 @@ export default async function FairsPage() {
         fairs = await client.fetch<SanityFair[]>(
             FAIRS_QUERY,
             {},
-            { cache: 'force-cache', next: { revalidate: 3600 } }
+            { cache: 'force-cache', next: { revalidate: 600 } }
         );
     } catch (error) {
         console.error('Error fetching fairs:', error);
