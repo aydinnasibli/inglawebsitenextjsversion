@@ -8,6 +8,9 @@ import {
     COUNTRY_SLUGS_QUERY
 } from '@/sanity/lib/queries';
 import { SanityCountry, SanityUniversity } from '@/types/study-abroad';
+import { JsonLd, breadcrumbSchema } from '@/lib/structured-data';
+
+export const revalidate = 600;
 
 interface CountryPageProps {
     params: Promise<{
@@ -34,15 +37,16 @@ export async function generateMetadata({ params }: CountryPageProps): Promise<Me
 
         if (!country) {
             return {
-                title: 'Ölkə tapılmadı | Ingla School',
+                title: 'Ölkə tapılmadı',
                 description: 'Axtardığınız ölkə məlumatları tapılmadı.',
             };
         }
 
         return {
-            title: country.seoTitle || `${country.nameAz}də Təhsil | Ingla School`,
+            title: country.seoTitle || `${country.nameAz}də Təhsil`,
             description: country.seoDescription || country.shortDescription,
             keywords: `${country.nameAz}, xaricdə təhsil, universitet, beynəlxalq təhsil`,
+            alternates: { canonical: `/studyabroad/${slug}` },
             openGraph: {
                 title: `${country.nameAz}də Təhsil | Ingla School`,
                 description: country.shortDescription,
@@ -53,7 +57,7 @@ export async function generateMetadata({ params }: CountryPageProps): Promise<Me
     } catch (error) {
         console.error('Error generating metadata:', error);
         return {
-            title: 'Xaricdə Təhsil | Ingla School',
+            title: 'Xaricdə Təhsil',
             description: 'Xaricdə təhsil imkanları haqqında ətraflı məlumat',
         };
     }
@@ -105,9 +109,18 @@ export default async function CountryPage({ params }: CountryPageProps) {
     }
 
     return (
-        <CountryClient
-            initialCountryData={data.country}
-            initialUniversitiesData={data.universities}
-        />
+        <>
+            <JsonLd
+                data={breadcrumbSchema([
+                    { name: 'Ana Səhifə', path: '/' },
+                    { name: 'Xaricdə Təhsil', path: '/studyabroad' },
+                    { name: data.country.nameAz || data.country.name },
+                ])}
+            />
+            <CountryClient
+                initialCountryData={data.country}
+                initialUniversitiesData={data.universities}
+            />
+        </>
     );
 }

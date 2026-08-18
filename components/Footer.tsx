@@ -1,4 +1,3 @@
-"use client";
 import Link from "next/link";
 import Image from "next/image";
 import { MapPin, Phone, Mail, Clock } from 'lucide-react';
@@ -8,14 +7,14 @@ export default function Footer() {
     const currentYear = new Date().getFullYear();
 
     return (
-        <footer className="bg-white dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 py-16 mt-auto">
+        <footer className="bg-white border-t border-slate-200 py-16 mt-auto">
             <div className="max-w-[1200px] mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-12">
                 <div className="flex flex-col gap-6">
                     <div className="flex items-center gap-3">
                         <div>
                             <Image className='h-16 w-auto object-contain' src={Logo} alt='Ingla School Logo' />
                         </div>
-                        <h2 className="text-lg font-bold leading-tight tracking-tight text-slate-900 dark:text-slate-100">Ingla School</h2>
+                        <h2 className="text-lg font-bold leading-tight tracking-tight text-slate-900">Ingla School</h2>
                     </div>
                     <p className="text-sm text-slate-500 leading-relaxed">
                         Uğurlu gələcəyiniz üçün peşəkar təhsil həlləri təqdim edirik.
@@ -29,7 +28,7 @@ export default function Footer() {
                 </div>
 
                 <div>
-                    <h4 className="font-bold mb-6 text-slate-900 dark:text-slate-100">Əsas Səhifələr</h4>
+                    <h4 className="font-bold mb-6 text-slate-900">Əsas Səhifələr</h4>
                     <ul className="flex flex-col gap-4 text-sm text-slate-500">
                         <li><Link className="hover:text-primary transition-colors" href="/services">Tədris İstiqamətləri</Link></li>
                         <li><Link className="hover:text-primary transition-colors" href="/studyabroad">Xaricdə Təhsil</Link></li>
@@ -41,7 +40,7 @@ export default function Footer() {
                 </div>
 
                 <div>
-                    <h4 className="font-bold mb-6 text-slate-900 dark:text-slate-100">Əlaqə Məlumatları</h4>
+                    <h4 className="font-bold mb-6 text-slate-900">Əlaqə Məlumatları</h4>
                     <ul className="flex flex-col gap-4 text-sm text-slate-500">
                         <li className="flex items-start gap-3">
                             <MapPin className="w-4 h-4 text-primary mt-0.5 shrink-0" />
@@ -67,17 +66,17 @@ export default function Footer() {
                 </div>
 
                 <div>
-                    <h4 className="font-bold mb-6 text-slate-900 dark:text-slate-100">İş Saatları</h4>
+                    <h4 className="font-bold mb-6 text-slate-900">İş Saatları</h4>
                     <ul className="flex flex-col gap-4 text-sm text-slate-500">
                         <li className="flex items-center gap-3">
                             <Clock className="w-4 h-4 text-primary" />
                             İş saatı
                         </li>
-                        <li className="flex justify-between items-center p-2 rounded bg-slate-50 dark:bg-slate-900/50">
+                        <li className="flex justify-between items-center p-2 rounded bg-slate-50">
                             <span>Həftəiçi:</span>
                             <span className="text-primary font-medium">09:00 - 21:00</span>
                         </li>
-                        <li className="flex justify-between items-center p-2 rounded bg-slate-50 dark:bg-slate-900/50">
+                        <li className="flex justify-between items-center p-2 rounded bg-slate-50">
                             <span>Bazar:</span>
                             <span className="text-red-500 font-medium">Bağlıdır</span>
                         </li>
@@ -85,7 +84,7 @@ export default function Footer() {
                 </div>
             </div>
 
-            <div className="max-w-[1200px] mx-auto px-6 mt-16 pt-8 border-t border-slate-100 dark:border-slate-900 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-slate-400">
+            <div className="max-w-[1200px] mx-auto px-6 mt-16 pt-8 border-t border-slate-100 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-slate-400">
                 <p>© {currentYear} Ingla School. Bütün hüquqlar qorunur.</p>
                 <div className="flex gap-6">
                     <Link className="hover:text-primary transition-colors" href="/privacy">Məxfilik</Link>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { X, User, Mail, Phone, MessageSquare, Send, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
@@ -41,6 +41,7 @@ export default function RegistrationModal({ isOpen, onClose, serviceTitle }: Reg
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
     const [errorMessage, setErrorMessage] = useState<string>("");
+    const dialogRef = useRef<HTMLDivElement>(null);
 
     const validateForm = (): boolean => {
         const newErrors: FormErrors = {};
@@ -155,6 +156,21 @@ export default function RegistrationModal({ isOpen, onClose, serviceTitle }: Reg
         }
     };
 
+    // Close on Escape and move focus into the dialog when it opens.
+    useEffect(() => {
+        if (!isOpen) return;
+
+        dialogRef.current?.focus();
+
+        const onKeyDown = (event: KeyboardEvent) => {
+            if (event.key === "Escape" && !isSubmitting) {
+                onClose();
+            }
+        };
+        document.addEventListener("keydown", onKeyDown);
+        return () => document.removeEventListener("keydown", onKeyDown);
+    }, [isOpen, isSubmitting, onClose]);
+
     // Don't render if not open
     if (!isOpen) return null;
 
@@ -168,6 +184,11 @@ export default function RegistrationModal({ isOpen, onClose, serviceTitle }: Reg
                 onClick={handleClose}
             >
                 <motion.div
+                    ref={dialogRef}
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="registration-modal-title"
+                    tabIndex={-1}
                     initial={{ opacity: 0, scale: 0.95, y: 20 }}
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.95, y: 20 }}
@@ -178,10 +199,12 @@ export default function RegistrationModal({ isOpen, onClose, serviceTitle }: Reg
                     {/* Header */}
                     <div className="flex items-center justify-between mb-6">
                         <div>
-                            <h2 className="text-2xl font-bold text-yellow-500">Qeydiyyat</h2>
+                            <h2 id="registration-modal-title" className="text-2xl font-bold text-yellow-500">Qeydiyyat</h2>
                             <p className="text-gray-400 text-sm mt-1">{serviceTitle}</p>
                         </div>
                         <button
+                            type="button"
+                            aria-label="Bağla"
                             onClick={handleClose}
                             disabled={isSubmitting}
                             className="text-gray-400 hover:text-white transition-colors p-2 hover:bg-gray-800 rounded-lg disabled:opacity-50"
@@ -195,6 +218,7 @@ export default function RegistrationModal({ isOpen, onClose, serviceTitle }: Reg
                         <motion.div
                             initial={{ opacity: 0, y: -10 }}
                             animate={{ opacity: 1, y: 0 }}
+                            role="status"
                             className="bg-green-900/50 border border-green-700 rounded-lg p-4 mb-6"
                         >
                             <p className="text-green-300 text-sm">
@@ -208,6 +232,7 @@ export default function RegistrationModal({ isOpen, onClose, serviceTitle }: Reg
                         <motion.div
                             initial={{ opacity: 0, y: -10 }}
                             animate={{ opacity: 1, y: 0 }}
+                            role="alert"
                             className="bg-red-900/50 border border-red-700 rounded-lg p-4 mb-6"
                         >
                             <p className="text-red-300 text-sm">
@@ -221,12 +246,16 @@ export default function RegistrationModal({ isOpen, onClose, serviceTitle }: Reg
                         {/* Name and Surname Row */}
                         <div className="grid grid-cols-2 gap-4">
                             <div>
-                                <label className="block text-sm font-medium text-gray-300 mb-2">
-                                    <User className="w-4 h-4 inline mr-2" />
+                                <label htmlFor="registration-name" className="block text-sm font-medium text-gray-300 mb-2">
+                                    <User className="w-4 h-4 inline mr-2" aria-hidden="true" />
                                     Ad *
                                 </label>
                                 <input
+                                    id="registration-name"
+                                    name="name"
                                     type="text"
+                                    aria-invalid={Boolean(errors.name)}
+                                    aria-describedby={errors.name ? "registration-name-error" : undefined}
                                     value={formData.name}
                                     onChange={(e) => handleInputChange('name', e.target.value)}
                                     className={`w-full px-4 py-3 bg-gray-800 border rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-yellow-500 transition-colors ${errors.name ? 'border-red-500' : 'border-gray-600'
@@ -235,17 +264,21 @@ export default function RegistrationModal({ isOpen, onClose, serviceTitle }: Reg
                                     disabled={isSubmitting}
                                 />
                                 {errors.name && (
-                                    <p className="text-red-400 text-xs mt-1">{errors.name}</p>
+                                    <p id="registration-name-error" className="text-red-400 text-xs mt-1">{errors.name}</p>
                                 )}
                             </div>
 
                             <div>
-                                <label className="block text-sm font-medium text-gray-300 mb-2">
-                                    <User className="w-4 h-4 inline mr-2" />
+                                <label htmlFor="registration-surname" className="block text-sm font-medium text-gray-300 mb-2">
+                                    <User className="w-4 h-4 inline mr-2" aria-hidden="true" />
                                     Soyad *
                                 </label>
                                 <input
+                                    id="registration-surname"
+                                    name="surname"
                                     type="text"
+                                    aria-invalid={Boolean(errors.surname)}
+                                    aria-describedby={errors.surname ? "registration-surname-error" : undefined}
                                     value={formData.surname}
                                     onChange={(e) => handleInputChange('surname', e.target.value)}
                                     className={`w-full px-4 py-3 bg-gray-800 border rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-yellow-500 transition-colors ${errors.surname ? 'border-red-500' : 'border-gray-600'
@@ -254,19 +287,23 @@ export default function RegistrationModal({ isOpen, onClose, serviceTitle }: Reg
                                     disabled={isSubmitting}
                                 />
                                 {errors.surname && (
-                                    <p className="text-red-400 text-xs mt-1">{errors.surname}</p>
+                                    <p id="registration-surname-error" className="text-red-400 text-xs mt-1">{errors.surname}</p>
                                 )}
                             </div>
                         </div>
 
                         {/* Phone */}
                         <div>
-                            <label className="block text-sm font-medium text-gray-300 mb-2">
-                                <Phone className="w-4 h-4 inline mr-2" />
+                            <label htmlFor="registration-phone" className="block text-sm font-medium text-gray-300 mb-2">
+                                <Phone className="w-4 h-4 inline mr-2" aria-hidden="true" />
                                 Telefon *
                             </label>
                             <input
+                                id="registration-phone"
+                                name="phone"
                                 type="tel"
+                                aria-invalid={Boolean(errors.phone)}
+                                aria-describedby={errors.phone ? "registration-phone-error" : undefined}
                                 value={formData.phone}
                                 onChange={(e) => handleInputChange('phone', e.target.value)}
                                 className={`w-full px-4 py-3 bg-gray-800 border rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-yellow-500 transition-colors ${errors.phone ? 'border-red-500' : 'border-gray-600'
@@ -275,18 +312,22 @@ export default function RegistrationModal({ isOpen, onClose, serviceTitle }: Reg
                                 disabled={isSubmitting}
                             />
                             {errors.phone && (
-                                <p className="text-red-400 text-xs mt-1">{errors.phone}</p>
+                                <p id="registration-phone-error" className="text-red-400 text-xs mt-1">{errors.phone}</p>
                             )}
                         </div>
 
                         {/* Email */}
                         <div>
-                            <label className="block text-sm font-medium text-gray-300 mb-2">
-                                <Mail className="w-4 h-4 inline mr-2" />
+                            <label htmlFor="registration-email" className="block text-sm font-medium text-gray-300 mb-2">
+                                <Mail className="w-4 h-4 inline mr-2" aria-hidden="true" />
                                 Email *
                             </label>
                             <input
+                                id="registration-email"
+                                name="email"
                                 type="email"
+                                aria-invalid={Boolean(errors.email)}
+                                aria-describedby={errors.email ? "registration-email-error" : undefined}
                                 value={formData.email}
                                 onChange={(e) => handleInputChange('email', e.target.value)}
                                 className={`w-full px-4 py-3 bg-gray-800 border rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-yellow-500 transition-colors ${errors.email ? 'border-red-500' : 'border-gray-600'
@@ -295,17 +336,21 @@ export default function RegistrationModal({ isOpen, onClose, serviceTitle }: Reg
                                 disabled={isSubmitting}
                             />
                             {errors.email && (
-                                <p className="text-red-400 text-xs mt-1">{errors.email}</p>
+                                <p id="registration-email-error" className="text-red-400 text-xs mt-1">{errors.email}</p>
                             )}
                         </div>
 
                         {/* Message */}
                         <div>
-                            <label className="block text-sm font-medium text-gray-300 mb-2">
-                                <MessageSquare className="w-4 h-4 inline mr-2" />
+                            <label htmlFor="registration-message" className="block text-sm font-medium text-gray-300 mb-2">
+                                <MessageSquare className="w-4 h-4 inline mr-2" aria-hidden="true" />
                                 Mesaj *
                             </label>
                             <textarea
+                                id="registration-message"
+                                name="message"
+                                aria-invalid={Boolean(errors.message)}
+                                aria-describedby={errors.message ? "registration-message-error" : undefined}
                                 value={formData.message}
                                 onChange={(e) => handleInputChange('message', e.target.value)}
                                 rows={4}
@@ -315,7 +360,7 @@ export default function RegistrationModal({ isOpen, onClose, serviceTitle }: Reg
                                 disabled={isSubmitting}
                             />
                             {errors.message && (
-                                <p className="text-red-400 text-xs mt-1">{errors.message}</p>
+                                <p id="registration-message-error" className="text-red-400 text-xs mt-1">{errors.message}</p>
                             )}
                         </div>
 

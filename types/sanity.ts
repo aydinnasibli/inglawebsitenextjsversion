@@ -1,4 +1,6 @@
 // types/sanity.ts
+import type { PortableTextBlock } from '@portabletext/types'
+
 export interface SanityImage {
     _type: 'image'
     asset: {
@@ -21,7 +23,7 @@ export interface Author {
         current: string
     }
     image?: SanityImage
-    bio?: any[] // Block content
+    bio?: PortableTextBlock[]
     email?: string
     socialLinks?: {
         twitter?: string
@@ -42,6 +44,7 @@ export interface Category {
 
 export interface BlogPost {
     _id: string
+    _updatedAt?: string
     title: string
     slug: {
         current: string
@@ -51,7 +54,7 @@ export interface BlogPost {
     categories?: Category[]
     publishedAt: string
     excerpt?: string
-    body?: any[] // Block content
+    body?: PortableTextBlock[]
     featured?: boolean
     seo?: {
         title?: string

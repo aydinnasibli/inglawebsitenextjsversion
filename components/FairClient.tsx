@@ -1,9 +1,8 @@
-"use client";
-
 import Image from "next/image";
 import Link from "next/link";
 import { Calendar, MapPin, ArrowRight, GraduationCap, ChevronRight, ExternalLink } from "lucide-react";
 import { PortableText } from "@portabletext/react";
+import { portableTextComponents } from "@/components/portable-text";
 import { urlFor } from "@/sanity/lib/image";
 import { SanityFair } from "@/types/study-abroad";
 
@@ -13,8 +12,8 @@ interface FairClientProps {
 
 const STATUS_CONFIG = {
     upcoming:  { label: "Tezliklə",   classes: "bg-primary/10 text-primary border-primary/20" },
-    ongoing:   { label: "Davam edir", classes: "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950 dark:text-emerald-400 dark:border-emerald-800" },
-    completed: { label: "Tamamlandı", classes: "bg-slate-100 text-slate-500 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700" },
+    ongoing:   { label: "Davam edir", classes: "bg-emerald-50 text-emerald-700 border-emerald-200" },
+    completed: { label: "Tamamlandı", classes: "bg-slate-100 text-slate-500 border-slate-200" },
 };
 
 function formatDateRange(startDate: string, endDate?: string) {
@@ -32,26 +31,6 @@ function formatDateRange(startDate: string, endDate?: string) {
     return `${start.toLocaleDateString("en-US", { day: "numeric", month: "long" })} – ${end.toLocaleDateString("en-US", full)}`;
 }
 
-const portableTextComponents = {
-    block: {
-        normal: ({ children }: any) => (
-            <p className="text-slate-600 dark:text-slate-400 leading-relaxed mb-4">{children}</p>
-        ),
-        h2: ({ children }: any) => (
-            <h2 className="text-xl font-black text-slate-900 dark:text-white mt-8 mb-3">{children}</h2>
-        ),
-        h3: ({ children }: any) => (
-            <h3 className="text-lg font-bold text-slate-900 dark:text-white mt-6 mb-2">{children}</h3>
-        ),
-    },
-    marks: {
-        strong: ({ children }: any) => (
-            <strong className="font-bold text-slate-900 dark:text-white">{children}</strong>
-        ),
-        em: ({ children }: any) => <em className="italic">{children}</em>,
-    },
-};
-
 export default function FairClient({ fair }: FairClientProps) {
     const status = STATUS_CONFIG[fair.status] ?? STATUS_CONFIG.upcoming;
     const coverUrl = fair.coverImage
@@ -59,10 +38,10 @@ export default function FairClient({ fair }: FairClientProps) {
         : "/assets/bg.webp";
 
     return (
-        <div className="flex-1 bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100">
+        <div className="flex-1 bg-background-light text-slate-900">
 
             {/* ── HERO ── */}
-            <div className="relative overflow-hidden bg-slate-900 dark:bg-black">
+            <div className="relative overflow-hidden bg-slate-900">
                 <div className="absolute inset-0">
                     <Image
                         src={coverUrl}
@@ -146,14 +125,14 @@ export default function FairClient({ fair }: FairClientProps) {
                 <div>
                     {fair.fullDescription && fair.fullDescription.length > 0 && (
                         <div className="mb-12">
-                            <h2 className="text-xl font-black text-slate-900 dark:text-white mb-6">Sərgi Haqqında</h2>
+                            <h2 className="text-xl font-black text-slate-900 mb-6">Sərgi Haqqında</h2>
                             <PortableText value={fair.fullDescription} components={portableTextComponents} />
                         </div>
                     )}
 
                     {fair.participatingUniversities && fair.participatingUniversities.length > 0 && (
                         <div>
-                            <h2 className="text-xl font-black text-slate-900 dark:text-white mb-6">
+                            <h2 className="text-xl font-black text-slate-900 mb-6">
                                 İştirak Edən Universitetlər
                                 <span className="ml-2 text-sm font-normal text-slate-400">
                                     ({fair.participatingUniversities.length})
@@ -163,10 +142,10 @@ export default function FairClient({ fair }: FairClientProps) {
                                 {fair.participatingUniversities.map((uni, i) => (
                                     <div
                                         key={i}
-                                        className="flex flex-col items-center gap-3 p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 text-center"
+                                        className="flex flex-col items-center gap-3 p-4 bg-white rounded-2xl border border-slate-100 text-center"
                                     >
                                         {uni.logo ? (
-                                            <div className="w-14 h-14 rounded-xl overflow-hidden bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700 flex items-center justify-center">
+                                            <div className="w-14 h-14 rounded-xl overflow-hidden bg-slate-50 border border-slate-100 flex items-center justify-center">
                                                 <Image
                                                     src={urlFor(uni.logo).width(112).height(112).url()}
                                                     alt={uni.universityName}
@@ -181,7 +160,7 @@ export default function FairClient({ fair }: FairClientProps) {
                                             </div>
                                         )}
                                         <div>
-                                            <p className="text-sm font-bold text-slate-900 dark:text-white leading-snug">
+                                            <p className="text-sm font-bold text-slate-900 leading-snug">
                                                 {uni.universityName}
                                             </p>
                                             {uni.country && (
@@ -197,14 +176,14 @@ export default function FairClient({ fair }: FairClientProps) {
 
                 {/* Sidebar */}
                 <aside className="flex flex-col gap-6">
-                    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 p-6 flex flex-col gap-4">
-                        <h3 className="font-black text-slate-900 dark:text-white text-base">Sərgi Məlumatları</h3>
+                    <div className="bg-white rounded-2xl border border-slate-100 p-6 flex flex-col gap-4">
+                        <h3 className="font-black text-slate-900 text-base">Sərgi Məlumatları</h3>
                         <div className="flex flex-col gap-4">
                             <div className="flex items-start gap-3">
                                 <Calendar className="w-4 h-4 text-primary mt-0.5 shrink-0" />
                                 <div>
                                     <p className="text-xs text-slate-400 uppercase tracking-wide font-semibold mb-0.5">Tarix</p>
-                                    <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">
+                                    <p className="text-sm font-semibold text-slate-700">
                                         {formatDateRange(fair.startDate, fair.endDate)}
                                     </p>
                                 </div>
@@ -213,7 +192,7 @@ export default function FairClient({ fair }: FairClientProps) {
                                 <MapPin className="w-4 h-4 text-primary mt-0.5 shrink-0" />
                                 <div>
                                     <p className="text-xs text-slate-400 uppercase tracking-wide font-semibold mb-0.5">Məkan</p>
-                                    <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">{fair.location}</p>
+                                    <p className="text-sm font-semibold text-slate-700">{fair.location}</p>
                                 </div>
                             </div>
                             {(fair.participatingUniversities?.length ?? 0) > 0 && (
@@ -221,7 +200,7 @@ export default function FairClient({ fair }: FairClientProps) {
                                     <GraduationCap className="w-4 h-4 text-primary mt-0.5 shrink-0" />
                                     <div>
                                         <p className="text-xs text-slate-400 uppercase tracking-wide font-semibold mb-0.5">Universitetlər</p>
-                                        <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">
+                                        <p className="text-sm font-semibold text-slate-700">
                                             {fair.participatingUniversities!.length} iştirakçı
                                         </p>
                                     </div>
@@ -240,7 +219,7 @@ export default function FairClient({ fair }: FairClientProps) {
                         )}
                     </div>
 
-                    <div className="bg-slate-900 dark:bg-black rounded-2xl p-6 flex flex-col gap-3">
+                    <div className="bg-slate-900 rounded-2xl p-6 flex flex-col gap-3">
                         <p className="text-white font-black text-base leading-snug">Sualınız var?</p>
                         <p className="text-slate-400 text-sm leading-relaxed">
                             Mütəxəssislərimiz sizi xaricdə təhsil prosesinin hər addımında müşayiət edir.

@@ -1,4 +1,6 @@
 // types/preschool.ts
+import type { PortableTextBlock } from '@portabletext/types'
+import type { SanityImageSource } from '@sanity/image-url'
 
 export interface SanityPreschoolServiceItem {
     _id: string;
@@ -7,10 +9,10 @@ export interface SanityPreschoolServiceItem {
         current: string;
     };
     shortDescription: string;
-    fullDescription?: any; // Portable Text
-    featuredImage?: any; // Sanity Image
+    fullDescription?: PortableTextBlock[];
+    featuredImage?: SanityImageSource;
     gallery?: {
-        asset: any;
+        asset: SanityImageSource;
         alt?: string;
         caption?: string;
     }[];
@@ -44,7 +46,7 @@ export interface PreschoolServiceItem {
     title: string;
     slug: string;
     shortDescription: string;
-    fullDescription?: any;
+    fullDescription?: PortableTextBlock[];
     featuredImage: string;
     gallery?: {
         url: string;

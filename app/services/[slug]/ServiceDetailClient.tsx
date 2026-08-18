@@ -1,79 +1,26 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
-    AlertCircle, ArrowLeft, Star, Info, ZoomIn, X,
+    ArrowLeft, Star, Info, ZoomIn, X,
     ChevronLeft, ChevronRight, Clock, CreditCard, Calendar,
     ArrowRight, Phone,
 } from 'lucide-react';
-import { PortableText, PortableTextComponents } from '@portabletext/react';
-import { client } from "@/sanity/lib/client";
+import { PortableText } from '@portabletext/react';
+import { portableTextComponents } from '@/components/portable-text';
 import { urlFor } from "@/sanity/lib/image";
-import { SERVICE_BY_SLUG_QUERY } from "@/sanity/lib/queries";
 import { SanityServiceItem, ServiceItem } from "@/types/services";
 import RegistrationModal from "@/components/RegistrationModal";
 
 interface ServiceDetailClientProps {
-    slug: string;
-    initialServiceData?: SanityServiceItem;
+    // The route already calls notFound() when the service is missing, so this is
+    // always present by the time the component renders.
+    initialServiceData: SanityServiceItem;
 }
 
 // Portable text components configuration
-const portableTextComponents: PortableTextComponents = {
-    types: {
-        image: ({ value }) => {
-            if (!value?.asset?._ref) return null;
-            return (
-                <div className="relative w-full h-[400px] my-8 rounded-2xl overflow-hidden shadow-lg border border-slate-200 dark:border-slate-800">
-                    <Image
-                        src={urlFor(value).url()}
-                        alt={value.alt || 'Service Image'}
-                        fill
-                        sizes="100vw"
-                        className="object-cover"
-                    />
-                    {value.caption && (
-                        <div className="absolute bottom-0 left-0 right-0 bg-black/60 p-4 backdrop-blur-sm">
-                            <p className="text-sm text-white text-center">
-                                {value.caption}
-                            </p>
-                        </div>
-                    )}
-                </div>
-            );
-        },
-    },
-    block: {
-        h1: ({ children }) => <h1 className="text-4xl font-bold mt-12 mb-6 text-slate-900 dark:text-white leading-tight">{children}</h1>,
-        h2: ({ children }) => <h2 className="text-3xl font-bold mt-10 mb-5 text-slate-900 dark:text-white leading-tight">{children}</h2>,
-        h3: ({ children }) => <h3 className="text-2xl font-bold mt-8 mb-4 text-slate-900 dark:text-white leading-tight">{children}</h3>,
-        h4: ({ children }) => <h4 className="text-xl font-bold mt-6 mb-3 text-slate-900 dark:text-white leading-tight">{children}</h4>,
-        normal: ({ children }) => <p className="text-slate-600 dark:text-slate-400 mb-6 leading-relaxed text-lg">{children}</p>,
-        blockquote: ({ children }) => (
-            <blockquote className="border-l-4 border-primary pl-6 my-8 italic text-slate-700 dark:text-slate-300 bg-primary/5 py-4 pr-4 rounded-r-lg">
-                {children}
-            </blockquote>
-        ),
-    },
-    list: {
-        bullet: ({ children }) => <ul className="list-disc pl-6 mb-6 space-y-2 text-slate-600 dark:text-slate-400 text-lg marker:text-primary">{children}</ul>,
-        number: ({ children }) => <ol className="list-decimal pl-6 mb-6 space-y-2 text-slate-600 dark:text-slate-400 text-lg marker:text-primary font-bold">{children}</ol>,
-    },
-    marks: {
-        strong: ({ children }) => <strong className="font-bold text-slate-900 dark:text-white">{children}</strong>,
-        em: ({ children }) => <em className="italic">{children}</em>,
-        link: ({ children, value }) => {
-            const rel = !value.href.startsWith('/') ? 'noreferrer noopener' : undefined;
-            return (
-                <a href={value.href} rel={rel} className="text-primary hover:underline font-medium transition-colors">
-                    {children}
-                </a>
-            );
-        },
-    },
-};
 
 // Transform Sanity data to our app's interface
 const transformSanityData = (sanityItem: SanityServiceItem): ServiceItem => {
@@ -97,79 +44,29 @@ const transformSanityData = (sanityItem: SanityServiceItem): ServiceItem => {
     };
 };
 
-export default function ServiceDetailClient({ slug, initialServiceData }: ServiceDetailClientProps) {
-    const [service, setService] = useState<ServiceItem | null>(null);
-    const [isLoading, setIsLoading] = useState(!initialServiceData);
-    const [error, setError] = useState<string | null>(null);
+export default function ServiceDetailClient({ initialServiceData }: ServiceDetailClientProps) {
+    const service = transformSanityData(initialServiceData);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
 
+    const galleryLength = service.gallery?.length ?? 0;
+
+    // Lightbox keyboard controls (Escape to close, arrows to page through).
     useEffect(() => {
-        let isMounted = true;
+        if (lightboxIdx === null) return;
 
-        const loadService = async () => {
-            try {
-                if (initialServiceData && initialServiceData.title) {
-                    if (isMounted) {
-                        setService(transformSanityData(initialServiceData));
-                        setIsLoading(false);
-                    }
-                    return;
-                }
-
-                const data = await client.fetch<SanityServiceItem>(SERVICE_BY_SLUG_QUERY, { slug });
-
-                if (isMounted) {
-                    if (data && data.title) {
-                        setService(transformSanityData(data));
-                    } else {
-                        setError("Xidmət tapılmadı");
-                    }
-                    setIsLoading(false);
-                }
-            } catch (err) {
-                console.error("Error fetching service data:", err);
-                if (isMounted) {
-                    setError("Məlumatları yükləyərkən xəta baş verdi");
-                    setIsLoading(false);
-                }
-            }
+        const onKeyDown = (event: KeyboardEvent) => {
+            if (event.key === "Escape") setLightboxIdx(null);
+            if (event.key === "ArrowLeft") setLightboxIdx((i) => (i === null ? i : Math.max(0, i - 1)));
+            if (event.key === "ArrowRight") setLightboxIdx((i) => (i === null ? i : Math.min(galleryLength - 1, i + 1)));
         };
 
-        loadService();
-
-        return () => {
-            isMounted = false;
-        };
-    }, [initialServiceData, slug]);
-
-    if (isLoading) {
-        return (
-            <div className="flex-1 min-h-screen bg-background-light dark:bg-background-dark flex justify-center items-center">
-                <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-primary"></div>
-            </div>
-        );
-    }
-
-    if (error || !service) {
-        return (
-            <div className="flex-1 min-h-screen bg-background-light dark:bg-background-dark flex flex-col justify-center items-center text-center px-4">
-                <AlertCircle className="w-16 h-16 text-slate-400 mb-6" />
-                <h1 className="text-3xl font-bold text-slate-900 dark:text-white mb-4">
-                    {error || "Səhifə Tapılmadı"}
-                </h1>
-                <p className="text-slate-600 dark:text-slate-400 mb-8">
-                    Axtardığınız xidmət mövcud deyil və ya silinib.
-                </p>
-                <Link href="/services" className="bg-primary text-background-dark px-8 py-3 rounded-lg font-bold hover:brightness-105 transition-all">
-                    Xidmətlərə Qayıt
-                </Link>
-            </div>
-        );
-    }
+        window.addEventListener("keydown", onKeyDown);
+        return () => window.removeEventListener("keydown", onKeyDown);
+    }, [lightboxIdx, galleryLength]);
 
     return (
-        <div className="flex-1 bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 min-h-screen pb-20">
+        <div className="flex-1 bg-background-light text-slate-900 min-h-screen pb-20">
             {/* Hero Section */}
             <div className="relative w-full h-[50vh] md:h-[60vh] bg-slate-900">
                 <Image
@@ -212,18 +109,18 @@ export default function ServiceDetailClient({ slug, initialServiceData }: Servic
 
                 {/* Main Content */}
                 <div className="lg:col-span-2">
-                    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-8 md:p-10 shadow-sm mb-10">
+                    <div className="bg-white border border-slate-200 rounded-2xl p-8 md:p-10 shadow-sm mb-10">
                         <h2 className="text-2xl font-bold mb-6 flex items-center gap-2">
                             <Info className="w-6 h-6 text-primary" />
                             Xidmət Haqqında
                         </h2>
-                        <p className="text-lg text-slate-600 dark:text-slate-400 leading-relaxed mb-8 font-medium">
+                        <p className="text-lg text-slate-600 leading-relaxed mb-8 font-medium">
                             {service.shortDescription}
                         </p>
 
-                        <div className="w-full h-px bg-slate-100 dark:bg-slate-800 my-8"></div>
+                        <div className="w-full h-px bg-slate-100 my-8"></div>
 
-                        <div className="prose prose-lg dark:prose-invert prose-slate max-w-none prose-headings:font-bold prose-a:text-primary hover:prose-a:text-yellow-600 prose-img:rounded-xl">
+                        <div className="prose prose-lg prose-slate max-w-none prose-headings:font-bold prose-a:text-primary hover:prose-a:text-yellow-600 prose-img:rounded-xl">
                             {service.fullDescription ? (
                                 <PortableText
                                     value={service.fullDescription}
@@ -243,8 +140,10 @@ export default function ServiceDetailClient({ slug, initialServiceData }: Servic
                                 {service.gallery.map((img, idx) => (
                                     <button
                                         key={idx}
+                                        type="button"
+                                        aria-label={`${img.alt || service.title} — şəkli böyüt`}
                                         onClick={() => setLightboxIdx(idx)}
-                                        className="relative aspect-video rounded-xl overflow-hidden group border border-slate-200 dark:border-slate-800 cursor-zoom-in"
+                                        className="relative aspect-video rounded-xl overflow-hidden group border border-slate-200 cursor-zoom-in"
                                     >
                                         <Image
                                             src={img.url}
@@ -265,11 +164,16 @@ export default function ServiceDetailClient({ slug, initialServiceData }: Servic
                     {/* Lightbox */}
                     {lightboxIdx !== null && service.gallery && (
                         <div
+                            role="dialog"
+                            aria-modal="true"
+                            aria-label="Qalereya"
                             className="fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4"
                             onClick={() => setLightboxIdx(null)}
                         >
                             {/* Close */}
                             <button
+                                type="button"
+                                aria-label="Bağla"
                                 className="absolute top-4 right-4 text-white bg-white/10 hover:bg-white/20 rounded-full p-2 transition-colors"
                                 onClick={() => setLightboxIdx(null)}
                             >
@@ -279,6 +183,8 @@ export default function ServiceDetailClient({ slug, initialServiceData }: Servic
                             {/* Prev */}
                             {lightboxIdx > 0 && (
                                 <button
+                                    type="button"
+                                    aria-label="Əvvəlki şəkil"
                                     className="absolute left-4 text-white bg-white/10 hover:bg-white/20 rounded-full p-3 transition-colors"
                                     onClick={(e) => { e.stopPropagation(); setLightboxIdx(lightboxIdx - 1); }}
                                 >
@@ -311,6 +217,8 @@ export default function ServiceDetailClient({ slug, initialServiceData }: Servic
                             {/* Next */}
                             {lightboxIdx < service.gallery.length - 1 && (
                                 <button
+                                    type="button"
+                                    aria-label="Növbəti şəkil"
                                     className="absolute right-4 text-white bg-white/10 hover:bg-white/20 rounded-full p-3 transition-colors"
                                     onClick={(e) => { e.stopPropagation(); setLightboxIdx(lightboxIdx + 1); }}
                                 >
@@ -323,7 +231,7 @@ export default function ServiceDetailClient({ slug, initialServiceData }: Servic
 
                 {/* Sidebar */}
                 <div className="lg:col-span-1 lg:sticky lg:top-28 space-y-6">
-                    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
+                    <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
                         <h3 className="text-xl font-bold mb-6">Xidmət Detalları</h3>
 
                         <ul className="space-y-4 mb-8">
@@ -333,7 +241,7 @@ export default function ServiceDetailClient({ slug, initialServiceData }: Servic
                                 </div>
                                 <div>
                                     <p className="text-xs text-slate-500 uppercase font-bold tracking-wider mb-1">Müddət</p>
-                                    <p className="font-medium text-slate-900 dark:text-white">{service.duration}</p>
+                                    <p className="font-medium text-slate-900">{service.duration}</p>
                                 </div>
                             </li>
                             <li className="flex items-start gap-4">
@@ -342,7 +250,7 @@ export default function ServiceDetailClient({ slug, initialServiceData }: Servic
                                 </div>
                                 <div>
                                     <p className="text-xs text-slate-500 uppercase font-bold tracking-wider mb-1">Qiymət</p>
-                                    <p className="font-medium text-slate-900 dark:text-white">{service.priceRange}</p>
+                                    <p className="font-medium text-slate-900">{service.priceRange}</p>
                                 </div>
                             </li>
                             <li className="flex items-start gap-4">
@@ -351,12 +259,13 @@ export default function ServiceDetailClient({ slug, initialServiceData }: Servic
                                 </div>
                                 <div>
                                     <p className="text-xs text-slate-500 uppercase font-bold tracking-wider mb-1">Qrafik</p>
-                                    <p className="font-medium text-slate-900 dark:text-white">{service.scheduleInfo}</p>
+                                    <p className="font-medium text-slate-900">{service.scheduleInfo}</p>
                                 </div>
                             </li>
                         </ul>
 
                         <button
+                            type="button"
                             onClick={() => setIsModalOpen(true)}
                             className="w-full bg-primary text-background-dark py-4 rounded-xl font-bold text-lg hover:brightness-105 transition-all shadow-lg shadow-primary/20 flex justify-center items-center gap-2 cursor-pointer"
                         >
@@ -389,7 +298,6 @@ export default function ServiceDetailClient({ slug, initialServiceData }: Servic
                 isOpen={isModalOpen}
                 onClose={() => setIsModalOpen(false)}
                 serviceTitle={service.title}
-
             />
         </div>
     );

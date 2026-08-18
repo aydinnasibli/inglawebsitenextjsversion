@@ -5,8 +5,7 @@ import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import WhatsAppButton from "@/components/WhatsAppButton";
-import { GoogleAnalytics } from "@next/third-parties/google";
-import { Toaster } from "sonner";
+import { JsonLd } from "@/lib/structured-data";
 
 const lexend = Lexend({
   subsets: ["latin"],
@@ -36,13 +35,11 @@ export const metadata: Metadata = {
     siteName: "Ingla School",
     title: "Ingla School | Azərbaycan",
     description: "Bakıda beynəlxalq standartlarda dil kursları, preschool, xaricdə təhsil və peşəkar təlim mərkəzi.",
-    images: [{ url: "/assets/logoingla.png", width: 800, height: 600, alt: "Ingla School" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Ingla School | Azərbaycan",
     description: "Bakıda beynəlxalq standartlarda dil kursları, preschool, xaricdə təhsil və peşəkar təlim mərkəzi.",
-    images: ["/assets/logoingla.png"],
   },
   robots: {
     index: true,
@@ -57,9 +54,6 @@ export const metadata: Metadata = {
       { url: '/icon.png', type: 'image/png' },
     ],
     shortcut: '/icon.png',
-  },
-  verification: {
-    google: "",
   },
 };
 
@@ -110,21 +104,21 @@ export default function RootLayout({
   return (
     <html lang="az">
       <head>
-        <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify([organizationSchema, websiteSchema]) }}
-        />
+        <JsonLd data={[organizationSchema, websiteSchema]} />
       </head>
       <body
-        className={`${lexend.variable} ${lexend.className} min-h-screen bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 flex flex-col`}
+        className={`${lexend.variable} ${lexend.className} min-h-screen bg-background-light font-display text-slate-900 flex flex-col`}
       >
-        <GoogleAnalytics gaId="G-4680L6LTVN" />
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:rounded-lg focus:bg-slate-900 focus:px-5 focus:py-3 focus:text-sm focus:font-bold focus:text-white"
+        >
+          Əsas məzmuna keç
+        </a>
         <Navbar />
-        <main className="grow flex flex-col">{children}</main>
+        <main id="main-content" tabIndex={-1} className="grow flex flex-col">{children}</main>
         <WhatsAppButton />
         <Footer />
-        <Toaster richColors position="top-right" />
       </body>
     </html>
   );

@@ -1,4 +1,6 @@
-export const newsPost = {
+import { defineType } from 'sanity'
+
+export const newsPost = defineType({
     name: 'news',
     title: 'News',
     type: 'document',
@@ -7,14 +9,14 @@ export const newsPost = {
             name: 'title',
             title: 'Title',
             type: 'string',
-            validation: (Rule: any) => Rule.required(),
+            validation: (Rule) => Rule.required(),
         },
         {
             name: 'slug',
             title: 'Slug',
             type: 'slug',
             options: { source: 'title', maxLength: 96 },
-            validation: (Rule: any) => Rule.required(),
+            validation: (Rule) => Rule.required(),
         },
         {
             name: 'mainImage',
@@ -35,7 +37,7 @@ export const newsPost = {
             name: 'publishedAt',
             title: 'Published At',
             type: 'datetime',
-            validation: (Rule: any) => Rule.required(),
+            validation: (Rule) => Rule.required(),
         },
         {
             name: 'excerpt',
@@ -75,4 +77,4 @@ export const newsPost = {
     preview: {
         select: { title: 'title', media: 'mainImage' },
     },
-}
+})

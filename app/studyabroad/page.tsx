@@ -4,8 +4,11 @@ import { client } from '@/sanity/lib/client';
 import { COUNTRIES_QUERY, FAIRS_QUERY } from '@/sanity/lib/queries';
 import { SanityCountry, SanityFair } from '@/types/study-abroad';
 
+export const revalidate = 600;
+
 export const metadata: Metadata = {
-    title: 'Xaricdə Təhsil | Ingla School',
+    title: 'Xaricdə Təhsil',
+    alternates: { canonical: '/studyabroad' },
     description: 'Dünyanın ən yaxşı universitetlərində təhsil imkanları. Xaricdə təhsil üçün peşəkar məsləhət və tam dəstək.',
     keywords: 'xaricdə təhsil, universitet, beynəlxalq təhsil, təhsil qrantları, study abroad',
     openGraph: {

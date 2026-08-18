@@ -1,5 +1,7 @@
+import { defineType } from 'sanity'
+
 // schemas/blogPost.ts
-export const blogPost = {
+export const blogPost = defineType({
     name: 'post',
     title: 'Blog Post',
     type: 'document',
@@ -8,7 +10,7 @@ export const blogPost = {
             name: 'title',
             title: 'Title',
             type: 'string',
-            validation: (Rule: any) => Rule.required(),
+            validation: (Rule) => Rule.required(),
         },
         {
             name: 'slug',
@@ -18,14 +20,14 @@ export const blogPost = {
                 source: 'title',
                 maxLength: 96,
             },
-            validation: (Rule: any) => Rule.required(),
+            validation: (Rule) => Rule.required(),
         },
         {
             name: 'author',
             title: 'Author',
             type: 'reference',
             to: { type: 'author' },
-            validation: (Rule: any) => Rule.required(),
+            validation: (Rule) => Rule.required(),
         },
         {
             name: 'mainImage',
@@ -52,7 +54,7 @@ export const blogPost = {
             name: 'publishedAt',
             title: 'Published at',
             type: 'datetime',
-            validation: (Rule: any) => Rule.required(),
+            validation: (Rule) => Rule.required(),
         },
         {
             name: 'excerpt',
@@ -114,9 +116,8 @@ export const blogPost = {
             author: 'author.name',
             media: 'mainImage',
         },
-        prepare(selection: any) {
-            const { author } = selection
-            return { ...selection, subtitle: author && `by ${author}` }
+        prepare({ title, author, media }) {
+            return { title, media, subtitle: author ? `by ${author}` : undefined }
         },
     },
-}
+})

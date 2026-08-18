@@ -3,11 +3,15 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Calendar, ArrowLeft } from 'lucide-react'
-import { PortableText, PortableTextComponents } from '@portabletext/react'
+import { PortableText } from '@portabletext/react'
+import { portableTextComponents } from '@/components/portable-text'
 import { client } from '@/sanity/lib/client'
 import { newsBySlugQuery, newsSlugsQuery } from '@/sanity/lib/queries'
 import { NewsPost } from '@/types/news'
 import { urlFor } from '@/sanity/lib/image'
+import { JsonLd, articleSchema, breadcrumbSchema } from '@/lib/structured-data'
+
+export const revalidate = 600
 
 interface Props {
     params: Promise<{ slug: string }>
@@ -27,59 +31,32 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { slug } = await params
     const post = await client.fetch<NewsPost>(newsBySlugQuery, { slug })
     if (!post) return { title: 'Xəbər tapılmadı' }
+    const ogImage = post.mainImage
+        ? urlFor(post.mainImage).width(1200).height(630).url()
+        : undefined
+    const title = post.seo?.title || post.title
+    const description = post.seo?.description || post.excerpt
+
     return {
-        title: post.seo?.title || `${post.title} | Ingla School`,
-        description: post.seo?.description || post.excerpt,
+        title,
+        description,
+        alternates: { canonical: `/news/${slug}` },
         openGraph: {
-            images: post.mainImage ? [urlFor(post.mainImage).url()] : [],
+            type: 'article',
+            title,
+            description,
+            url: `/news/${slug}`,
+            publishedTime: post.publishedAt,
+            modifiedTime: post._updatedAt ?? post.publishedAt,
+            images: ogImage ? [{ url: ogImage, width: 1200, height: 630, alt: post.title }] : [],
+        },
+        twitter: {
+            card: 'summary_large_image',
+            title,
+            description,
+            images: ogImage ? [ogImage] : [],
         },
     }
-}
-
-const portableTextComponents: PortableTextComponents = {
-    types: {
-        image: ({ value }) => {
-            if (!value?.asset?._ref) return null
-            return (
-                <div className="relative w-full h-[400px] my-8 rounded-2xl overflow-hidden shadow-lg border border-slate-200 dark:border-slate-800">
-                    <Image src={urlFor(value).url()} alt={value.alt || ' '} fill sizes="100vw" className="object-cover" />
-                    {value.caption && (
-                        <div className="absolute bottom-0 left-0 right-0 bg-black/60 p-4 backdrop-blur-sm">
-                            <p className="text-sm text-white text-center">{value.caption}</p>
-                        </div>
-                    )}
-                </div>
-            )
-        },
-    },
-    block: {
-        h1: ({ children }) => <h1 className="text-4xl font-bold mt-12 mb-6 text-slate-900 dark:text-white leading-tight">{children}</h1>,
-        h2: ({ children }) => <h2 className="text-3xl font-bold mt-10 mb-5 text-slate-900 dark:text-white leading-tight">{children}</h2>,
-        h3: ({ children }) => <h3 className="text-2xl font-bold mt-8 mb-4 text-slate-900 dark:text-white leading-tight">{children}</h3>,
-        h4: ({ children }) => <h4 className="text-xl font-bold mt-6 mb-3 text-slate-900 dark:text-white leading-tight">{children}</h4>,
-        normal: ({ children }) => <p className="text-slate-600 dark:text-slate-400 mb-6 leading-relaxed text-lg">{children}</p>,
-        blockquote: ({ children }) => (
-            <blockquote className="border-l-4 border-primary pl-6 my-8 italic text-slate-700 dark:text-slate-300 bg-primary/5 py-4 pr-4 rounded-r-lg">
-                {children}
-            </blockquote>
-        ),
-    },
-    list: {
-        bullet: ({ children }) => <ul className="list-disc pl-6 mb-6 space-y-2 text-slate-600 dark:text-slate-400 text-lg marker:text-primary">{children}</ul>,
-        number: ({ children }) => <ol className="list-decimal pl-6 mb-6 space-y-2 text-slate-600 dark:text-slate-400 text-lg marker:text-primary font-bold">{children}</ol>,
-    },
-    marks: {
-        strong: ({ children }) => <strong className="font-bold text-slate-900 dark:text-white">{children}</strong>,
-        em: ({ children }) => <em className="italic">{children}</em>,
-        link: ({ children, value }) => {
-            const rel = !value.href.startsWith('/') ? 'noreferrer noopener' : undefined
-            return (
-                <a href={value.href} rel={rel} className="text-primary hover:underline font-medium transition-colors">
-                    {children}
-                </a>
-            )
-        },
-    },
 }
 
 export default async function NewsPostPage({ params }: Props) {
@@ -89,7 +66,26 @@ export default async function NewsPostPage({ params }: Props) {
     if (!post) notFound()
 
     return (
-        <article className="flex-1 bg-background-light dark:bg-background-dark min-h-screen py-16 px-6 lg:px-40">
+        <>
+            <JsonLd
+                data={[
+                    articleSchema({
+                        type: 'NewsArticle',
+                        headline: post.title,
+                        description: post.excerpt,
+                        path: `/news/${slug}`,
+                        imageUrl: post.mainImage ? urlFor(post.mainImage).width(1200).height(630).url() : undefined,
+                        publishedAt: post.publishedAt,
+                        updatedAt: post._updatedAt,
+                    }),
+                    breadcrumbSchema([
+                        { name: 'Ana Səhifə', path: '/' },
+                        { name: 'Xəbərlər', path: '/news' },
+                        { name: post.title },
+                    ]),
+                ]}
+            />
+        <article className="flex-1 bg-background-light min-h-screen py-16 px-6 lg:px-40">
             <div className="max-w-[800px] mx-auto">
                 <Link
                     href="/news"
@@ -108,11 +104,11 @@ export default async function NewsPostPage({ params }: Props) {
                         ))}
                     </div>
 
-                    <h1 className="text-3xl md:text-4xl lg:text-5xl font-black mb-8 leading-tight tracking-tight text-slate-900 dark:text-white">
+                    <h1 className="text-3xl md:text-4xl lg:text-5xl font-black mb-8 leading-tight tracking-tight text-slate-900">
                         {post.title}
                     </h1>
 
-                    <div className="flex items-center justify-center gap-2 text-slate-500 dark:text-slate-400">
+                    <div className="flex items-center justify-center gap-2 text-slate-500">
                         <Calendar className="w-4 h-4" />
                         <time dateTime={post.publishedAt} className="font-medium text-sm">
                             {new Date(post.publishedAt).toLocaleDateString('az-AZ', {
@@ -125,7 +121,7 @@ export default async function NewsPostPage({ params }: Props) {
                 </header>
 
                 {post.mainImage && (
-                    <div className="relative w-full aspect-video mb-16 rounded-3xl overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-800">
+                    <div className="relative w-full aspect-video mb-16 rounded-3xl overflow-hidden shadow-2xl border border-slate-200">
                         <Image
                             src={urlFor(post.mainImage).width(1200).height(675).url()}
                             alt={post.title}
@@ -139,12 +135,12 @@ export default async function NewsPostPage({ params }: Props) {
                 )}
 
                 {post.body && (
-                    <div className="prose prose-lg dark:prose-invert prose-slate max-w-none prose-headings:font-bold prose-a:text-primary hover:prose-a:text-yellow-600 prose-img:rounded-xl">
+                    <div className="prose prose-lg prose-slate max-w-none prose-headings:font-bold prose-a:text-primary hover:prose-a:text-yellow-600 prose-img:rounded-xl">
                         <PortableText value={post.body} components={portableTextComponents} />
                     </div>
                 )}
 
-                <div className="mt-16 pt-8 border-t border-slate-200 dark:border-slate-800">
+                <div className="mt-16 pt-8 border-t border-slate-200">
                     <Link
                         href="/news"
                         className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-slate-900 rounded-xl font-bold text-sm hover:brightness-105 transition-all"
@@ -154,5 +150,6 @@ export default async function NewsPostPage({ params }: Props) {
                 </div>
             </div>
         </article>
+        </>
     )
 }

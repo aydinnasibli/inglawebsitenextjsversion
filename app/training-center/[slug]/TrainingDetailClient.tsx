@@ -3,21 +3,18 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronRight, Award, BookOpen, ArrowRight, Headphones, User, Clock, BarChart2, Tag, CalendarDays, CalendarX } from 'lucide-react';
+import { ChevronRight, Award, BookOpen, ArrowRight, Headphones, User, Clock, BarChart2, Tag, CalendarDays, CalendarX, type LucideIcon } from 'lucide-react';
 import { PortableText } from "@portabletext/react";
 import { urlFor } from "@/sanity/lib/image";
 import { Training } from "@/types/training";
+import { trainingLevelLabel } from "@/lib/training";
 import RegistrationModal from "@/components/RegistrationModal";
 
 interface TrainingDetailClientProps {
     training: Training;
 }
 
-const levelLabel: Record<string, string> = {
-    beginner: "Başlanğıc",
-    intermediate: "Orta",
-    advanced: "İrəli",
-};
+type DetailRow = { Icon: LucideIcon; label: string; value: string };
 
 export default function TrainingDetailClient({ training }: TrainingDetailClientProps) {
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -30,10 +27,10 @@ export default function TrainingDetailClient({ training }: TrainingDetailClientP
         new Date(d).toLocaleDateString("az-AZ", { year: "numeric", month: "long", day: "numeric" });
 
     return (
-        <div className="flex-1 bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100">
+        <div className="flex-1 bg-background-light text-slate-900">
 
             {/* ── PAGE HEADER ── */}
-            <div className="relative overflow-hidden bg-slate-900 dark:bg-black">
+            <div className="relative overflow-hidden bg-slate-900">
                 {coverUrl && (
                     <>
                         <div className="absolute inset-0">
@@ -66,7 +63,7 @@ export default function TrainingDetailClient({ training }: TrainingDetailClientP
                                 )}
                                 {training.level && (
                                     <span className="px-3 py-1.5 bg-white/10 text-white text-xs font-bold rounded-full">
-                                        {levelLabel[training.level] ?? training.level}
+                                        {trainingLevelLabel(training.level)}
                                     </span>
                                 )}
                             </div>
@@ -93,21 +90,21 @@ export default function TrainingDetailClient({ training }: TrainingDetailClientP
                     {/* Left: content */}
                     <div className="lg:col-span-2 flex flex-col gap-10">
                         {training.content && training.content.length > 0 ? (
-                            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm p-8">
+                            <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-8">
                                 <div className="flex items-center gap-3 mb-6">
                                     <div className="size-10 rounded-xl bg-primary/10 flex items-center justify-center">
                                         <BookOpen className="w-5 h-5 text-primary" />
                                     </div>
-                                    <h2 className="font-black text-slate-900 dark:text-white text-xl">Təlim Məzmunu</h2>
+                                    <h2 className="font-black text-slate-900 text-xl">Təlim Məzmunu</h2>
                                 </div>
-                                <div className="prose prose-slate dark:prose-invert max-w-none text-slate-700 dark:text-slate-300 leading-relaxed">
+                                <div className="prose prose-slate max-w-none text-slate-700 leading-relaxed">
                                     <PortableText value={training.content} />
                                 </div>
                             </div>
                         ) : (
-                            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm p-12 text-center">
-                                <BookOpen className="w-12 h-12 text-slate-300 dark:text-slate-700 mb-4 mx-auto" />
-                                <h3 className="font-bold text-slate-600 dark:text-slate-400 mb-2">Məzmun tezliklə əlavə ediləcək</h3>
+                            <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-12 text-center">
+                                <BookOpen className="w-12 h-12 text-slate-300 mb-4 mx-auto" />
+                                <h3 className="font-bold text-slate-600 mb-2">Məzmun tezliklə əlavə ediləcək</h3>
                                 <p className="text-sm text-slate-500">Bu təlim haqqında ətraflı məlumat üçün bizimlə əlaqə saxlayın.</p>
                             </div>
                         )}
@@ -116,25 +113,25 @@ export default function TrainingDetailClient({ training }: TrainingDetailClientP
                     {/* Right: details + CTA */}
                     <div className="flex flex-col gap-6">
                         {/* Details card */}
-                        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm overflow-hidden">
-                            <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-800">
+                        <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+                            <div className="px-6 py-4 border-b border-slate-100">
                                 <p className="text-primary font-bold text-xs uppercase tracking-widest">Məlumatlar</p>
-                                <h3 className="font-black text-slate-900 dark:text-white">Təlim Detalları</h3>
+                                <h3 className="font-black text-slate-900">Təlim Detalları</h3>
                             </div>
                             <div className="px-6 py-5 flex flex-col gap-4">
-                                {[
-                                    training.instructor  && { Icon: User,          label: "İnstruktor",       value: training.instructor },
-                                    training.duration    && { Icon: Clock,         label: "Müddət",           value: training.duration },
-                                    training.level       && { Icon: BarChart2,     label: "Səviyyə",          value: levelLabel[training.level] ?? training.level },
-                                    training.category    && { Icon: Tag,           label: "Kateqoriya",       value: training.category },
-                                    training.startDate   && { Icon: CalendarDays,  label: "Başlama Tarixi",   value: formatDate(training.startDate) },
-                                    training.endDate     && { Icon: CalendarX,     label: "Bitmə Tarixi",     value: formatDate(training.endDate) },
-                                ].filter(Boolean).map((row: any) => (
+                                {([
+                                    ...(training.instructor ? [{ Icon: User,         label: "İnstruktor",     value: training.instructor }] : []),
+                                    ...(training.duration   ? [{ Icon: Clock,        label: "Müddət",         value: training.duration }] : []),
+                                    ...(training.level      ? [{ Icon: BarChart2,    label: "Səviyyə",        value: trainingLevelLabel(training.level) ?? training.level }] : []),
+                                    ...(training.category   ? [{ Icon: Tag,          label: "Kateqoriya",     value: training.category }] : []),
+                                    ...(training.startDate  ? [{ Icon: CalendarDays, label: "Başlama Tarixi", value: formatDate(training.startDate) }] : []),
+                                    ...(training.endDate    ? [{ Icon: CalendarX,    label: "Bitmə Tarixi",   value: formatDate(training.endDate) }] : []),
+                                ] satisfies DetailRow[]).map((row) => (
                                     <div key={row.label} className="flex gap-3">
                                         <row.Icon className="w-4 h-4 text-primary shrink-0 mt-0.5" />
                                         <div>
                                             <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wide">{row.label}</p>
-                                            <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">{row.value}</p>
+                                            <p className="text-sm font-semibold text-slate-800">{row.value}</p>
                                         </div>
                                     </div>
                                 ))}
@@ -153,7 +150,7 @@ export default function TrainingDetailClient({ training }: TrainingDetailClientP
                         {/* Contact fallback */}
                         <Link
                             href="/contact"
-                            className="w-full py-3.5 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 rounded-xl font-bold text-sm hover:border-primary hover:text-primary transition-colors flex items-center justify-center gap-2"
+                            className="w-full py-3.5 border border-slate-200 text-slate-700 rounded-xl font-bold text-sm hover:border-primary hover:text-primary transition-colors flex items-center justify-center gap-2"
                         >
                             <Headphones className="w-4 h-4" />
                             Sual vermək istəyirəm

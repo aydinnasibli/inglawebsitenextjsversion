@@ -1,5 +1,3 @@
-"use client";
-
 import Image from "next/image";
 import Link from "next/link";
 import { Calendar, MapPin, ArrowRight, GraduationCap } from "lucide-react";
@@ -12,8 +10,8 @@ interface FairsSectionProps {
 
 const STATUS_CONFIG = {
     upcoming: { label: "Tezliklə", classes: "bg-primary/10 text-primary border-primary/20" },
-    ongoing:  { label: "Davam edir", classes: "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950 dark:text-emerald-400 dark:border-emerald-800" },
-    completed:{ label: "Tamamlandı", classes: "bg-slate-100 text-slate-500 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700" },
+    ongoing:  { label: "Davam edir", classes: "bg-emerald-50 text-emerald-700 border-emerald-200" },
+    completed:{ label: "Tamamlandı", classes: "bg-slate-100 text-slate-500 border-slate-200" },
 };
 
 function formatDateRange(startDate: string, endDate?: string) {
@@ -31,17 +29,17 @@ export default function FairsSection({ fairs }: FairsSectionProps) {
     if (!fairs.length) return null;
 
     return (
-        <section className="py-16 md:py-20 bg-white dark:bg-slate-900">
+        <section className="py-16 md:py-20 bg-white">
             <div className="max-w-[1200px] mx-auto px-6 md:px-10">
 
                 {/* Header */}
                 <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-12">
                     <div>
                         <p className="text-primary font-bold text-sm uppercase tracking-widest mb-2">Tədbirlər</p>
-                        <h2 className="text-2xl md:text-3xl font-black text-slate-900 dark:text-white">
+                        <h2 className="text-2xl md:text-3xl font-black text-slate-900">
                             Universitetlər Sərgiləri
                         </h2>
-                        <p className="text-slate-500 dark:text-slate-400 text-sm mt-2 max-w-lg">
+                        <p className="text-slate-500 text-sm mt-2 max-w-lg">
                             Xarici universitetlərin nümayəndələri ilə birbaşa görüşün, suallarınıza cavab alın.
                         </p>
                     </div>
@@ -66,10 +64,10 @@ export default function FairsSection({ fairs }: FairsSectionProps) {
                             <Link
                                 key={fair._id}
                                 href={`/studyabroad/fairs/${fair.slug.current}`}
-                                className="group flex flex-col bg-background-light dark:bg-slate-950 rounded-2xl overflow-hidden border border-slate-100 dark:border-slate-800 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
+                                className="group flex flex-col bg-background-light rounded-2xl overflow-hidden border border-slate-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
                             >
                                 {/* Cover image */}
-                                <div className="relative h-48 overflow-hidden bg-slate-100 dark:bg-slate-800">
+                                <div className="relative h-48 overflow-hidden bg-slate-100">
                                     <Image
                                         src={imageUrl}
                                         alt={fair.name}
@@ -103,28 +101,28 @@ export default function FairsSection({ fairs }: FairsSectionProps) {
                                         </span>
                                     </div>
 
-                                    <h3 className="text-base font-black text-slate-900 dark:text-white group-hover:text-primary transition-colors leading-snug">
+                                    <h3 className="text-base font-black text-slate-900 group-hover:text-primary transition-colors leading-snug">
                                         {fair.name}
                                     </h3>
 
                                     {/* Location */}
-                                    <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+                                    <div className="flex items-center gap-1.5 text-xs text-slate-500">
                                         <MapPin className="w-3.5 h-3.5 text-primary shrink-0" />
                                         {fair.location}
                                     </div>
 
                                     {fair.shortDescription && (
-                                        <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed">
+                                        <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed">
                                             {fair.shortDescription}
                                         </p>
                                     )}
 
                                     {/* University logo strip */}
                                     {fair.participatingUniversities && fair.participatingUniversities.length > 0 && (
-                                        <div className="flex items-center gap-2 flex-wrap mt-auto pt-3 border-t border-slate-100 dark:border-slate-800">
+                                        <div className="flex items-center gap-2 flex-wrap mt-auto pt-3 border-t border-slate-100">
                                             {fair.participatingUniversities.slice(0, 4).map((uni, i) =>
                                                 uni.logo ? (
-                                                    <div key={i} className="w-8 h-8 rounded-lg overflow-hidden bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 shrink-0">
+                                                    <div key={i} className="w-8 h-8 rounded-lg overflow-hidden bg-white border border-slate-100 shrink-0">
                                                         <Image
                                                             src={urlFor(uni.logo).width(64).height(64).url()}
                                                             alt={uni.universityName}
@@ -151,7 +149,7 @@ export default function FairsSection({ fairs }: FairsSectionProps) {
                                     )}
 
                                     {!fair.participatingUniversities?.length && (
-                                        <div className="mt-auto pt-3 border-t border-slate-100 dark:border-slate-800 flex justify-end">
+                                        <div className="mt-auto pt-3 border-t border-slate-100 flex justify-end">
                                             <span className="flex items-center gap-1 text-xs font-bold text-primary group-hover:gap-2 transition-all">
                                                 Ətraflı <ArrowRight className="w-3.5 h-3.5" />
                                             </span>

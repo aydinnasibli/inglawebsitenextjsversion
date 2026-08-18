@@ -7,49 +7,19 @@ import {
     ChevronRight, ChevronLeft, Baby, Star, Info, CheckCircle2,
     PlayCircle, Trophy, Check, ZoomIn, X, ArrowRight,
     ClipboardList, Phone, Mail, Gamepad2, CreditCard, Calendar, Clock,
+    type LucideIcon,
 } from 'lucide-react';
-import { PortableText, PortableTextComponents } from "@portabletext/react";
+import { PortableText } from "@portabletext/react";
+import { portableTextComponents } from "@/components/portable-text";
 import { urlFor } from "@/sanity/lib/image";
 import { SanityPreschoolServiceItem, PreschoolServiceItem } from "@/types/preschool";
 import RegistrationModal from "@/components/RegistrationModal";
 
 interface Props {
-    slug: string;
     initialData: SanityPreschoolServiceItem;
 }
 
-const portableTextComponents: PortableTextComponents = {
-    types: {
-        image: ({ value }) => {
-            if (!value?.asset?._ref) return null;
-            return (
-                <div className="relative w-full h-[400px] my-8 rounded-2xl overflow-hidden shadow-lg border border-slate-200 dark:border-slate-800">
-                    <Image src={urlFor(value).url()} alt={value.alt || ""} fill sizes="100vw" className="object-cover" />
-                </div>
-            );
-        },
-    },
-    block: {
-        h1: ({ children }) => <h1 className="text-4xl font-bold mt-12 mb-6 text-slate-900 dark:text-white leading-tight">{children}</h1>,
-        h2: ({ children }) => <h2 className="text-3xl font-bold mt-10 mb-5 text-slate-900 dark:text-white leading-tight">{children}</h2>,
-        h3: ({ children }) => <h3 className="text-2xl font-bold mt-8 mb-4 text-slate-900 dark:text-white leading-tight">{children}</h3>,
-        normal: ({ children }) => <p className="text-slate-600 dark:text-slate-400 mb-6 leading-relaxed text-lg">{children}</p>,
-        blockquote: ({ children }) => (
-            <blockquote className="border-l-4 border-primary pl-6 my-8 italic text-slate-700 dark:text-slate-300 bg-primary/5 py-4 pr-4 rounded-r-lg">{children}</blockquote>
-        ),
-    },
-    list: {
-        bullet: ({ children }) => <ul className="list-disc pl-6 mb-6 space-y-2 text-slate-600 dark:text-slate-400 text-lg marker:text-primary">{children}</ul>,
-        number: ({ children }) => <ol className="list-decimal pl-6 mb-6 space-y-2 text-slate-600 dark:text-slate-400 text-lg">{children}</ol>,
-    },
-    marks: {
-        strong: ({ children }) => <strong className="font-bold text-slate-900 dark:text-white">{children}</strong>,
-        em: ({ children }) => <em className="italic">{children}</em>,
-        link: ({ children, value }) => (
-            <a href={value?.href} rel="noreferrer noopener" className="text-primary hover:underline font-medium">{children}</a>
-        ),
-    },
-};
+type DetailRow = { Icon: LucideIcon; label: string; value: string };
 
 function transform(s: SanityPreschoolServiceItem): PreschoolServiceItem {
     return {
@@ -58,7 +28,7 @@ function transform(s: SanityPreschoolServiceItem): PreschoolServiceItem {
         slug: s.slug?.current || "",
         shortDescription: s.shortDescription,
         fullDescription: s.fullDescription,
-        featuredImage: (s.featuredImage && s.featuredImage.asset) ? urlFor(s.featuredImage).width(1200).height(800).quality(90).url() : "/assets/bg.webp",
+        featuredImage: s.featuredImage ? urlFor(s.featuredImage).width(1200).height(800).quality(90).url() : "/assets/bg.webp",
         gallery: s.gallery
             ?.filter(img => img && img.asset)
             .map(img => ({
@@ -88,7 +58,7 @@ export default function PreschoolDetailClient({ initialData }: Props) {
     const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
 
     return (
-        <div className="flex-1 bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 min-h-screen pb-20">
+        <div className="flex-1 bg-background-light text-slate-900 min-h-screen pb-20">
 
             {/* ── PAGE HEADER ── */}
             <div className="relative w-full h-[50vh] md:h-[60vh] bg-slate-900">
@@ -141,20 +111,20 @@ export default function PreschoolDetailClient({ initialData }: Props) {
                 <div className="lg:col-span-2 flex flex-col gap-10">
 
                     {/* About */}
-                    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-8 md:p-10 shadow-sm">
+                    <div className="bg-white border border-slate-200 rounded-2xl p-8 md:p-10 shadow-sm">
                         <h2 className="text-2xl font-bold mb-6 flex items-center gap-2">
                             <Info className="w-6 h-6 text-primary" />
                             Xidmət Haqqında
                         </h2>
                         {service.shortDescription && (
-                            <p className="text-lg text-slate-600 dark:text-slate-400 leading-relaxed mb-8 font-medium">
+                            <p className="text-lg text-slate-600 leading-relaxed mb-8 font-medium">
                                 {service.shortDescription}
                             </p>
                         )}
                         {service.fullDescription && (
                             <>
-                                <div className="w-full h-px bg-slate-100 dark:bg-slate-800 my-8" />
-                                <div className="prose prose-lg dark:prose-invert prose-slate max-w-none prose-headings:font-bold prose-a:text-primary">
+                                <div className="w-full h-px bg-slate-100 my-8" />
+                                <div className="prose prose-lg prose-slate max-w-none prose-headings:font-bold prose-a:text-primary">
                                     <PortableText value={service.fullDescription} components={portableTextComponents} />
                                 </div>
                             </>
@@ -163,7 +133,7 @@ export default function PreschoolDetailClient({ initialData }: Props) {
 
                     {/* Key Features */}
                     {service.keyFeatures && service.keyFeatures.length > 0 && (
-                        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-8 shadow-sm">
+                        <div className="bg-white border border-slate-200 rounded-2xl p-8 shadow-sm">
                             <h2 className="text-2xl font-bold mb-6 flex items-center gap-2">
                                 <CheckCircle2 className="w-6 h-6 text-primary" />
                                 Əsas Xüsusiyyətlər
@@ -173,7 +143,7 @@ export default function PreschoolDetailClient({ initialData }: Props) {
                                     <div key={i} className="flex gap-4 p-4 bg-primary/5 rounded-xl border border-primary/10">
                                         <Star className="w-5 h-5 text-primary fill-primary shrink-0 mt-0.5" />
                                         <div>
-                                            <p className="font-bold text-slate-900 dark:text-white text-sm">{f.feature}</p>
+                                            <p className="font-bold text-slate-900 text-sm">{f.feature}</p>
                                             {f.description && <p className="text-xs text-slate-500 mt-1 leading-relaxed">{f.description}</p>}
                                         </div>
                                     </div>
@@ -184,17 +154,17 @@ export default function PreschoolDetailClient({ initialData }: Props) {
 
                     {/* Activities */}
                     {service.activities && service.activities.length > 0 && (
-                        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-8 shadow-sm">
+                        <div className="bg-white border border-slate-200 rounded-2xl p-8 shadow-sm">
                             <h2 className="text-2xl font-bold mb-6 flex items-center gap-2">
                                 <Gamepad2 className="w-6 h-6 text-primary" />
                                 Fəaliyyətlər
                             </h2>
                             <div className="flex flex-col gap-3">
                                 {service.activities.map((a, i) => (
-                                    <div key={i} className="flex gap-4 p-5 rounded-xl border-l-4 border-primary bg-slate-50 dark:bg-slate-800/50">
+                                    <div key={i} className="flex gap-4 p-5 rounded-xl border-l-4 border-primary bg-slate-50">
                                         <PlayCircle className="w-5 h-5 text-primary shrink-0 mt-0.5" />
                                         <div>
-                                            <p className="font-bold text-slate-900 dark:text-white text-sm">{a.activity}</p>
+                                            <p className="font-bold text-slate-900 text-sm">{a.activity}</p>
                                             {a.description && <p className="text-xs text-slate-500 mt-1 leading-relaxed">{a.description}</p>}
                                         </div>
                                     </div>
@@ -205,7 +175,7 @@ export default function PreschoolDetailClient({ initialData }: Props) {
 
                     {/* Learning Outcomes */}
                     {service.learningOutcomes && service.learningOutcomes.length > 0 && (
-                        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-8 shadow-sm">
+                        <div className="bg-white border border-slate-200 rounded-2xl p-8 shadow-sm">
                             <h2 className="text-2xl font-bold mb-6 flex items-center gap-2">
                                 <Trophy className="w-6 h-6 text-primary" />
                                 Öyrənmə Nəticələri
@@ -214,7 +184,7 @@ export default function PreschoolDetailClient({ initialData }: Props) {
                                 {service.learningOutcomes.map((o, i) => (
                                     <div key={i} className="flex items-start gap-3">
                                         <Check className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-                                        <p className="text-sm text-slate-700 dark:text-slate-300">{o}</p>
+                                        <p className="text-sm text-slate-700">{o}</p>
                                     </div>
                                 ))}
                             </div>
@@ -230,7 +200,7 @@ export default function PreschoolDetailClient({ initialData }: Props) {
                                     <button
                                         key={idx}
                                         onClick={() => setLightboxIdx(idx)}
-                                        className="relative aspect-video rounded-xl overflow-hidden group border border-slate-200 dark:border-slate-800 cursor-zoom-in"
+                                        className="relative aspect-video rounded-xl overflow-hidden group border border-slate-200 cursor-zoom-in"
                                     >
                                         <Image src={img.url} alt={img.alt || `Gallery ${idx + 1}`} fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw" className="object-cover group-hover:scale-105 transition-transform duration-500" />
                                         <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">
@@ -270,22 +240,22 @@ export default function PreschoolDetailClient({ initialData }: Props) {
                 <div className="lg:col-span-1 lg:sticky lg:top-28 space-y-6">
 
                     {/* Details card */}
-                    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
+                    <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
                         <h3 className="text-xl font-bold mb-6">Xidmət Detalları</h3>
                         <ul className="space-y-4 mb-8">
-                            {[
-                                service.duration && { Icon: Clock, label: "Müddət", value: service.duration },
-                                service.targetAgeGroup && { Icon: Baby, label: "Yaş Qrupu", value: service.targetAgeGroup },
-                                service.priceRange && { Icon: CreditCard, label: "Qiymət", value: service.priceRange },
-                                service.scheduleInfo && { Icon: Calendar, label: "Qrafik", value: service.scheduleInfo },
-                            ].filter(Boolean).map((item: any) => (
+                            {([
+                                ...(service.duration       ? [{ Icon: Clock,      label: "Müddət",    value: service.duration }] : []),
+                                ...(service.targetAgeGroup ? [{ Icon: Baby,       label: "Yaş Qrupu", value: service.targetAgeGroup }] : []),
+                                ...(service.priceRange     ? [{ Icon: CreditCard, label: "Qiymət",    value: service.priceRange }] : []),
+                                ...(service.scheduleInfo   ? [{ Icon: Calendar,   label: "Qrafik",    value: service.scheduleInfo }] : []),
+                            ] satisfies DetailRow[]).map((item) => (
                                 <li key={item.label} className="flex items-start gap-4">
                                     <div className="size-10 rounded-full bg-primary/10 flex items-center justify-center text-primary shrink-0">
                                         <item.Icon className="w-5 h-5" />
                                     </div>
                                     <div>
                                         <p className="text-xs text-slate-500 uppercase font-bold tracking-wider mb-1">{item.label}</p>
-                                        <p className="font-medium text-slate-900 dark:text-white">{item.value}</p>
+                                        <p className="font-medium text-slate-900">{item.value}</p>
                                     </div>
                                 </li>
                             ))}
@@ -301,14 +271,14 @@ export default function PreschoolDetailClient({ initialData }: Props) {
 
                     {/* Requirements */}
                     {service.requirements && service.requirements.length > 0 && (
-                        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
+                        <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
                             <h3 className="text-lg font-bold mb-4 flex items-center gap-2">
                                 <ClipboardList className="w-5 h-5 text-primary" />
                                 Tələblər
                             </h3>
                             <ul className="flex flex-col gap-2">
                                 {service.requirements.map((r, i) => (
-                                    <li key={i} className="flex items-start gap-2 text-sm text-slate-600 dark:text-slate-400">
+                                    <li key={i} className="flex items-start gap-2 text-sm text-slate-600">
                                         <CheckCircle2 className="w-4 h-4 text-primary shrink-0 mt-0.5" />
                                         {r}
                                     </li>

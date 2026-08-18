@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Calendar } from "lucide-react";
+import { ArrowRight, Calendar, ImageIcon } from "lucide-react";
 import { urlFor } from "@/sanity/lib/image";
 import { HomepageNewsData, NewsPost } from "@/types/news";
 
@@ -12,9 +12,9 @@ function formatDate(dateString: string) {
     });
 }
 
-function CategoryBadge({ title, color }: { title: string; color?: string }) {
+function CategoryBadge({ title }: { title: string }) {
     return (
-        <span className="inline-block px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest bg-primary/15 text-slate-900 dark:text-primary">
+        <span className="inline-block px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest bg-primary/15 text-slate-900">
             {title}
         </span>
     );
@@ -41,15 +41,15 @@ function BigNewsCard({ post }: { post: NewsPost }) {
             {/* Top badges */}
             <div className="absolute top-4 left-4 flex flex-wrap gap-1.5">
                 {post.categories?.map((cat) => (
-                    <CategoryBadge key={cat._id} title={cat.title} color={cat.color} />
+                    <CategoryBadge key={cat._id} title={cat.title} />
                 ))}
             </div>
 
             {/* Bottom content */}
             <div className="relative mt-auto p-6 flex flex-col gap-3">
-                <h2 className="text-xl md:text-2xl font-black text-white leading-snug group-hover:text-primary transition-colors line-clamp-3">
+                <h3 className="text-xl md:text-2xl font-black text-white leading-snug group-hover:text-primary transition-colors line-clamp-3">
                     {post.title}
-                </h2>
+                </h3>
                 {post.excerpt && (
                     <p className="text-sm text-slate-300 line-clamp-2 leading-relaxed">
                         {post.excerpt}
@@ -73,10 +73,10 @@ function SmallNewsCard({ post }: { post: NewsPost }) {
     return (
         <Link
             href={`/news/${post.slug.current}`}
-            className="group flex gap-3 p-3 rounded-xl bg-white dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700 hover:border-primary hover:shadow-md transition-all"
+            className="group flex gap-3 p-3 rounded-xl bg-white border border-slate-100 hover:border-primary hover:shadow-md transition-all"
         >
             {/* Thumbnail */}
-            <div className="relative w-20 h-16 rounded-lg overflow-hidden shrink-0 bg-slate-100 dark:bg-slate-700">
+            <div className="relative w-20 h-16 rounded-lg overflow-hidden shrink-0 bg-slate-100">
                 {post.mainImage ? (
                     <Image
                         src={urlFor(post.mainImage).width(160).height(128).quality(80).url()}
@@ -87,7 +87,7 @@ function SmallNewsCard({ post }: { post: NewsPost }) {
                     />
                 ) : (
                     <div className="w-full h-full flex items-center justify-center">
-                        <span className="material-symbols-outlined text-slate-300 text-2xl">image</span>
+                        <ImageIcon className="w-6 h-6 text-slate-300" aria-hidden="true" />
                     </div>
                 )}
             </div>
@@ -101,7 +101,7 @@ function SmallNewsCard({ post }: { post: NewsPost }) {
                         </span>
                     ))}
                 </div>
-                <p className="text-sm font-bold text-slate-900 dark:text-white line-clamp-2 leading-snug group-hover:text-primary transition-colors">
+                <p className="text-sm font-bold text-slate-900 line-clamp-2 leading-snug group-hover:text-primary transition-colors">
                     {post.title}
                 </p>
                 <div className="flex items-center gap-1 text-slate-400 text-[10px] mt-1">
@@ -127,10 +127,8 @@ export default function FeaturedNewsHero({ data }: FeaturedNewsHeroProps) {
         .filter((p) => p._id !== heroPost._id)
         .slice(0, 3);
 
-    if (latest.length === 0) return null;
-
     return (
-        <section className="relative bg-background-light dark:bg-background-dark overflow-hidden">
+        <section className="relative bg-background-light overflow-hidden">
             {/* Subtle grid pattern */}
             <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffd90009_1px,transparent_1px),linear-gradient(to_bottom,#ffd90009_1px,transparent_1px)] bg-size-[44px_44px] pointer-events-none" />
             <div className="absolute -top-32 -left-32 w-[400px] h-[400px] bg-primary/5 rounded-full blur-3xl pointer-events-none" />
@@ -140,13 +138,13 @@ export default function FeaturedNewsHero({ data }: FeaturedNewsHeroProps) {
                 {/* Section label */}
                 <div className="flex items-center justify-between mb-6">
                     <div className="flex items-center gap-3">
-                        <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-xs font-bold uppercase tracking-widest text-slate-800 dark:text-primary">
-                            <span className="relative flex h-2 w-2">
+                        <h2 className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-xs font-bold uppercase tracking-widest text-slate-800">
+                            <span className="relative flex h-2 w-2" aria-hidden="true">
                                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
                                 <span className="relative inline-flex rounded-full h-2 w-2 bg-primary" />
                             </span>
                             Son Xəbərlər
-                        </span>
+                        </h2>
                     </div>
                     <Link
                         href="/news"
@@ -171,7 +169,7 @@ export default function FeaturedNewsHero({ data }: FeaturedNewsHeroProps) {
                             {sideItems.length < 3 && (
                                 <Link
                                     href="/news"
-                                    className="flex-1 flex items-center justify-center rounded-xl border-2 border-dashed border-slate-200 dark:border-slate-700 hover:border-primary transition-colors text-sm font-semibold text-slate-400 dark:text-slate-500 hover:text-primary py-6"
+                                    className="flex-1 flex items-center justify-center rounded-xl border-2 border-dashed border-slate-200 hover:border-primary transition-colors text-sm font-semibold text-slate-400 hover:text-primary py-6"
                                 >
                                     Bütün xəbərləri gör →
                                 </Link>

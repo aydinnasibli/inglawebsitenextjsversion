@@ -3,12 +3,14 @@ import { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { ArrowLeft, User, CalendarDays } from 'lucide-react'
-import { PortableText, PortableTextComponents } from '@portabletext/react'
+import { ArrowLeft, CalendarDays, User } from 'lucide-react'
+import { PortableText } from '@portabletext/react'
+import { portableTextComponents } from '@/components/portable-text'
 import { client } from '@/sanity/lib/client'
 import { postQuery, postSlugsQuery } from '@/sanity/lib/queries'
 import { BlogPost } from '@/types/sanity'
 import { urlFor } from '@/sanity/lib/image'
+import { JsonLd, articleSchema, breadcrumbSchema } from '@/lib/structured-data'
 
 export const revalidate = 600
 
@@ -28,11 +30,8 @@ export async function generateStaticParams() {
     }
 }
 
-export async function generateMetadata(
-    { params }: Props
-): Promise<Metadata> {
-    const resolvedParams = await params;
-    const slug = resolvedParams.slug;
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+    const { slug } = await params
     const post = await client.fetch<BlogPost>(postQuery, { slug })
 
     if (!post) {
@@ -41,76 +40,35 @@ export async function generateMetadata(
         }
     }
 
+    const ogImage = post.mainImage
+        ? urlFor(post.mainImage).width(1200).height(630).url()
+        : undefined
+
     return {
         title: post.title,
         description: post.excerpt,
+        alternates: { canonical: `/blog/${slug}` },
         openGraph: {
-            images: post.mainImage ? [urlFor(post.mainImage).url()] : [],
+            type: 'article',
+            title: post.title,
+            description: post.excerpt,
+            url: `/blog/${slug}`,
+            publishedTime: post.publishedAt,
+            modifiedTime: post._updatedAt ?? post.publishedAt,
+            authors: post.author?.name ? [post.author.name] : undefined,
+            images: ogImage ? [{ url: ogImage, width: 1200, height: 630, alt: post.title }] : [],
+        },
+        twitter: {
+            card: 'summary_large_image',
+            title: post.title,
+            description: post.excerpt,
+            images: ogImage ? [ogImage] : [],
         },
     }
 }
 
-const portableTextComponents: PortableTextComponents = {
-    types: {
-        image: ({ value }) => {
-            if (!value?.asset?._ref) return null
-            return (
-                <div className="relative w-full h-[400px] my-8 rounded-2xl overflow-hidden shadow-lg border border-slate-200 dark:border-slate-800">
-                    <Image
-                        src={urlFor(value).url()}
-                        alt={value.alt || ' '}
-                        fill
-                        sizes="100vw"
-                        className="object-cover"
-                    />
-                    {value.caption && (
-                        <div className="absolute bottom-0 left-0 right-0 bg-black/60 p-4 backdrop-blur-sm">
-                            <p className="text-sm text-white text-center">
-                                {value.caption}
-                            </p>
-                        </div>
-                    )}
-                </div>
-            )
-        },
-    },
-    block: {
-        h1: ({ children }) => <h1 className="text-4xl font-bold mt-12 mb-6 text-slate-900 dark:text-white leading-tight">{children}</h1>,
-        h2: ({ children }) => <h2 className="text-3xl font-bold mt-10 mb-5 text-slate-900 dark:text-white leading-tight">{children}</h2>,
-        h3: ({ children }) => <h3 className="text-2xl font-bold mt-8 mb-4 text-slate-900 dark:text-white leading-tight">{children}</h3>,
-        h4: ({ children }) => <h4 className="text-xl font-bold mt-6 mb-3 text-slate-900 dark:text-white leading-tight">{children}</h4>,
-        normal: ({ children }) => <p className="text-slate-600 dark:text-slate-400 mb-6 leading-relaxed text-lg">{children}</p>,
-        blockquote: ({ children }) => (
-            <blockquote className="border-l-4 border-primary pl-6 my-8 italic text-slate-700 dark:text-slate-300 bg-primary/5 py-4 pr-4 rounded-r-lg">
-                {children}
-            </blockquote>
-        ),
-    },
-    list: {
-        bullet: ({ children }) => <ul className="list-disc pl-6 mb-6 space-y-2 text-slate-600 dark:text-slate-400 text-lg marker:text-primary">{children}</ul>,
-        number: ({ children }) => <ol className="list-decimal pl-6 mb-6 space-y-2 text-slate-600 dark:text-slate-400 text-lg marker:text-primary font-bold">{children}</ol>,
-    },
-    marks: {
-        strong: ({ children }) => <strong className="font-bold text-slate-900 dark:text-white">{children}</strong>,
-        em: ({ children }) => <em className="italic">{children}</em>,
-        link: ({ children, value }) => {
-            const rel = !value.href.startsWith('/') ? 'noreferrer noopener' : undefined
-            return (
-                <a
-                    href={value.href}
-                    rel={rel}
-                    className="text-primary hover:underline font-medium transition-colors"
-                >
-                    {children}
-                </a>
-            )
-        },
-    },
-}
-
 export default async function BlogPostPage({ params }: Props) {
-    const resolvedParams = await params;
-    const slug = resolvedParams.slug;
+    const { slug } = await params
     const post = await client.fetch<BlogPost>(postQuery, { slug })
 
     if (!post) {
@@ -118,13 +76,33 @@ export default async function BlogPostPage({ params }: Props) {
     }
 
     return (
-        <article className="flex-1 bg-background-light dark:bg-background-dark min-h-screen py-16 px-6 lg:px-40">
+        <>
+            <JsonLd
+                data={[
+                    articleSchema({
+                        type: 'BlogPosting',
+                        headline: post.title,
+                        description: post.excerpt,
+                        path: `/blog/${slug}`,
+                        imageUrl: post.mainImage ? urlFor(post.mainImage).width(1200).height(630).url() : undefined,
+                        publishedAt: post.publishedAt,
+                        updatedAt: post._updatedAt,
+                        authorName: post.author?.name,
+                    }),
+                    breadcrumbSchema([
+                        { name: 'Ana Səhifə', path: '/' },
+                        { name: 'Blog', path: '/blog' },
+                        { name: post.title },
+                    ]),
+                ]}
+            />
+        <article className="flex-1 bg-background-light min-h-screen py-16 px-6 lg:px-40">
             <div className="max-w-[800px] mx-auto">
                 <Link
                     href="/blog"
                     className="inline-flex items-center text-sm font-medium text-slate-500 hover:text-primary transition-colors mb-10 group"
                 >
-                    <span className="material-symbols-outlined mr-2 group-hover:-translate-x-1 transition-transform">arrow_back</span>
+                    <ArrowLeft className="w-4 h-4 mr-2 group-hover:-translate-x-1 transition-transform" aria-hidden="true" />
                     Bloqa Qayıt
                 </Link>
 
@@ -140,11 +118,11 @@ export default async function BlogPostPage({ params }: Props) {
                         ))}
                     </div>
 
-                    <h1 className="text-4xl md:text-5xl lg:text-6xl font-black mb-8 leading-tight tracking-tight text-slate-900 dark:text-white">
+                    <h1 className="text-4xl md:text-5xl lg:text-6xl font-black mb-8 leading-tight tracking-tight text-slate-900">
                         {post.title}
                     </h1>
 
-                    <div className="flex items-center justify-center gap-6 text-slate-500 dark:text-slate-400">
+                    <div className="flex items-center justify-center gap-6 text-slate-500">
                         {post.author && (
                             <div className="flex items-center gap-3">
                                 {post.author.image ? (
@@ -156,16 +134,16 @@ export default async function BlogPostPage({ params }: Props) {
                                         className="rounded-full ring-2 ring-primary/20"
                                     />
                                 ) : (
-                                    <div className="size-10 rounded-full bg-slate-200 dark:bg-slate-800 flex items-center justify-center text-slate-400">
-                                        <span className="material-symbols-outlined text-xl">person</span>
+                                    <div className="size-10 rounded-full bg-slate-200 flex items-center justify-center text-slate-400">
+                                        <User className="w-5 h-5" aria-hidden="true" />
                                     </div>
                                 )}
-                                <span className="font-medium text-slate-700 dark:text-slate-300">{post.author.name}</span>
+                                <span className="font-medium text-slate-700">{post.author.name}</span>
                             </div>
                         )}
-                        <span className="hidden md:inline text-slate-300 dark:text-slate-700">•</span>
+                        <span className="hidden md:inline text-slate-300">•</span>
                         <div className="flex items-center gap-2">
-                            <span className="material-symbols-outlined text-xl">calendar_today</span>
+                            <CalendarDays className="w-5 h-5" aria-hidden="true" />
                             <time dateTime={post.publishedAt} className="font-medium">
                                 {new Date(post.publishedAt).toLocaleDateString('az-AZ', {
                                     year: 'numeric',
@@ -178,7 +156,7 @@ export default async function BlogPostPage({ params }: Props) {
                 </header>
 
                 {post.mainImage && (
-                    <div className="relative w-full aspect-video mb-16 rounded-3xl overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-800">
+                    <div className="relative w-full aspect-video mb-16 rounded-3xl overflow-hidden shadow-2xl border border-slate-200">
                         <Image
                             src={urlFor(post.mainImage).width(1200).height(675).url()}
                             alt={post.title}
@@ -191,7 +169,7 @@ export default async function BlogPostPage({ params }: Props) {
                     </div>
                 )}
 
-                <div className="prose prose-lg dark:prose-invert prose-slate max-w-none prose-headings:font-bold prose-a:text-primary hover:prose-a:text-yellow-600 prose-img:rounded-xl">
+                <div className="prose prose-lg prose-slate max-w-none prose-headings:font-bold prose-a:text-primary hover:prose-a:text-yellow-600 prose-img:rounded-xl">
                     <PortableText
                         value={post.body ?? []}
                         components={portableTextComponents}
@@ -199,8 +177,8 @@ export default async function BlogPostPage({ params }: Props) {
                 </div>
 
                 {post.author?.bio && (
-                    <div className="mt-20 pt-10 border-t border-slate-200 dark:border-slate-800">
-                        <div className="flex flex-col md:flex-row items-center md:items-start gap-6 bg-slate-50 dark:bg-slate-900/50 p-8 rounded-2xl">
+                    <div className="mt-20 pt-10 border-t border-slate-200">
+                        <div className="flex flex-col md:flex-row items-center md:items-start gap-6 bg-slate-50 p-8 rounded-2xl">
                             {post.author.image ? (
                                 <Image
                                     src={urlFor(post.author.image).width(100).height(100).url()}
@@ -210,15 +188,15 @@ export default async function BlogPostPage({ params }: Props) {
                                     className="rounded-full ring-4 ring-primary/20"
                                 />
                             ) : (
-                                <div className="size-24 rounded-full bg-slate-200 dark:bg-slate-800 flex items-center justify-center text-slate-400">
-                                    <span className="material-symbols-outlined text-4xl">person</span>
+                                <div className="size-24 rounded-full bg-slate-200 flex items-center justify-center text-slate-400">
+                                    <User className="w-10 h-10" aria-hidden="true" />
                                 </div>
                             )}
                             <div className="text-center md:text-left">
-                                <h3 className="text-xl font-bold mb-2 text-slate-900 dark:text-white">
+                                <h3 className="text-xl font-bold mb-2 text-slate-900">
                                     {post.author.name}
                                 </h3>
-                                <div className="text-slate-600 dark:text-slate-400 text-sm leading-relaxed">
+                                <div className="text-slate-600 text-sm leading-relaxed">
                                     <PortableText value={post.author.bio} />
                                 </div>
                             </div>
@@ -227,5 +205,6 @@ export default async function BlogPostPage({ params }: Props) {
                 )}
             </div>
         </article>
+        </>
     )
 }

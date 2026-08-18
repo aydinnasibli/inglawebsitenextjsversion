@@ -3,7 +3,7 @@
 import { useState, useMemo } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Calendar, ArrowRight } from "lucide-react";
+import { ArrowRight, Calendar, Newspaper, Search, X } from "lucide-react";
 import { NewsPost, NewsCategory } from "@/types/news";
 import { urlFor } from "@/sanity/lib/image";
 
@@ -53,14 +53,14 @@ export default function NewsClient({ posts, categories }: NewsClientProps) {
     const activeCategory = categories.find((c) => c._id === selectedCategory);
 
     return (
-        <div className="flex-1 bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100">
+        <div className="flex-1 bg-background-light text-slate-900">
 
             {/* Page header */}
-            <div className="border-b border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900">
+            <div className="border-b border-slate-100 bg-white">
                 <div className="max-w-7xl mx-auto px-6 py-10">
                     <p className="text-primary font-bold text-sm uppercase tracking-widest mb-2">Ingla School</p>
-                    <h1 className="text-3xl md:text-4xl font-black text-slate-900 dark:text-white mb-2">Xəbərlər</h1>
-                    <p className="text-slate-500 dark:text-slate-400 text-sm max-w-xl">
+                    <h1 className="text-3xl md:text-4xl font-black text-slate-900 mb-2">Xəbərlər</h1>
+                    <p className="text-slate-500 text-sm max-w-xl">
                         Məktəbimizin son xəbərləri, tədbirlər, nailiyyətlər və elanlar.
                     </p>
                 </div>
@@ -69,14 +69,16 @@ export default function NewsClient({ posts, categories }: NewsClientProps) {
             <div className="max-w-7xl mx-auto px-6 py-8">
 
                 {/* Search + category filter */}
-                <div className="flex flex-col md:flex-row gap-4 mb-8 sticky top-[73px] bg-background-light/90 dark:bg-background-dark/90 backdrop-blur-sm py-4 z-40 border-b border-slate-100 dark:border-slate-800">
+                <div className="flex flex-col md:flex-row gap-4 mb-8 sticky top-[73px] bg-background-light/90 backdrop-blur-sm py-4 z-40 border-b border-slate-100">
                     <div className="flex-1 min-w-0">
                         <div className="flex w-full items-stretch rounded-xl h-11 shadow-sm">
-                            <div className="flex items-center justify-center pl-4 rounded-l-xl bg-white dark:bg-slate-800 border-y border-l border-slate-200 dark:border-slate-700">
-                                <span className="material-symbols-outlined text-slate-400 text-[20px]">search</span>
+                            <div className="flex items-center justify-center pl-4 rounded-l-xl bg-white border-y border-l border-slate-200">
+                                <Search className="w-5 h-5 text-slate-400" aria-hidden="true" />
                             </div>
                             <input
-                                className="flex w-full min-w-0 flex-1 rounded-r-xl text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-primary border-y border-r border-l-0 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 h-full placeholder:text-slate-400 px-4 text-sm outline-none"
+                                type="search"
+                                aria-label="Xəbər axtar"
+                                className="flex w-full min-w-0 flex-1 rounded-r-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary border-y border-r border-l-0 border-slate-200 bg-white h-full placeholder:text-slate-400 px-4 text-sm outline-none"
                                 placeholder="Xəbər axtar..."
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -90,11 +92,11 @@ export default function NewsClient({ posts, categories }: NewsClientProps) {
                             className={`flex h-9 shrink-0 items-center gap-1.5 rounded-full px-4 text-sm font-medium transition-all ${
                                 selectedCategory === null
                                     ? "bg-primary text-slate-900 font-bold shadow"
-                                    : "bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-primary"
+                                    : "bg-white border border-slate-200 text-slate-700 hover:border-primary"
                             }`}
                         >
                             Hamısı
-                            <span className={`text-xs rounded-full px-1.5 py-0.5 ${selectedCategory === null ? "bg-slate-900/10" : "bg-slate-100 dark:bg-slate-700"}`}>
+                            <span className={`text-xs rounded-full px-1.5 py-0.5 ${selectedCategory === null ? "bg-slate-900/10" : "bg-slate-100"}`}>
                                 {posts.length}
                             </span>
                         </button>
@@ -111,11 +113,11 @@ export default function NewsClient({ posts, categories }: NewsClientProps) {
                                     className={`flex h-9 shrink-0 items-center gap-1.5 rounded-full px-4 text-sm font-medium transition-all ${
                                         isActive
                                             ? "bg-primary text-slate-900 font-bold shadow"
-                                            : "bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-primary"
+                                            : "bg-white border border-slate-200 text-slate-700 hover:border-primary"
                                     }`}
                                 >
                                     {cat.title}
-                                    <span className={`text-xs rounded-full px-1.5 py-0.5 ${isActive ? "bg-slate-900/10" : "bg-slate-100 dark:bg-slate-700"}`}>
+                                    <span className={`text-xs rounded-full px-1.5 py-0.5 ${isActive ? "bg-slate-900/10" : "bg-slate-100"}`}>
                                         {count}
                                     </span>
                                 </button>
@@ -132,15 +134,15 @@ export default function NewsClient({ posts, categories }: NewsClientProps) {
                             <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-primary/10 text-primary text-sm font-semibold rounded-full">
                                 {activeCategory.title}
                                 <button onClick={() => setSelectedCategory(null)}>
-                                    <span className="material-symbols-outlined text-[14px] leading-none">close</span>
+                                    <X className="w-3.5 h-3.5" aria-hidden="true" />
                                 </button>
                             </span>
                         )}
                         {searchQuery && (
-                            <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-sm font-semibold rounded-full">
+                            <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-slate-100 text-slate-700 text-sm font-semibold rounded-full">
                                 &ldquo;{searchQuery}&rdquo;
                                 <button onClick={() => setSearchQuery("")}>
-                                    <span className="material-symbols-outlined text-[14px] leading-none">close</span>
+                                    <X className="w-3.5 h-3.5" aria-hidden="true" />
                                 </button>
                             </span>
                         )}
@@ -151,7 +153,7 @@ export default function NewsClient({ posts, categories }: NewsClientProps) {
                 {/* Empty state */}
                 {filteredPosts.length === 0 && (
                     <div className="flex flex-col items-center justify-center py-24 gap-4">
-                        <span className="material-symbols-outlined text-slate-300 dark:text-slate-700 text-7xl">newspaper</span>
+                        <Newspaper className="w-16 h-16 text-slate-300" aria-hidden="true" />
                         <p className="text-slate-500 text-lg font-medium">Xəbər tapılmadı</p>
                         <button
                             onClick={() => { setSelectedCategory(null); setSearchQuery(""); }}
@@ -169,7 +171,7 @@ export default function NewsClient({ posts, categories }: NewsClientProps) {
                             <section className="mb-10">
                                 <Link
                                     href={`/news/${featuredPost.slug.current}`}
-                                    className="group relative overflow-hidden rounded-2xl bg-white dark:bg-slate-800 shadow-xl lg:flex h-auto lg:h-80 hover:shadow-2xl transition-all duration-300 block border border-slate-100 dark:border-slate-700"
+                                    className="group relative overflow-hidden rounded-2xl bg-white shadow-xl lg:flex h-auto lg:h-80 hover:shadow-2xl transition-all duration-300 block border border-slate-100"
                                 >
                                     <div className="lg:w-2/5 overflow-hidden h-56 lg:h-auto relative">
                                         {featuredPost.mainImage ? (
@@ -181,15 +183,15 @@ export default function NewsClient({ posts, categories }: NewsClientProps) {
                                                 className="object-cover transition-transform duration-500 group-hover:scale-105"
                                             />
                                         ) : (
-                                            <div className="w-full h-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center">
-                                                <span className="material-symbols-outlined text-slate-400 text-6xl">newspaper</span>
+                                            <div className="w-full h-full bg-slate-200 flex items-center justify-center">
+                                                <Newspaper className="w-14 h-14 text-slate-400" aria-hidden="true" />
                                             </div>
                                         )}
                                     </div>
                                     <div className="lg:w-3/5 p-7 flex flex-col justify-center">
                                         <div className="flex items-center gap-2 mb-3 flex-wrap">
                                             {featuredPost.categories?.map((cat) => (
-                                                <span key={cat._id} className="px-2.5 py-1 bg-primary/15 text-slate-900 dark:text-primary text-xs font-bold rounded-full uppercase tracking-wider">
+                                                <span key={cat._id} className="px-2.5 py-1 bg-primary/15 text-slate-900 text-xs font-bold rounded-full uppercase tracking-wider">
                                                     {cat.title}
                                                 </span>
                                             ))}
@@ -202,7 +204,7 @@ export default function NewsClient({ posts, categories }: NewsClientProps) {
                                             {featuredPost.title}
                                         </h3>
                                         {featuredPost.excerpt && (
-                                            <p className="text-slate-500 dark:text-slate-400 text-sm line-clamp-2 mb-4">
+                                            <p className="text-slate-500 text-sm line-clamp-2 mb-4">
                                                 {featuredPost.excerpt}
                                             </p>
                                         )}
@@ -217,7 +219,7 @@ export default function NewsClient({ posts, categories }: NewsClientProps) {
                         {/* Grid */}
                         {gridPosts.length > 0 && (
                             <section>
-                                <h2 className="text-lg font-bold text-slate-900 dark:text-white mb-5">
+                                <h2 className="text-lg font-bold text-slate-900 mb-5">
                                     {activeCategory
                                         ? `${activeCategory.title} (${gridPosts.length})`
                                         : searchQuery
@@ -229,9 +231,9 @@ export default function NewsClient({ posts, categories }: NewsClientProps) {
                                         <Link
                                             href={`/news/${post.slug.current}`}
                                             key={post._id}
-                                            className="flex flex-col bg-white dark:bg-slate-800 rounded-xl overflow-hidden shadow-sm hover:shadow-lg transition-all border border-slate-100 dark:border-slate-700 group"
+                                            className="flex flex-col bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-lg transition-all border border-slate-100 group"
                                         >
-                                            <div className="h-44 overflow-hidden relative shrink-0 bg-slate-100 dark:bg-slate-700">
+                                            <div className="h-44 overflow-hidden relative shrink-0 bg-slate-100">
                                                 {post.mainImage ? (
                                                     <Image
                                                         src={urlFor(post.mainImage).width(600).height(400).url()}
@@ -242,7 +244,7 @@ export default function NewsClient({ posts, categories }: NewsClientProps) {
                                                     />
                                                 ) : (
                                                     <div className="w-full h-full flex items-center justify-center">
-                                                        <span className="material-symbols-outlined text-slate-300 text-4xl">newspaper</span>
+                                                        <Newspaper className="w-9 h-9 text-slate-300" aria-hidden="true" />
                                                     </div>
                                                 )}
                                             </div>
@@ -268,14 +270,12 @@ export default function NewsClient({ posts, categories }: NewsClientProps) {
                                                     {post.title}
                                                 </h4>
                                                 {post.excerpt && (
-                                                    <p className="text-sm text-slate-500 dark:text-slate-400 line-clamp-2 mb-3">
+                                                    <p className="text-sm text-slate-500 line-clamp-2 mb-3">
                                                         {post.excerpt}
                                                     </p>
                                                 )}
-                                                <div className="mt-auto pt-3 border-t border-slate-100 dark:border-slate-700 flex justify-end">
-                                                    <span className="material-symbols-outlined text-primary group-hover:translate-x-1 transition-transform text-[20px]">
-                                                        trending_flat
-                                                    </span>
+                                                <div className="mt-auto pt-3 border-t border-slate-100 flex justify-end">
+                                                    <ArrowRight className="w-5 h-5 text-primary group-hover:translate-x-1 transition-transform" aria-hidden="true" />
                                                 </div>
                                             </div>
                                         </Link>

@@ -4,6 +4,9 @@ import FairClient from '@/components/FairClient';
 import { client } from '@/sanity/lib/client';
 import { FAIR_BY_SLUG_QUERY, FAIR_SLUGS_QUERY } from '@/sanity/lib/queries';
 import { SanityFair } from '@/types/study-abroad';
+import { JsonLd, breadcrumbSchema } from '@/lib/structured-data';
+
+export const revalidate = 600;
 
 interface FairPageProps {
     params: Promise<{ slug: string }>;
@@ -24,11 +27,12 @@ export async function generateMetadata({ params }: FairPageProps): Promise<Metad
         const { slug } = await params;
         const fair = await client.fetch<SanityFair>(FAIR_BY_SLUG_QUERY, { slug });
         if (!fair) {
-            return { title: 'Sərgi tapılmadı | Ingla School' };
+            return { title: 'Sərgi tapılmadı' };
         }
         return {
-            title: fair.seoTitle || `${fair.name} | Ingla School`,
+            title: fair.seoTitle || fair.name,
             description: fair.seoDescription || fair.shortDescription,
+            alternates: { canonical: `/studyabroad/fairs/${slug}` },
             openGraph: {
                 title: `${fair.name} | Ingla School`,
                 description: fair.shortDescription,
@@ -37,7 +41,7 @@ export async function generateMetadata({ params }: FairPageProps): Promise<Metad
             },
         };
     } catch {
-        return { title: 'Sərgilər | Ingla School' };
+        return { title: 'Sərgilər' };
     }
 }
 
@@ -57,5 +61,17 @@ export default async function FairPage({ params }: FairPageProps) {
 
     if (!fair) notFound();
 
-    return <FairClient fair={fair} />;
+    return (
+        <>
+            <JsonLd
+                data={breadcrumbSchema([
+                    { name: 'Ana Səhifə', path: '/' },
+                    { name: 'Xaricdə Təhsil', path: '/studyabroad' },
+                    { name: 'Sərgilər', path: '/studyabroad/fairs' },
+                    { name: fair.name },
+                ])}
+            />
+            <FairClient fair={fair} />
+        </>
+    );
 }

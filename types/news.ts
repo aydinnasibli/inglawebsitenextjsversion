@@ -1,3 +1,5 @@
+import type { PortableTextBlock } from '@portabletext/types'
+
 import { SanityImage } from './sanity'
 
 export interface NewsCategory {
@@ -10,13 +12,14 @@ export interface NewsCategory {
 
 export interface NewsPost {
     _id: string
+    _updatedAt?: string
     title: string
     slug: { current: string }
     mainImage?: SanityImage
     categories?: NewsCategory[]
     publishedAt: string
     excerpt?: string
-    body?: any[]
+    body?: PortableTextBlock[]
     featured?: boolean
     seo?: {
         title?: string

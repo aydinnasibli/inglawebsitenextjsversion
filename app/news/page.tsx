@@ -4,8 +4,11 @@ import { newsQuery, newsCategoriesQuery } from '@/sanity/lib/queries'
 import { NewsPost, NewsCategory } from '@/types/news'
 import NewsClient from './NewsClient'
 
+export const revalidate = 600
+
 export const metadata: Metadata = {
-    title: 'Xəbərlər | Ingla School',
+    title: 'Xəbərlər',
+    alternates: { canonical: '/news' },
     description: 'Ingla School-un son xəbərləri, tədbirlər, nailiyyətlər və elanlar.',
     openGraph: {
         title: 'Xəbərlər | Ingla School',

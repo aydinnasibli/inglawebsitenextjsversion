@@ -1,5 +1,7 @@
 // schemas/category.ts
-export const category = {
+import { defineType } from 'sanity'
+
+export const category = defineType({
     name: 'category',
     title: 'Category',
     type: 'document',
@@ -8,7 +10,7 @@ export const category = {
             name: 'title',
             title: 'Title',
             type: 'string',
-            validation: (Rule: any) => Rule.required(),
+            validation: (Rule) => Rule.required(),
         },
         {
             name: 'slug',
@@ -18,7 +20,7 @@ export const category = {
                 source: 'title',
                 maxLength: 96,
             },
-            validation: (Rule: any) => Rule.required(),
+            validation: (Rule) => Rule.required(),
         },
         {
             name: 'description',
@@ -47,4 +49,4 @@ export const category = {
             subtitle: 'description',
         },
     },
-}
+})

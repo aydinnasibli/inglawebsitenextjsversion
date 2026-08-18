@@ -3,28 +3,22 @@
 import { z } from 'zod';
 import nodemailer from 'nodemailer';
 
+// Upper bounds keep a hostile client from posting megabytes into an email body.
 const RegistrationSchema = z.object({
-    name: z.string().min(2, { message: 'Name is required' }),
-    surname: z.string().min(2, { message: 'Surname is required' }),
-    phone: z.string().min(10, { message: 'Valid phone number is required' }),
-    email: z.string().email({ message: 'Valid email is required' }),
-    message: z.string().min(10, { message: 'Message must be at least 10 characters' }),
-    serviceTitle: z.string().min(1, { message: 'Service title is required' }),
+    name: z.string().trim().min(2, { message: 'Name is required' }).max(100),
+    surname: z.string().trim().min(2, { message: 'Surname is required' }).max(100),
+    phone: z.string().trim().min(10, { message: 'Valid phone number is required' }).max(32),
+    email: z.email({ message: 'Valid email is required' }).max(254),
+    message: z.string().trim().min(10, { message: 'Message must be at least 10 characters' }).max(5000),
+    serviceTitle: z.string().trim().min(1, { message: 'Service title is required' }).max(200),
 });
+
+export type RegistrationFormData = z.infer<typeof RegistrationSchema>;
 
 interface RegistrationSubmissionResult {
     success: boolean;
     message?: string;
     error?: string;
-}
-
-interface RegistrationFormData {
-    name: string;
-    surname: string;
-    phone: string;
-    email: string;
-    message: string;
-    serviceTitle: string;
 }
 
 function escapeHtml(str: string): string {
@@ -50,8 +44,7 @@ const createTransporter = () => {
 };
 
 export async function submitRegistration(formData: RegistrationFormData): Promise<RegistrationSubmissionResult> {
-    'use server';
-
+    // Never trust the client payload: re-validate everything server-side.
     const validated = RegistrationSchema.safeParse(formData);
     if (!validated.success) {
         return { success: false, error: 'Form validation failed. Please check your inputs.' };

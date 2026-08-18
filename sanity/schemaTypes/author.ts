@@ -1,5 +1,7 @@
 // schemas/author.ts
-export const author = {
+import { defineType } from 'sanity'
+
+export const author = defineType({
     name: 'author',
     title: 'Author',
     type: 'document',
@@ -8,7 +10,7 @@ export const author = {
             name: 'name',
             title: 'Name',
             type: 'string',
-            validation: (Rule: any) => Rule.required(),
+            validation: (Rule) => Rule.required(),
         },
         {
             name: 'slug',
@@ -18,7 +20,7 @@ export const author = {
                 source: 'name',
                 maxLength: 96,
             },
-            validation: (Rule: any) => Rule.required(),
+            validation: (Rule) => Rule.required(),
         },
         {
             name: 'image',
@@ -75,4 +77,4 @@ export const author = {
             media: 'image',
         },
     },
-}
+})

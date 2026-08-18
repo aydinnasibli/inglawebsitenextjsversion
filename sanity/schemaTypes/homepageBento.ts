@@ -1,4 +1,5 @@
 import { defineField, defineType } from 'sanity'
+import { BENTO_ICONS } from '../../lib/bento-icons'
 
 export const homepageBento = defineType({
     name: 'homepageBento',
@@ -25,9 +26,12 @@ export const homepageBento = defineType({
         }),
         defineField({
             name: 'icon',
-            title: 'Material Symbol Icon Name',
+            title: 'Icon',
             type: 'string',
-            description: 'e.g. "school", "public", "star", "groups" — see fonts.google.com/icons',
+            description: 'Kartın yuxarısında göstərilən ikon.',
+            options: {
+                list: BENTO_ICONS.map(({ value, title }) => ({ value, title })),
+            },
         }),
         defineField({
             name: 'link',

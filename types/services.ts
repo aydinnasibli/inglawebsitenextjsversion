@@ -35,6 +35,7 @@ export interface SanityServiceItem {
     gallery?: SanityGalleryImage[];
     keyFeatures?: ServiceFeature[];
     targetAudience?: string[];
+    category?: string;
     duration?: string;
     priceRange?: string;
     contactInfo?: ServiceContactInfo;

@@ -1,15 +1,42 @@
-"use client";
-
+import { createElement } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight } from 'lucide-react';
-import { urlFor } from "@/sanity/lib/image";
+import {
+    ArrowRight, Award, Baby, BadgeCheck, BookOpen, CalendarDays, Globe,
+    GraduationCap, Headphones, Languages, Plane, Sparkles, Star, Users,
+    type LucideIcon,
+} from 'lucide-react';
+import type { BentoIconName } from "@/lib/bento-icons";
+
+// Keyed by the values in lib/bento-icons.ts, which the Sanity dropdown offers.
+const ICONS: Record<BentoIconName, LucideIcon> = {
+    language: Languages,
+    public: Globe,
+    child_care: Baby,
+    workspace_premium: Award,
+    school: GraduationCap,
+    groups: Users,
+    star: Star,
+    menu_book: BookOpen,
+    flight_takeoff: Plane,
+    verified: BadgeCheck,
+    support_agent: Headphones,
+    event: CalendarDays,
+};
+
+// Documents created before the icon dropdown existed may hold any Material Symbol
+// name, so unknown values fall back rather than rendering nothing.
+function renderIcon(name: string, className: string) {
+    const icon: LucideIcon = ICONS[name as BentoIconName] ?? Sparkles;
+    return createElement(icon, { className, "aria-hidden": true });
+}
 
 export interface BentoItem {
     _id: string;
     title: string;
     description?: string;
-    image?: any;
+    /** Fully resolved image URL — Sanity image refs are resolved server-side. */
+    image?: string;
     icon?: string;
     link?: string;
     linkLabel?: string;
@@ -36,8 +63,8 @@ function baseBg(variant: BentoItem["variant"], hasImage: boolean): string {
     if (hasImage) return "bg-slate-900"; // image cards always dark base
     switch (variant) {
         case "primary": return "bg-primary";
-        case "dark":    return "bg-slate-900 dark:bg-black";
-        default:        return "bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700";
+        case "dark":    return "bg-slate-900";
+        default:        return "bg-white border border-slate-100";
     }
 }
 
@@ -46,7 +73,7 @@ function textColor(variant: BentoItem["variant"], hasImage: boolean): string {
     switch (variant) {
         case "primary": return "text-slate-900";
         case "dark":    return "text-white";
-        default:        return "text-slate-900 dark:text-white";
+        default:        return "text-slate-900";
     }
 }
 
@@ -55,7 +82,7 @@ function descColor(variant: BentoItem["variant"], hasImage: boolean): string {
     switch (variant) {
         case "primary": return "text-slate-800";
         case "dark":    return "text-slate-300";
-        default:        return "text-slate-600 dark:text-slate-400";
+        default:        return "text-slate-600";
     }
 }
 
@@ -73,22 +100,21 @@ function ctaColor(variant: BentoItem["variant"], hasImage: boolean): string {
 
 interface CardProps {
     item: BentoItem;
-    imageUrl: string | null;
 }
 
-function CardContent({ item, imageUrl }: CardProps) {
+function CardContent({ item }: CardProps) {
+    const imageUrl = item.image;
     const hasImage = !!imageUrl;
 
     return (
         <div
-            className={`relative w-full rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 group p-6 flex flex-col justify-between ${baseBg(item.variant, hasImage)}`}
-            style={{ height: "100%" }}
+            className={`relative w-full h-full rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 group p-6 flex flex-col justify-between ${baseBg(item.variant, hasImage)}`}
         >
             {/* Background image — shown for ALL cards that have an image */}
-            {hasImage && (
+            {imageUrl && (
                 <>
                     <Image
-                        src={imageUrl!}
+                        src={imageUrl}
                         alt={item.title}
                         fill
                         sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
@@ -101,11 +127,7 @@ function CardContent({ item, imageUrl }: CardProps) {
 
             <div className={`relative z-10 flex flex-col h-full ${textColor(item.variant, hasImage)}`}>
                 {/* Icon at top */}
-                {item.icon && (
-                    <span className={`material-symbols-outlined text-4xl mb-auto ${iconColor(item.variant, hasImage)}`}>
-                        {item.icon}
-                    </span>
-                )}
+                {item.icon && renderIcon(item.icon, `w-9 h-9 mb-auto ${iconColor(item.variant, hasImage)}`)}
 
                 {/* Content at bottom */}
                 <div className="flex flex-col gap-2 mt-auto">
@@ -147,26 +169,17 @@ export default function BentoBox({ items }: BentoBoxProps) {
     if (!items || items.length === 0) return null;
 
     return (
-        <div
-            className="grid grid-cols-2 md:grid-cols-4 gap-4"
-            style={{ gridAutoRows: "260px", gridAutoFlow: "dense" }}
-        >
+        <div className="grid grid-cols-2 md:grid-cols-4 auto-rows-[260px] grid-flow-dense gap-4">
             {items.map((item) => {
-                const imageUrl = item.image
-                    ? (typeof item.image === "string"
-                        ? item.image
-                        : urlFor(item.image).width(900).height(900).quality(85).url())
-                    : null;
-
-                const cls = `${sizeClass(item.size)}`;
+                const cls = sizeClass(item.size);
 
                 return item.link ? (
-                    <Link key={item._id} href={item.link} className={cls} style={{ display: "block" }}>
-                        <CardContent item={item} imageUrl={imageUrl} />
+                    <Link key={item._id} href={item.link} className={`block ${cls}`}>
+                        <CardContent item={item} />
                     </Link>
                 ) : (
                     <div key={item._id} className={cls}>
-                        <CardContent item={item} imageUrl={imageUrl} />
+                        <CardContent item={item} />
                     </div>
                 );
             })}

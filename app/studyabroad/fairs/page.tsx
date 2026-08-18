@@ -6,8 +6,11 @@ import { FAIRS_QUERY } from '@/sanity/lib/queries';
 import { SanityFair } from '@/types/study-abroad';
 import FairsSection from '@/components/FairsSection';
 
+export const revalidate = 600;
+
 export const metadata: Metadata = {
-    title: 'Universitetlər Sərgiləri | Ingla School',
+    title: 'Universitetlər Sərgiləri',
+    alternates: { canonical: '/studyabroad/fairs' },
     description: 'Xarici universitetlərin nümayəndələri ilə birbaşa görüşün. Sərgi təqvimini izləyin.',
     openGraph: {
         title: 'Universitetlər Sərgiləri | Ingla School',
@@ -30,9 +33,9 @@ export default async function FairsPage() {
     }
 
     return (
-        <div className="flex-1 bg-background-light dark:bg-background-dark">
+        <div className="flex-1 bg-background-light">
             {/* Header */}
-            <div className="relative overflow-hidden bg-slate-900 dark:bg-black">
+            <div className="relative overflow-hidden bg-slate-900">
                 <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffd90008_1px,transparent_1px),linear-gradient(to_bottom,#ffd90008_1px,transparent_1px)] bg-size-[40px_40px] pointer-events-none" />
                 <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-primary/5 rounded-full blur-3xl pointer-events-none" />
                 <div className="relative z-10 max-w-[1200px] mx-auto px-6 md:px-10 py-14 md:py-20">

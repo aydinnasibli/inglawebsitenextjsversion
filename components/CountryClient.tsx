@@ -1,18 +1,14 @@
-"use client";
-
-import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ChevronRight, Globe, Star, CheckCircle2, Dot, ArrowRight, GraduationCap, Languages, CreditCard, Building2, CalendarDays } from 'lucide-react';
-import { client } from "@/sanity/lib/client";
 import { urlFor } from "@/sanity/lib/image";
 import { PortableText } from "@portabletext/react";
-import { UNIVERSITIES_BY_COUNTRY_QUERY } from "@/sanity/lib/queries";
+import { portableTextComponents } from "@/components/portable-text";
 import { SanityCountry, SanityUniversity, Country, University } from "@/types/study-abroad";
 
 interface CountryClientProps {
     initialCountryData: SanityCountry;
-    initialUniversitiesData?: SanityUniversity[];
+    initialUniversitiesData: SanityUniversity[];
 }
 
 const transformCountry = (c: SanityCountry): Country => ({
@@ -48,30 +44,19 @@ const transformUniversities = (list: SanityUniversity[]): University[] =>
         }));
 
 export default function CountryClient({ initialCountryData, initialUniversitiesData }: CountryClientProps) {
-    const [country] = useState<Country>(() => transformCountry(initialCountryData));
-    const [universities, setUniversities] = useState<University[]>(
-        initialUniversitiesData?.length ? transformUniversities(initialUniversitiesData) : []
-    );
-    const [uniLoading, setUniLoading] = useState(!initialUniversitiesData?.length);
-
-    useEffect(() => {
-        if (initialUniversitiesData?.length) { setUniLoading(false); return; }
-        client.fetch<SanityUniversity[]>(UNIVERSITIES_BY_COUNTRY_QUERY, { countryId: initialCountryData._id })
-            .then(data => { if (data?.length) setUniversities(transformUniversities(data)); })
-            .catch(console.error)
-            .finally(() => setUniLoading(false));
-    }, [initialCountryData, initialUniversitiesData]);
+    const country: Country = transformCountry(initialCountryData);
+    const universities: University[] = transformUniversities(initialUniversitiesData);
 
     return (
-        <div className="flex-1 bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100">
+        <div className="flex-1 bg-background-light text-slate-900">
 
             {/* ── PAGE HEADER ── */}
-            <div className="relative overflow-hidden bg-slate-900 dark:bg-black">
+            <div className="relative overflow-hidden bg-slate-900">
                 {/* Cover image as background */}
                 {country.coverImage && (
                     <>
                         <div className="absolute inset-0">
-                            <Image src={country.coverImage} alt={country.nameAz} fill className="object-cover opacity-40" priority />
+                            <Image src={country.coverImage} alt={country.nameAz} fill sizes="100vw" className="object-cover opacity-40" priority />
                         </div>
                         <div className="absolute inset-0 bg-linear-to-r from-slate-900 via-slate-900/90 to-slate-900/70" />
                     </>
@@ -143,25 +128,25 @@ export default function CountryClient({ initialCountryData, initialUniversitiesD
                     <div className="lg:col-span-2 flex flex-col gap-12">
 
                         {country.fullDescription && (
-                            <div className="prose prose-slate dark:prose-invert max-w-none text-slate-700 dark:text-slate-300 leading-relaxed">
-                                <PortableText value={country.fullDescription} />
+                            <div className="prose prose-slate max-w-none text-slate-700 leading-relaxed">
+                                <PortableText value={country.fullDescription} components={portableTextComponents} />
                             </div>
                         )}
 
                         {country.highlights && country.highlights.length > 0 && (
                             <section>
                                 <p className="text-primary font-bold text-sm uppercase tracking-widest mb-2">Niyə {country.nameAz}?</p>
-                                <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-6">Üstünlüklər</h2>
+                                <h2 className="text-2xl font-black text-slate-900 mb-6">Üstünlüklər</h2>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     {country.highlights.map((h, i) => (
-                                        <div key={i} className="flex gap-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 p-5 shadow-sm">
+                                        <div key={i} className="flex gap-4 bg-white rounded-2xl border border-slate-100 p-5 shadow-sm">
                                             <div className="size-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
                                                 <CheckCircle2 className="w-5 h-5 text-primary" />
                                             </div>
                                             <div>
-                                                <h4 className="font-bold text-slate-900 dark:text-white mb-1 text-sm">{h.title}</h4>
+                                                <h4 className="font-bold text-slate-900 mb-1 text-sm">{h.title}</h4>
                                                 {h.description && (
-                                                    <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">{h.description}</p>
+                                                    <p className="text-xs text-slate-500 leading-relaxed">{h.description}</p>
                                                 )}
                                             </div>
                                         </div>
@@ -174,7 +159,7 @@ export default function CountryClient({ initialCountryData, initialUniversitiesD
                         {country.popularPrograms && country.popularPrograms.length > 0 && (
                             <section>
                                 <p className="text-primary font-bold text-sm uppercase tracking-widest mb-2">Proqramlar</p>
-                                <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-4">Populyar İxtisaslar</h2>
+                                <h2 className="text-2xl font-black text-slate-900 mb-4">Populyar İxtisaslar</h2>
                                 <div className="flex flex-wrap gap-2">
                                     {country.popularPrograms.map((prog, i) => (
                                         <span key={i} className="px-3 py-1.5 bg-primary/10 border border-primary/20 text-primary text-xs font-bold rounded-full">
@@ -189,10 +174,10 @@ export default function CountryClient({ initialCountryData, initialUniversitiesD
                     {/* Right: study info sidebar */}
                     <div className="flex flex-col gap-6">
                         {country.studyInfo && (
-                            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm overflow-hidden">
-                                <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-800">
+                            <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+                                <div className="px-6 py-4 border-b border-slate-100">
                                     <p className="text-primary font-bold text-xs uppercase tracking-widest">Məlumatlar</p>
-                                    <h3 className="font-black text-slate-900 dark:text-white">Təhsil Məlumatları</h3>
+                                    <h3 className="font-black text-slate-900">Təhsil Məlumatları</h3>
                                 </div>
                                 <div className="px-6 py-5 flex flex-col gap-4">
                                     {[
@@ -206,18 +191,18 @@ export default function CountryClient({ initialCountryData, initialUniversitiesD
                                             <Icon className="w-4 h-4 text-primary shrink-0 mt-0.5" />
                                             <div>
                                                 <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wide">{label}</p>
-                                                <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">{value}</p>
+                                                <p className="text-sm font-semibold text-slate-800">{value}</p>
                                             </div>
                                         </div>
                                     ))}
                                 </div>
 
                                 {country.studyInfo.visaRequirements && country.studyInfo.visaRequirements.length > 0 && (
-                                    <div className="px-6 py-5 border-t border-slate-100 dark:border-slate-800">
+                                    <div className="px-6 py-5 border-t border-slate-100">
                                         <p className="text-xs font-bold text-slate-500 uppercase tracking-wide mb-3">Viza Tələbləri</p>
                                         <ul className="flex flex-col gap-2">
                                             {country.studyInfo.visaRequirements.map((req, i) => (
-                                                <li key={i} className="flex gap-2 text-sm text-slate-600 dark:text-slate-400">
+                                                <li key={i} className="flex gap-2 text-sm text-slate-600">
                                                     <Dot className="w-4 h-4 text-primary shrink-0 mt-0.5" />
                                                     {req}
                                                 </li>
@@ -247,18 +232,14 @@ export default function CountryClient({ initialCountryData, initialUniversitiesD
                     <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-10">
                         <div>
                             <p className="text-primary font-bold text-sm uppercase tracking-widest mb-2">Tərəfdaşlar</p>
-                            <h2 className="text-2xl md:text-3xl font-black text-slate-900 dark:text-white">Tərəfdaş Universitetlər</h2>
+                            <h2 className="text-2xl md:text-3xl font-black text-slate-900">Tərəfdaş Universitetlər</h2>
                         </div>
                     </div>
 
-                    {uniLoading ? (
-                        <div className="flex justify-center py-20">
-                            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary" />
-                        </div>
-                    ) : universities.length === 0 ? (
-                        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 p-12 text-center">
-                            <GraduationCap className="w-12 h-12 text-slate-300 dark:text-slate-700 mb-4 mx-auto" />
-                            <h3 className="font-bold text-slate-600 dark:text-slate-400 mb-2">Hal-hazırda məlumat yoxdur</h3>
+                    {universities.length === 0 ? (
+                        <div className="bg-white rounded-2xl border border-slate-100 p-12 text-center">
+                            <GraduationCap className="w-12 h-12 text-slate-300 mb-4 mx-auto" />
+                            <h3 className="font-bold text-slate-600 mb-2">Hal-hazırda məlumat yoxdur</h3>
                             <p className="text-sm text-slate-500">Bu ölkədəki universitet imkanları haqqında bizimlə əlaqə saxlayın.</p>
                             <Link href="/contact" className="inline-flex items-center gap-2 mt-5 px-6 py-3 bg-primary text-slate-900 rounded-xl font-bold text-sm hover:brightness-105 transition-all">
                                 Əlaqə saxla <ArrowRight className="w-4 h-4" />
@@ -269,10 +250,10 @@ export default function CountryClient({ initialCountryData, initialUniversitiesD
                             {universities.map(uni => (
                                 <div
                                     key={uni.id}
-                                    className="flex flex-col bg-white dark:bg-slate-900 rounded-2xl overflow-hidden border border-slate-100 dark:border-slate-800 shadow-sm"
+                                    className="flex flex-col bg-white rounded-2xl overflow-hidden border border-slate-100 shadow-sm"
                                 >
                                     {/* Logo area */}
-                                    <div className="relative h-44 bg-slate-50 dark:bg-slate-800 flex items-center justify-center overflow-hidden px-8">
+                                    <div className="relative h-44 bg-slate-50 flex items-center justify-center overflow-hidden px-8">
                                         {uni.logo ? (
                                             <Image
                                                 src={uni.logo}
@@ -282,13 +263,13 @@ export default function CountryClient({ initialCountryData, initialUniversitiesD
                                                 className="object-contain max-h-28"
                                             />
                                         ) : (
-                                            <GraduationCap className="w-16 h-16 text-slate-300 dark:text-slate-600" />
+                                            <GraduationCap className="w-16 h-16 text-slate-300" />
                                         )}
                                     </div>
 
                                     {/* Body */}
-                                    <div className="p-5 border-t border-slate-100 dark:border-slate-800">
-                                        <h3 className="font-black text-slate-900 dark:text-white text-sm leading-snug line-clamp-2">
+                                    <div className="p-5 border-t border-slate-100">
+                                        <h3 className="font-black text-slate-900 text-sm leading-snug line-clamp-2">
                                             {uni.name}
                                         </h3>
                                     </div>

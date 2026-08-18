@@ -1,36 +1,51 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Ingla School
 
-## Getting Started
+Marketing site for Ingla School (Baku), built with Next.js App Router, TypeScript,
+Tailwind CSS v4 and Sanity as the CMS.
 
-First, run the development server:
+## Requirements
+
+- Node.js 20+
+- npm
+
+## Getting started
 
 ```bash
+npm install
+cp .env.example .env.local   # then fill in the values
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000). The Sanity Studio is mounted at
+[http://localhost:3000/studio](http://localhost:3000/studio).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Environment variables
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+See `.env.example`. `NEXT_PUBLIC_SANITY_PROJECT_ID` and `NEXT_PUBLIC_SANITY_DATASET`
+are required — `sanity/env.ts` throws at import time if either is missing, so the app
+will not boot without them. `EMAIL_USER` / `EMAIL_PASS` are server-only and are needed
+for the contact and registration forms to send mail.
 
-## Learn More
+## Scripts
 
-To learn more about Next.js, take a look at the following resources:
+| Command             | Description                                    |
+| ------------------- | ---------------------------------------------- |
+| `npm run dev`       | Dev server (Turbopack)                         |
+| `npm run build`     | Production build                               |
+| `npm start`         | Serve the production build                     |
+| `npm run lint`      | ESLint (flat config, `eslint-config-next`)     |
+| `npm run lint:fix`  | ESLint with autofix                            |
+| `npm run typecheck` | `tsc --noEmit`                                 |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Architecture
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Routing** — App Router (`app/`). Pages are server components that fetch from Sanity
+  and pass plain data to presentational components.
+- **Caching** — every CMS-backed route sets `export const revalidate = 600` (ISR, 10 min).
+- **Content** — GROQ queries live in `sanity/lib/queries.ts`; schemas in
+  `sanity/schemaTypes/` (registered in `index.ts`).
+- **Forms** — the contact and registration forms call the `submitRegistration` server
+  action in `app/actions/registration.ts`, which re-validates input with Zod and sends
+  mail via nodemailer.
+- **Security headers / CSP** — configured in `next.config.ts`. Add a host there before
+  loading any new third-party script, style, image or font.

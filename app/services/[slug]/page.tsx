@@ -1,9 +1,10 @@
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { client } from "@/sanity/lib/client";
-import { SERVICE_BY_SLUG_QUERY } from "@/sanity/lib/queries";
+import { SERVICE_BY_SLUG_QUERY, SERVICE_SLUGS_QUERY } from "@/sanity/lib/queries";
 import { SanityServiceItem } from "@/types/services";
 import ServiceDetailClient from './ServiceDetailClient';
+import { JsonLd, breadcrumbSchema } from '@/lib/structured-data';
 
 interface ServicePageProps {
     params: Promise<{
@@ -11,52 +12,70 @@ interface ServicePageProps {
     }>;
 }
 
-// Generate metadata for SEO
-export async function generateMetadata({ params }: ServicePageProps): Promise<Metadata> {
+export const revalidate = 600;
+
+async function getService(slug: string): Promise<SanityServiceItem | null> {
     try {
-        // Await params before accessing properties
-        const { slug } = await params;
-        const service = await client.fetch<SanityServiceItem>(SERVICE_BY_SLUG_QUERY, { slug });
-
-        if (!service) {
-            return {
-                title: 'Service Not Found',
-                description: 'The requested service could not be found.',
-            };
-        }
-
-        return {
-            title: service.seoTitle || service.title,
-            description: service.seoDescription || service.shortDescription,
-            openGraph: {
-                title: service.seoTitle || service.title,
-                description: service.seoDescription || service.shortDescription,
-                type: 'website',
-            },
-        };
+        return await client.fetch<SanityServiceItem | null>(SERVICE_BY_SLUG_QUERY, { slug });
     } catch (error) {
-        console.error('Error generating metadata:', error);
-        return {
-            title: 'Service',
-            description: 'Service details page',
-        };
+        console.error('Error fetching service:', error);
+        return null;
     }
 }
 
-export default async function ServicePage({ params }: ServicePageProps) {
-    // Await params before accessing properties
-    const { slug } = await params;
-    let service: SanityServiceItem | null = null;
-
+export async function generateStaticParams() {
     try {
-        service = await client.fetch<SanityServiceItem>(SERVICE_BY_SLUG_QUERY, { slug });
+        const slugs = await client.fetch<Array<{ slug: string | null }>>(SERVICE_SLUGS_QUERY);
+        return slugs
+            .filter((item): item is { slug: string } => Boolean(item.slug))
+            .map(({ slug }) => ({ slug }));
     } catch (error) {
-        console.error('Error fetching service:', error);
+        console.error('Error generating service static params:', error);
+        return [];
     }
+}
+
+export async function generateMetadata({ params }: ServicePageProps): Promise<Metadata> {
+    const { slug } = await params;
+    const service = await getService(slug);
+
+    if (!service) {
+        return {
+            title: 'Service Not Found',
+            description: 'The requested service could not be found.',
+        };
+    }
+
+    return {
+        title: service.seoTitle || service.title,
+        description: service.seoDescription || service.shortDescription,
+        alternates: { canonical: `/services/${slug}` },
+        openGraph: {
+            title: service.seoTitle || service.title,
+            description: service.seoDescription || service.shortDescription,
+            type: 'website',
+        },
+    };
+}
+
+export default async function ServicePage({ params }: ServicePageProps) {
+    const { slug } = await params;
+    const service = await getService(slug);
 
     if (!service) {
         notFound();
     }
 
-    return <ServiceDetailClient slug={slug} initialServiceData={service} />;
+    return (
+        <>
+            <JsonLd
+                data={breadcrumbSchema([
+                    { name: 'Ana Səhifə', path: '/' },
+                    { name: 'Tədris İstiqamətləri', path: '/services' },
+                    { name: service.title },
+                ])}
+            />
+            <ServiceDetailClient initialServiceData={service} />
+        </>
+    );
 }

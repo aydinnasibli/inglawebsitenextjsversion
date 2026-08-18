@@ -1,3 +1,6 @@
+import type { PortableTextBlock } from '@portabletext/types'
+import type { SanityImageSource } from '@sanity/image-url'
+
 // Sanity types from CMS
 export interface SanityCountry {
     _id: string;
@@ -7,10 +10,10 @@ export interface SanityCountry {
         current: string;
     };
     shortDescription: string;
-    fullDescription?: any[];
-    flagImage: any;
-    coverImage: any;
-    gallery?: any[];
+    fullDescription?: PortableTextBlock[];
+    flagImage: SanityImageSource;
+    coverImage: SanityImageSource;
+    gallery?: SanityImageSource[];
     highlights?: Array<{
         title: string;
         description?: string;
@@ -47,7 +50,7 @@ export interface SanityUniversity {
             current: string;
         };
     };
-    logo: any;
+    logo: SanityImageSource;
     order: number;
     isActive: boolean;
 }
@@ -59,7 +62,7 @@ export interface Country {
     nameAz: string;
     slug: string;
     shortDescription: string;
-    fullDescription?: any[];
+    fullDescription?: PortableTextBlock[];
     flagImage: string;
     coverImage: string;
     gallery?: string[];
@@ -102,15 +105,15 @@ export interface SanityFair {
     endDate?: string;
     location: string;
     shortDescription: string;
-    fullDescription?: any[];
-    coverImage: any;
+    fullDescription?: PortableTextBlock[];
+    coverImage: SanityImageSource;
     status: 'upcoming' | 'ongoing' | 'completed';
     registrationLink?: string;
     order: number;
     participatingUniversities?: Array<{
         universityName: string;
         country?: string;
-        logo?: any;
+        logo?: SanityImageSource;
     }>;
     seoTitle?: string;
     seoDescription?: string;

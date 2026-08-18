@@ -1,3 +1,6 @@
+import type { PortableTextBlock } from '@portabletext/types'
+import type { SanityImageSource } from '@sanity/image-url'
+
 // Types
 export interface Training {
     _id: string
@@ -6,8 +9,8 @@ export interface Training {
         current: string
     }
     description?: string
-    content?: any[]
-    featuredImage?: any
+    content?: PortableTextBlock[]
+    featuredImage?: SanityImageSource
     duration?: string
     level?: 'beginner' | 'intermediate' | 'advanced'
     price?: number

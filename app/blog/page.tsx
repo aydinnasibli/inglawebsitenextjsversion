@@ -8,7 +8,8 @@ import BlogClient from './BlogClient'
 export const revalidate = 600
 
 export const metadata: Metadata = {
-    title: 'Blog | Ingla School',
+    title: 'Blog',
+    alternates: { canonical: '/blog' },
     description: 'Ingla School-un blogu: təhsil, dil öyrənmə, xaricdə təhsil və karyera inkişafı haqqında ən son məqalələr.',
     openGraph: {
         title: 'Blog | Ingla School',

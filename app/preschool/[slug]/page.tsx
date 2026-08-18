@@ -1,22 +1,38 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { client } from "@/sanity/lib/client";
-import { PRESCHOOL_SERVICE_BY_SLUG_QUERY } from "@/sanity/lib/queries";
+import { PRESCHOOL_SERVICE_BY_SLUG_QUERY, PRESCHOOL_SLUGS_QUERY } from "@/sanity/lib/queries";
 import { SanityPreschoolServiceItem } from "@/types/preschool";
 import PreschoolDetailClient from "./PreschoolDetailClient";
+import { JsonLd, breadcrumbSchema } from '@/lib/structured-data';
+
+export const revalidate = 600;
 
 interface PageProps {
     params: Promise<{ slug: string }>;
+}
+
+export async function generateStaticParams() {
+    try {
+        const slugs = await client.fetch<Array<{ slug: string | null }>>(PRESCHOOL_SLUGS_QUERY);
+        return slugs
+            .filter((item): item is { slug: string } => Boolean(item.slug))
+            .map(({ slug }) => ({ slug }));
+    } catch (error) {
+        console.error("Error generating preschool static params:", error);
+        return [];
+    }
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
     try {
         const { slug } = await params;
         const service = await client.fetch<SanityPreschoolServiceItem>(PRESCHOOL_SERVICE_BY_SLUG_QUERY, { slug });
-        if (!service) return { title: "Preschool | Ingla School" };
+        if (!service) return { title: "Preschool" };
         return {
-            title: service.seoTitle || `${service.title} | Ingla School`,
+            title: service.seoTitle || service.title,
             description: service.seoDescription || service.shortDescription,
+            alternates: { canonical: `/preschool/${slug}` },
             openGraph: {
                 title: service.seoTitle || service.title,
                 description: service.seoDescription || service.shortDescription,
@@ -24,7 +40,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
             },
         };
     } catch {
-        return { title: "Preschool | Ingla School" };
+        return { title: "Preschool" };
     }
 }
 
@@ -44,5 +60,16 @@ export default async function PreschoolServicePage({ params }: PageProps) {
 
     if (!service) notFound();
 
-    return <PreschoolDetailClient slug={slug} initialData={service} />;
+    return (
+        <>
+            <JsonLd
+                data={breadcrumbSchema([
+                    { name: 'Ana Səhifə', path: '/' },
+                    { name: 'Preschool', path: '/preschool' },
+                    { name: service.title },
+                ])}
+            />
+            <PreschoolDetailClient initialData={service} />
+        </>
+    );
 }

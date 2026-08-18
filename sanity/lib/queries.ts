@@ -169,7 +169,7 @@ export const categoriesQuery = groq`
 
 export const postQuery = groq`
   *[_type == "post" && slug.current == $slug][0] {
-    _id, title, slug,
+    _id, _updatedAt, title, slug,
     author->{ _id, name, slug, image, bio },
     mainImage,
     categories[]->{ _id, title, slug, color },
@@ -199,7 +199,7 @@ export const newsCategoriesQuery = groq`
 
 export const newsBySlugQuery = groq`
   *[_type == "news" && slug.current == $slug][0] {
-    _id, title, slug, mainImage,
+    _id, _updatedAt, title, slug, mainImage,
     categories[]->{ _id, title, slug, color },
     publishedAt, excerpt, body, featured, seo
   }
@@ -223,3 +223,17 @@ export const HOMEPAGE_NEWS_QUERY = groq`
     }
   }
 `
+
+// ─── Sitemap ──────────────────────────────────────────────────────────────────
+
+// One round trip for every indexable URL. `_updatedAt` gives crawlers a real
+// lastmod instead of the build timestamp.
+export const SITEMAP_QUERY = groq`{
+  "posts":     *[_type == "post"            && defined(slug.current)]                     { "slug": slug.current, _updatedAt },
+  "news":      *[_type == "news"            && defined(slug.current)]                     { "slug": slug.current, _updatedAt },
+  "services":  *[_type == "services"        && isActive == true && defined(slug.current)] { "slug": slug.current, _updatedAt },
+  "countries": *[_type == "country"         && isActive == true && defined(slug.current)] { "slug": slug.current, _updatedAt },
+  "preschool": *[_type == "preschoolService" && defined(slug.current)]                    { "slug": slug.current, _updatedAt },
+  "trainings": *[_type == "training"        && isActive == true && defined(slug.current)] { "slug": slug.current, _updatedAt },
+  "fairs":     *[_type == "fair"            && isActive == true && defined(slug.current)] { "slug": slug.current, _updatedAt }
+}`

@@ -1,12 +1,7 @@
-"use client";
-
-import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ChevronRight, Baby, Star, CheckCircle2, Clock, ArrowRight } from 'lucide-react';
-import { client } from "@/sanity/lib/client";
 import { urlFor } from "@/sanity/lib/image";
-import { PRESCHOOL_SERVICES_QUERY } from "@/sanity/lib/queries";
 import { SanityPreschoolServiceItem, PreschoolServiceItem } from "@/types/preschool";
 
 const transformSanityData = (sanityItems: SanityPreschoolServiceItem[]): PreschoolServiceItem[] =>
@@ -57,30 +52,18 @@ const FALLBACK_PROGRAMS: PreschoolServiceItem[] = [
 ];
 
 interface Props {
-    initialData?: SanityPreschoolServiceItem[];
+    initialData: SanityPreschoolServiceItem[];
 }
 
 export default function PreschoolClient({ initialData }: Props) {
-    const [programs, setPrograms] = useState<PreschoolServiceItem[]>(
-        initialData?.length ? transformSanityData(initialData) : []
-    );
-    const [isLoading, setIsLoading] = useState(!initialData?.length);
-
-    useEffect(() => {
-        if (initialData?.length) { setIsLoading(false); return; }
-        client.fetch<SanityPreschoolServiceItem[]>(PRESCHOOL_SERVICES_QUERY)
-            .then(d => { if (d?.length) setPrograms(transformSanityData(d)); })
-            .catch(console.error)
-            .finally(() => setIsLoading(false));
-    }, [initialData]);
-
+    const programs = transformSanityData(initialData);
     const display = programs.length > 0 ? programs : FALLBACK_PROGRAMS;
 
     return (
-        <div className="flex-1 bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100">
+        <div className="flex-1 bg-background-light text-slate-900">
 
             {/* ── PAGE HEADER ── */}
-            <div className="relative overflow-hidden bg-slate-900 dark:bg-black">
+            <div className="relative overflow-hidden bg-slate-900">
                 <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffd90008_1px,transparent_1px),linear-gradient(to_bottom,#ffd90008_1px,transparent_1px)] bg-size-[40px_40px] pointer-events-none" />
                 <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-primary/5 rounded-full blur-3xl pointer-events-none" />
 
@@ -122,78 +105,72 @@ export default function PreschoolClient({ initialData }: Props) {
             {/* ── PROGRAMS GRID ── */}
             <section className="py-16 md:py-20">
                 <div className="max-w-[1200px] mx-auto px-6 md:px-10">
-                    {isLoading ? (
-                        <div className="flex justify-center items-center py-20">
-                            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary" />
-                        </div>
-                    ) : (
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                            {display.map((program, idx) => (
-                                <Link
-                                    key={program.id}
-                                    href={program.slug ? `/preschool/${program.slug}` : "#"}
-                                    className="group flex flex-col bg-white dark:bg-slate-900 rounded-2xl overflow-hidden border border-slate-100 dark:border-slate-800 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
-                                >
-                                    {/* Image */}
-                                    <div className="relative h-52 overflow-hidden bg-slate-100 dark:bg-slate-800">
-                                        <Image
-                                            src={program.featuredImage || "/assets/bg.webp"}
-                                            alt={program.title}
-                                            fill
-                                            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                                            className="object-cover group-hover:scale-105 transition-transform duration-500"
-                                            priority={idx === 0}
-                                        />
-                                        <div className="absolute inset-0 bg-linear-to-t from-black/50 to-transparent" />
-                                        {program.targetAgeGroup && (
-                                            <span className="absolute top-3 left-3 px-2.5 py-1 bg-primary text-slate-900 text-[10px] font-bold uppercase tracking-wider rounded-full">
-                                                {program.targetAgeGroup}
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {display.map((program, idx) => (
+                            <Link
+                                key={program.id}
+                                href={program.slug ? `/preschool/${program.slug}` : "/contact"}
+                                className="group flex flex-col bg-white rounded-2xl overflow-hidden border border-slate-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
+                            >
+                                {/* Image */}
+                                <div className="relative h-52 overflow-hidden bg-slate-100">
+                                    <Image
+                                        src={program.featuredImage || "/assets/bg.webp"}
+                                        alt={program.title}
+                                        fill
+                                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                                        className="object-cover group-hover:scale-105 transition-transform duration-500"
+                                        priority={idx === 0}
+                                    />
+                                    <div className="absolute inset-0 bg-linear-to-t from-black/50 to-transparent" />
+                                    {program.targetAgeGroup && (
+                                        <span className="absolute top-3 left-3 px-2.5 py-1 bg-primary text-slate-900 text-[10px] font-bold uppercase tracking-wider rounded-full">
+                                            {program.targetAgeGroup}
+                                        </span>
+                                    )}
+                                    {program.isFeatured && (
+                                        <span className="absolute top-3 right-3 px-2 py-1 bg-slate-900/80 text-primary text-[10px] font-bold uppercase tracking-wider rounded-full flex items-center gap-1">
+                                            <Star className="w-3 h-3 fill-primary" />
+                                            Seçilmiş
+                                        </span>
+                                    )}
+                                </div>
+
+                                {/* Body */}
+                                <div className="flex flex-col gap-3 p-6 grow">
+                                    <h3 className="text-lg font-black text-slate-900 group-hover:text-primary transition-colors leading-snug">
+                                        {program.title}
+                                    </h3>
+                                    <p className="text-sm text-slate-600 line-clamp-2 leading-relaxed">
+                                        {program.shortDescription}
+                                    </p>
+
+                                    {program.keyFeatures && program.keyFeatures.length > 0 && (
+                                        <ul className="flex flex-col gap-1.5 mt-1">
+                                            {program.keyFeatures.slice(0, 3).map((f, i) => (
+                                                <li key={i} className="flex items-center gap-2 text-xs text-slate-600">
+                                                    <CheckCircle2 className="w-3.5 h-3.5 text-primary shrink-0" />
+                                                    {f.feature}
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    )}
+
+                                    <div className="flex flex-wrap gap-3 mt-auto pt-3 border-t border-slate-100">
+                                        {program.duration && (
+                                            <span className="flex items-center gap-1 text-xs text-slate-500">
+                                                <Clock className="w-3.5 h-3.5 text-primary" />
+                                                {program.duration}
                                             </span>
                                         )}
-                                        {program.isFeatured && (
-                                            <span className="absolute top-3 right-3 px-2 py-1 bg-slate-900/80 text-primary text-[10px] font-bold uppercase tracking-wider rounded-full flex items-center gap-1">
-                                                <Star className="w-3 h-3 fill-primary" />
-                                                Seçilmiş
-                                            </span>
-                                        )}
+                                        <span className="ml-auto flex items-center gap-1 text-xs font-bold text-primary group-hover:gap-2 transition-all">
+                                            Ətraflı <ArrowRight className="w-3.5 h-3.5" />
+                                        </span>
                                     </div>
-
-                                    {/* Body */}
-                                    <div className="flex flex-col gap-3 p-6 grow">
-                                        <h3 className="text-lg font-black text-slate-900 dark:text-white group-hover:text-primary transition-colors leading-snug">
-                                            {program.title}
-                                        </h3>
-                                        <p className="text-sm text-slate-600 dark:text-slate-400 line-clamp-2 leading-relaxed">
-                                            {program.shortDescription}
-                                        </p>
-
-                                        {program.keyFeatures && program.keyFeatures.length > 0 && (
-                                            <ul className="flex flex-col gap-1.5 mt-1">
-                                                {program.keyFeatures.slice(0, 3).map((f, i) => (
-                                                    <li key={i} className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
-                                                        <CheckCircle2 className="w-3.5 h-3.5 text-primary shrink-0" />
-                                                        {f.feature}
-                                                    </li>
-                                                ))}
-                                            </ul>
-                                        )}
-
-                                        <div className="flex flex-wrap gap-3 mt-auto pt-3 border-t border-slate-100 dark:border-slate-800">
-                                            {program.duration && (
-                                                <span className="flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400">
-                                                    <Clock className="w-3.5 h-3.5 text-primary" />
-                                                    {program.duration}
-                                                </span>
-                                            )}
-                                            <span className="ml-auto flex items-center gap-1 text-xs font-bold text-primary group-hover:gap-2 transition-all">
-                                                Ətraflı <ArrowRight className="w-3.5 h-3.5" />
-                                            </span>
-                                        </div>
-                                    </div>
-                                </Link>
-                            ))}
-                        </div>
-                    )}
+                                </div>
+                            </Link>
+                        ))}
+                    </div>
                 </div>
             </section>
 

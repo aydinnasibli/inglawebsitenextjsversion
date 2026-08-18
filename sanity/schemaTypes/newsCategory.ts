@@ -1,4 +1,6 @@
-export const newsCategory = {
+import { defineType } from 'sanity'
+
+export const newsCategory = defineType({
     name: 'newsCategory',
     title: 'News Category',
     type: 'document',
@@ -7,14 +9,14 @@ export const newsCategory = {
             name: 'title',
             title: 'Title',
             type: 'string',
-            validation: (Rule: any) => Rule.required(),
+            validation: (Rule) => Rule.required(),
         },
         {
             name: 'slug',
             title: 'Slug',
             type: 'slug',
             options: { source: 'title', maxLength: 96 },
-            validation: (Rule: any) => Rule.required(),
+            validation: (Rule) => Rule.required(),
         },
         {
             name: 'description',
@@ -40,4 +42,4 @@ export const newsCategory = {
     preview: {
         select: { title: 'title', subtitle: 'description' },
     },
-}
+})

@@ -6,6 +6,9 @@ import { Training } from '@/types/training';
 import { notFound } from 'next/navigation';
 import { Metadata } from 'next';
 import TrainingDetailClient from './TrainingDetailClient';
+import { JsonLd, breadcrumbSchema } from '@/lib/structured-data';
+
+export const revalidate = 600;
 
 interface PageProps {
     params: Promise<{ slug: string }>
@@ -27,16 +30,19 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
     if (!training) {
         return {
-            title: 'Training Not Found',
+            title: 'Təlim tapılmadı',
         }
     }
 
+    const description = training.description || `${training.title} təlim proqramı haqqında ətraflı məlumat.`
+
     return {
-        title: `${training.title} - Training Center`,
-        description: training.description || `Learn more about ${training.title}`,
+        title: training.title,
+        description,
+        alternates: { canonical: `/training-center/${slug}` },
         openGraph: {
-            title: training.title,
-            description: training.description || `Learn more about ${training.title}`,
+            title: `${training.title} | Ingla School`,
+            description,
             images: training.featuredImage
                 ? [urlFor(training.featuredImage).width(1200).height(630).url()]
                 : [],
@@ -64,5 +70,16 @@ export default async function TrainingDetailPage({ params }: PageProps) {
         notFound()
     }
 
-    return <TrainingDetailClient training={training} />
+    return (
+        <>
+            <JsonLd
+                data={breadcrumbSchema([
+                    { name: 'Ana Səhifə', path: '/' },
+                    { name: 'Təlim Mərkəzi', path: '/training-center' },
+                    { name: training.title },
+                ])}
+            />
+            <TrainingDetailClient training={training} />
+        </>
+    )
 }

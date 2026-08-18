@@ -5,9 +5,19 @@ import { Training } from '@/types/training';
 import { Metadata } from 'next';
 import TrainingClient from './TrainingClient';
 
+export const revalidate = 600;
+
 export const metadata: Metadata = {
-    title: 'Training Center - Professional Development Courses',
-    description: 'Explore our comprehensive training programs designed to enhance your skills and advance your career.',
+    title: 'Təlim Mərkəzi',
+    description: 'Korporativ müştərilər və peşəkarlar üçün ixtisaslaşmış sertifikat proqramları. Bakıda peşəkar inkişaf təlimləri.',
+    keywords: 'təlim mərkəzi, korporativ təlim, sertifikat proqramı, peşəkar inkişaf, Bakı',
+    alternates: { canonical: '/training-center' },
+    openGraph: {
+        title: 'Təlim Mərkəzi | Ingla School',
+        description: 'Korporativ müştərilər və peşəkarlar üçün ixtisaslaşmış sertifikat proqramları.',
+        type: 'website',
+        locale: 'az_AZ',
+    },
 }
 
 async function getTrainings(): Promise<Training[]> {
