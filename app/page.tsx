@@ -47,7 +47,7 @@ function buildBentoFromImages(imgs: CategoryImages): BentoItem[] {
         {
             _id: "b-preschool",
             title: "Preschool",
-            description: "3–6 yaş uşaqlar üçün oyun əsaslı erkən inkişaf.",
+            description: "2–6 yaş uşaqlar üçün oyun əsaslı erkən inkişaf.",
             icon: "child_care",
             image: resolveImg(imgs.preschool?.img) ?? undefined,
             link: "/preschool",

@@ -100,7 +100,7 @@ export default function PreschoolClient({ initialData }: Props) {
                             </span>
                             <h1 className="text-white text-3xl md:text-5xl font-black leading-tight tracking-tight">Preschool</h1>
                             <p className="text-slate-400 text-base md:text-lg leading-relaxed">
-                                3–6 yaş uşaqlar üçün oyun əsaslı öyrənmə, ingilis dili və yaradıcı fəaliyyət proqramları. Uşağınızın inkişafının hər mərhələsinə uyğun xüsusi yanaşma.
+                                2–6 yaş uşaqlar üçün oyun əsaslı öyrənmə, ingilis dili və yaradıcı fəaliyyət proqramları. Uşağınızın inkişafının hər mərhələsinə uyğun xüsusi yanaşma.
                             </p>
                         </div>
                         <div className="flex gap-6 md:gap-8 shrink-0">
