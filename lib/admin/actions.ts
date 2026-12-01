@@ -65,6 +65,20 @@ export async function saveEntry(
     }
 
     const data: Record<string, unknown> = { ...parsed.data }
+    for (const f of collection.fields) {
+        if (f.type !== 'datetime' || !f.notBefore) continue
+        const value = data[f.name]
+        const limit = data[f.notBefore]
+        if (value instanceof Date && limit instanceof Date && value < limit) {
+            const other = collection.fields.find((g) => g.name === f.notBefore)?.label ?? f.notBefore
+            return { ok: false, error: NEEDS_ATTENTION, fieldErrors: { [f.name]: `${other} tarixindən əvvəl ola bilməz.` } }
+        }
+    }
+    for (const f of collection.fields) {
+        if (f.fallbackFrom && (data[f.name] === null || data[f.name] === '' || data[f.name] === undefined)) {
+            data[f.name] = data[f.fallbackFrom]
+        }
+    }
     const slugField = collection.fields.find((f) => f.type === 'slug')
     // Only new entries get a slug made up for them. Silently regenerating an
     // existing entry's slug would change its public URL and break old links.
@@ -117,7 +131,7 @@ export async function saveEntry(
                 fieldErrors: { [slugField.name]: 'Bu URL ünvanı artıq başqa qeyddə istifadə olunur.' },
             }
         }
-        if (code === '23503') {
+        if (code === '23503' || code === '23001') {
             return { ok: false, error: 'Bağlı qeydlərdən biri (müəllif, ölkə və s.) artıq mövcud deyil. Başqasını seçin.' }
         }
         console.error('Admin save failed:', collectionKey, error)
@@ -150,7 +164,8 @@ export async function deleteEntry(collectionKey: string, id: string): Promise<De
         refreshSite()
         return { ok: true }
     } catch (error) {
-        if (pgError(error).code === '23503') {
+        // 23503 foreign_key_violation; newer Postgres reports RESTRICT as 23001.
+        if (['23503', '23001'].includes(pgError(error).code ?? '')) {
             const hint =
                 collectionKey === 'countries'
                     ? 'Bu ölkəyə hələ də universitetlər bağlıdır. Əvvəlcə onları başqa ölkəyə keçirin və ya silin.'

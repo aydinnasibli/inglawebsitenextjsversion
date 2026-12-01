@@ -39,6 +39,7 @@ export function RichTextEditor({
     folder,
     labelledBy,
     invalid,
+    required,
 }: {
     id: string;
     value: string;
@@ -46,6 +47,7 @@ export function RichTextEditor({
     folder: string;
     labelledBy: string;
     invalid?: boolean;
+    required?: boolean;
 }) {
     const editor = useEditor({
         immediatelyRender: false,
@@ -69,6 +71,7 @@ export function RichTextEditor({
                 "aria-multiline": "true",
                 "aria-labelledby": labelledBy,
                 ...(invalid ? { "aria-invalid": "true" } : {}),
+                ...(required ? { "aria-required": "true" } : {}),
                 class: "rich-text min-h-64 max-w-[72ch] px-4 py-4 text-base focus:outline-none sm:px-5 md:text-lg",
             },
         },
@@ -78,7 +81,9 @@ export function RichTextEditor({
     return (
         <div
             className={cn(
-                "overflow-hidden rounded-lg border bg-white focus-within:border-slate-900 focus-within:ring-2 focus-within:ring-primary/60",
+                // Typing focus shows on the whole box, like the other inputs (see the
+                // admin focus rule in app/globals.css, which skips contenteditable).
+                "overflow-hidden rounded-lg border bg-white focus-within:border-slate-900 focus-within:ring-2 focus-within:ring-primary/60 has-[[contenteditable]:focus-visible]:outline-2 has-[[contenteditable]:focus-visible]:outline-offset-2 has-[[contenteditable]:focus-visible]:outline-slate-900",
                 invalid ? "border-red-500" : "border-slate-300",
             )}
         >
@@ -135,7 +140,8 @@ function Toolbar({ editor, folder }: { editor: Editor; folder: string }) {
     };
 
     return (
-        <div role="toolbar" aria-label="Formatlaşdırma" className="flex gap-x-2 gap-y-0.5 overflow-x-auto border-b border-slate-200 bg-slate-50 p-1 sm:flex-wrap">
+        // Groups wrap onto new rows on narrow screens instead of scrolling sideways.
+        <div role="toolbar" aria-label="Formatlaşdırma" className="flex flex-wrap gap-x-2 gap-y-0.5 border-b border-slate-200 bg-slate-50 p-1">
             <Group>
                 <Tool label="Paraqraf" active={state.paragraph} onClick={() => editor.chain().focus().setParagraph().run()}>
                     <Pilcrow />
@@ -193,7 +199,7 @@ function Toolbar({ editor, folder }: { editor: Editor; folder: string }) {
                     }}
                 />
             </Group>
-            <Group className="sm:ml-auto">
+            <Group className="ml-auto">
                 <Tool label="Geri al" disabled={!state.canUndo} onClick={() => editor.chain().focus().undo().run()}>
                     <Undo2 />
                 </Tool>
@@ -236,7 +242,7 @@ function Tool({
     );
 }
 
-/** Buttons that belong together wrap (or scroll) as one unit. */
+/** Buttons that belong together wrap as one unit. */
 function Group({ className, children }: { className?: string; children: React.ReactNode }) {
     return <div className={cn("flex shrink-0 gap-0.5", className)}>{children}</div>;
 }

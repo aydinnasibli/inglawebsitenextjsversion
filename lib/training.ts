@@ -2,7 +2,7 @@
 export const TRAINING_LEVEL_LABELS: Record<string, string> = {
     beginner: "Başlanğıc",
     intermediate: "Orta",
-    advanced: "İrəli",
+    advanced: "Qabaqcıl",
 };
 
 export function trainingLevelLabel(level?: string): string | undefined {

@@ -221,13 +221,29 @@ export const getTrainingSlugs = cache(async (): Promise<string[]> => {
 
 // ─── Study abroad ────────────────────────────────────────────────────────────
 
-export const getCountries = cache(async (): Promise<Country[]> => {
+/** Active universities per country, for countries that leave the count empty. */
+async function universityCounts(): Promise<Map<string, number>> {
     const rows = await db
-        .select()
-        .from(countries)
-        .where(eq(countries.isActive, true))
-        .orderBy(desc(countries.isFeatured), asc(countries.order))
-    return rows.map(serialize)
+        .select({ countryId: universities.countryId, n: sql<number>`count(*)::int` })
+        .from(universities)
+        .where(eq(universities.isActive, true))
+        .groupBy(universities.countryId)
+    return new Map(rows.map((r) => [r.countryId, r.n]))
+}
+
+export const getCountries = cache(async (): Promise<Country[]> => {
+    const [rows, counts] = await Promise.all([
+        db
+            .select()
+            .from(countries)
+            .where(eq(countries.isActive, true))
+            .orderBy(desc(countries.isFeatured), asc(countries.order)),
+        universityCounts(),
+    ])
+    return rows.map((row) => ({
+        ...serialize(row),
+        universitiesCount: row.universitiesCount ?? counts.get(row.id) ?? null,
+    }))
 })
 
 export const getCountryBySlug = cache(async (slug: string): Promise<Country | null> => {
@@ -255,13 +271,33 @@ export const getUniversitiesByCountry = cache(async (countryId: string): Promise
 
 // ─── Fairs ───────────────────────────────────────────────────────────────────
 
+const BAKU_OFFSET_MS = 4 * 60 * 60 * 1000
+
+/** End of the given moment's calendar day in Baku (UTC+4). */
+function endOfBakuDay(date: Date): number {
+    const local = new Date(date.getTime() + BAKU_OFFSET_MS)
+    local.setUTCHours(23, 59, 59, 999)
+    return local.getTime() - BAKU_OFFSET_MS
+}
+
+/**
+ * "upcoming" before the start, "ongoing" until the end date's day is over (or
+ * the start day's, for one-day fairs), "completed" after. Pages refresh at
+ * least every 10 minutes, so the label follows the calendar by itself.
+ */
+function fairStatus(start: Date, end: Date | null): 'upcoming' | 'ongoing' | 'completed' {
+    const now = Date.now()
+    if (now < start.getTime()) return 'upcoming'
+    return now <= endOfBakuDay(end ?? start) ? 'ongoing' : 'completed'
+}
+
 export const getFairs = cache(async (): Promise<FairListItem[]> => {
     const rows = await db
         .select(without(getTableColumns(fairs), 'fullDescription'))
         .from(fairs)
         .where(eq(fairs.isActive, true))
         .orderBy(desc(fairs.startDate))
-    return rows.map(serialize)
+    return rows.map((row) => ({ ...serialize(row), status: fairStatus(row.startDate, row.endDate) }))
 })
 
 export const getFairBySlug = cache(async (slug: string): Promise<Fair | null> => {
@@ -270,7 +306,7 @@ export const getFairBySlug = cache(async (slug: string): Promise<Fair | null> =>
         .from(fairs)
         .where(and(eq(fairs.slug, slug), eq(fairs.isActive, true)))
         .limit(1)
-    return row ? serialize(row) : null
+    return row ? { ...serialize(row), status: fairStatus(row.startDate, row.endDate) } : null
 })
 
 export const getFairSlugs = cache(async (): Promise<string[]> => {

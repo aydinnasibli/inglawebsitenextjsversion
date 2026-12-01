@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronDown, ChevronLeft, ExternalLink, History, Loader2, Trash2 } from "lucide-react";
@@ -26,6 +26,8 @@ interface Props {
 const SAVE_FAILED =
     "Yadda saxlamaq alınmadı: internet bağlantısı kəsilib və ya sayt yenilənib. Yazdıqlarınız itməyib — bir az sonra yenidən \u201cYadda saxla\u201d basın. Alınmasa, səhifəni yeniləyin: yazdıqlarınız qaralama kimi bərpa olunacaq.";
 
+const LEAVE_PROMPT = "Yadda saxlanmamış dəyişikliklər var. Səhifədən çıxmaq istəyirsiniz?";
+
 export function EntryForm({ collectionKey, id, initialValues, referenceOptions, updatedAt, publicUrl }: Props) {
     const collection = getCollection(collectionKey)!;
     const router = useRouter();
@@ -45,10 +47,58 @@ export function EntryForm({ collectionKey, id, initialValues, referenceOptions, 
 
     useEffect(() => {
         if (!dirty) return;
-        const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+        // Set when the editor confirms leaving through a link, so a link that
+        // reloads the page doesn't ask a second time.
+        let confirmedAt = 0;
+        const warn = (e: BeforeUnloadEvent) => {
+            if (Date.now() - confirmedAt > 2000) e.preventDefault();
+        };
+        // In-app links (next/link) don't trigger beforeunload. This capture
+        // listener runs before their click handler and can stop the navigation.
+        const guardLinks = (e: MouseEvent) => {
+            if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+            const anchor = e.target instanceof Element ? e.target.closest("a[href]") : null;
+            // Links inside the rich text editor are being edited, not followed.
+            if (!(anchor instanceof HTMLAnchorElement) || anchor.hasAttribute("download") || anchor.isContentEditable) return;
+            const target = anchor.target.toLowerCase();
+            if (target && target !== "_self" && target !== "_top" && target !== "_parent") return;
+            let url: URL;
+            try {
+                url = new URL(anchor.href);
+            } catch {
+                return;
+            }
+            const here = window.location;
+            if (url.origin !== here.origin) return;
+            if (url.hash && url.pathname === here.pathname && url.search === here.search) return;
+            if (window.confirm(LEAVE_PROMPT)) {
+                confirmedAt = Date.now();
+                return;
+            }
+            e.preventDefault();
+            e.stopPropagation();
+        };
         window.addEventListener("beforeunload", warn);
-        return () => window.removeEventListener("beforeunload", warn);
+        document.addEventListener("click", guardLinks, true);
+        return () => {
+            window.removeEventListener("beforeunload", warn);
+            document.removeEventListener("click", guardLinks, true);
+        };
     }, [dirty]);
+
+    // After a failed save, go to the first field with an error once it has
+    // rendered: closed sections and list items open first, and the fieldset is
+    // no longer disabled (disabled inputs can't take focus).
+    const focusFirstError = useRef(false);
+    useEffect(() => {
+        if (saving || !focusFirstError.current) return;
+        focusFirstError.current = false;
+        const first = Object.keys(errors)[0];
+        if (!first) return;
+        const el = document.getElementById(fieldId(first)) ?? document.getElementById(fieldId(first.split(".")[0]));
+        el?.scrollIntoView({ behavior: "smooth", block: "center" });
+        el?.focus({ preventScroll: true });
+    }, [errors, saving]);
 
     const setField = (name: string, update: unknown) => {
         setDirty(true);
@@ -88,17 +138,12 @@ export function EntryForm({ collectionKey, id, initialValues, referenceOptions, 
                 return;
             }
             const fieldErrs = result.fieldErrors ?? {};
+            focusFirstError.current = true;
             setErrors(fieldErrs);
             if (advanced.some((f) => Object.keys(fieldErrs).some((k) => k === f.name || k.startsWith(`${f.name}.`)))) {
                 setAdvancedOpen(true);
             }
             toast.error(result.error);
-            const first = Object.keys(fieldErrs)[0];
-            if (first) {
-                const el = document.getElementById(fieldId(first)) ?? document.getElementById(fieldId(first.split(".")[0]));
-                el?.scrollIntoView({ behavior: "smooth", block: "center" });
-                el?.focus({ preventScroll: true });
-            }
         });
     };
 
@@ -236,8 +281,10 @@ export function EntryForm({ collectionKey, id, initialValues, referenceOptions, 
                                 </details>
                             )}
                         </div>
+                        {/* Below xl the status, order and dates come first, so they
+                            aren't buried under a long form on phones. */}
                         {side.length > 0 && (
-                            <div className="flex min-w-0 flex-col gap-5 rounded-xl border border-slate-200 bg-white p-4 shadow-xs sm:p-6 xl:sticky xl:top-6">
+                            <div className="order-first flex min-w-0 flex-col gap-5 rounded-xl border border-slate-200 bg-white p-4 shadow-xs sm:p-6 xl:sticky xl:top-6 xl:order-none">
                                 {render(side)}
                             </div>
                         )}

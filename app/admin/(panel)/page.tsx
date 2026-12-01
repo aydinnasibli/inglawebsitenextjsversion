@@ -20,7 +20,7 @@ export default async function AdminDashboard() {
 
     return (
         <div className="admin-container py-8 lg:py-12">
-            <h1 className="text-2xl font-bold text-slate-900 md:text-3xl">Məzmun</h1>
+            <h1 className="text-2xl font-bold text-slate-900 md:text-3xl">Ümumi baxış</h1>
             <p className="mt-1 text-slate-600">Dəyişikliklər yadda saxladığınız anda saytda görünür.</p>
 
             <div className="mt-8 grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1fr)_22rem]">
@@ -40,7 +40,7 @@ export default async function AdminDashboard() {
                                                     {c.label}
                                                 </Link>
                                                 <p className="mt-0.5 text-sm text-slate-500">
-                                                    {count.total} qeyd
+                                                    {count.total} {c.singular}
                                                     {count.hidden > 0 && ` · ${count.hidden} gizli`}
                                                 </p>
                                             </div>

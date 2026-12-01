@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowDown, ArrowUp, Plus, Trash2, Wand2 } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronRight, ExternalLink, Plus, Trash2, Wand2 } from "lucide-react";
 
 import {
     bakuLocalToIso,
@@ -69,7 +69,11 @@ export function FieldInput({ field, value, onChange, path, ctx, slugSource }: Fi
     const container = field.type === "object" || field.type === "objectList";
     const error = container ? ctx.errors[path] : errorFor(ctx.errors, path);
     const describedBy = [field.help && `${id}-help`, error && `${id}-error`].filter(Boolean).join(" ") || undefined;
-    const aria = { "aria-invalid": error ? true : undefined, "aria-describedby": describedBy } as const;
+    const aria = {
+        "aria-invalid": error ? true : undefined,
+        "aria-describedby": describedBy,
+        "aria-required": field.required ? true : undefined,
+    } as const;
 
     let control: React.ReactNode;
     switch (field.type) {
@@ -227,6 +231,7 @@ export function FieldInput({ field, value, onChange, path, ctx, slugSource }: Fi
                     folder={ctx.uploadFolder}
                     withCaption={field.caption}
                     invalid={Boolean(error)}
+                    required={field.required}
                 />
             );
             break;
@@ -244,6 +249,7 @@ export function FieldInput({ field, value, onChange, path, ctx, slugSource }: Fi
                     folder={ctx.uploadFolder}
                     labelledBy={`${id}-label`}
                     invalid={Boolean(error)}
+                    required={field.required}
                 />
             );
             break;
@@ -336,13 +342,13 @@ function Required() {
 
 function Counter({ length, max }: { length: number; max: number }) {
     return (
-        <p className={cn("mt-1 text-right text-xs tabular-nums", length > max ? "font-semibold text-red-600" : "text-slate-400")}>
+        <p className={cn("mt-1 text-right text-xs tabular-nums", length > max ? "font-semibold text-red-600" : "text-slate-500")}>
             {length}/{max}
         </p>
     );
 }
 
-type Aria = { "aria-invalid"?: true; "aria-describedby"?: string };
+type Aria = { "aria-invalid"?: true; "aria-describedby"?: string; "aria-required"?: true };
 
 function NumberInput({ id, value, onChange, integer, aria }: { id: string; value: number | null; onChange: (v: unknown) => void; integer?: boolean; aria: Aria }) {
     // Local text so partial input like "1." or "-" isn't wiped by re-renders.
@@ -356,7 +362,9 @@ function NumberInput({ id, value, onChange, integer, aria }: { id: string; value
             onChange={(e) => {
                 const next = e.target.value.replace(",", ".");
                 setText(next);
-                onChange(next.trim() === "" ? null : Number(next));
+                // Plain decimal numbers only: Number() would also accept "1e3" or "0x1F".
+                const trimmed = next.trim();
+                onChange(trimmed === "" ? null : /^-?\d+(\.\d+)?$/.test(trimmed) ? Number(trimmed) : Number.NaN);
             }}
             className={cn(inputClass, "max-w-48 tabular-nums")}
             {...aria}
@@ -422,10 +430,18 @@ function ReferencesInput({ value, onChange, options, collection, labelledBy }: {
 
 function EmptyReferences({ collection }: { collection: string }) {
     return (
-        <p className="rounded-lg border border-dashed border-slate-300 px-3 py-3 text-sm text-slate-500">
+        <p className="rounded-lg border border-dashed border-slate-300 px-3 py-1 text-sm text-slate-500">
             Seçmək üçün hələ heç nə yoxdur. Əvvəlcə{" "}
-            <Link href={`/admin/${collection}/new`} className="font-semibold text-slate-900 underline underline-offset-2">
+            {/* New tab, so this form and its unsaved changes stay open. */}
+            <Link
+                href={`/admin/${collection}/new`}
+                target="_blank"
+                rel="noopener"
+                className="inline-flex min-h-11 items-center gap-1 font-semibold text-slate-900 underline underline-offset-2"
+            >
                 yeni qeyd yaradın
+                <ExternalLink className="size-3.5 shrink-0" aria-hidden />
+                <span className="sr-only"> (yeni vərəqdə açılır)</span>
             </Link>
             .
         </p>
@@ -459,7 +475,13 @@ function StringListInput({ id, value, onChange, label }: { id: string; value: st
                     </button>
                 </div>
             ))}
-            <button type="button" onClick={() => onChange([...value, ""])} className={cn(secondaryButtonClass, "self-start")} id={value.length === 0 ? id : undefined}>
+            <button
+                type="button"
+                onClick={() => onChange([...value, ""])}
+                className={cn(secondaryButtonClass, "self-start")}
+                id={value.length === 0 ? id : undefined}
+                aria-label={`${label}: yeni element əlavə et`}
+            >
                 <Plus className="size-4" aria-hidden />
                 Əlavə et
             </button>
@@ -482,6 +504,35 @@ function ObjectListInput({
     ctx: FieldContext;
     error?: string;
 }) {
+    const hasError = (i: number) => Object.keys(ctx.errors).some((k) => k === `${path}.${i}` || k.startsWith(`${path}.${i}.`));
+
+    // Which items are expanded, by position, kept in step with moves and
+    // removals. Existing items start collapsed; added ones start open.
+    const [open, setOpen] = useState<boolean[]>(() => value.map((_, j) => hasError(j)));
+    const flags = (current: boolean[]) => Array.from({ length: value.length }, (_, j) => current[j] === true);
+
+    // When a save comes back with errors, open the items that contain them
+    // (before paint, so the form can focus the first one). They stay collapsible.
+    const [errorsSeen, setErrorsSeen] = useState(ctx.errors);
+    if (errorsSeen !== ctx.errors) {
+        setErrorsSeen(ctx.errors);
+        setOpen((current) => flags(current).map((isOpen, j) => isOpen || hasError(j)));
+    }
+
+    const moveItem = (from: number, to: number) => {
+        onChange(move(value, from, to));
+        setOpen((current) => move(flags(current), from, to));
+    };
+    const removeItem = (i: number) => {
+        onChange(value.filter((_, j) => j !== i));
+        setOpen((current) => flags(current).filter((_, j) => j !== i));
+    };
+    const addItem = () => {
+        onChange([...value, defaultValues(field.fields)]);
+        setOpen((current) => [...flags(current), true]);
+    };
+    const toggle = (i: number) => setOpen((current) => flags(current).map((isOpen, j) => (j === i ? !isOpen : isOpen)));
+
     return (
         <fieldset className="min-w-0">
             <legend className="mb-1.5 text-sm font-semibold text-slate-900">{field.label}</legend>
@@ -489,23 +540,40 @@ function ObjectListInput({
             <ol className="flex flex-col gap-3">
                 {value.map((item, i) => {
                     const title = String(item[field.itemTitle] ?? "").trim();
+                    const expanded = open[i] === true;
+                    const bodyId = `${fieldId(`${path}.${i}`)}-body`;
                     return (
                         <li key={i} className="rounded-xl border border-slate-200 bg-slate-50/60">
-                            <div className="flex items-center gap-1 border-b border-slate-200 py-1 pr-1 pl-4">
-                                <p className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-700">
-                                    {i + 1}. {title || <span className="font-normal text-slate-400">Yeni element</span>}
-                                </p>
-                                <button type="button" className={iconButtonClass} onClick={() => onChange(move(value, i, i - 1))} disabled={i === 0} aria-label={`${i + 1} nömrəli elementi yuxarı daşı`}>
+                            <div className={cn("flex items-center gap-1 p-1", expanded && "border-b border-slate-200")}>
+                                <button
+                                    type="button"
+                                    onClick={() => toggle(i)}
+                                    aria-expanded={expanded}
+                                    aria-controls={bodyId}
+                                    className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-lg px-3 py-1 text-left text-sm font-semibold text-slate-700 hover:bg-slate-100 hover:text-slate-900"
+                                >
+                                    <ChevronRight
+                                        className={cn("size-4 shrink-0 text-slate-500 transition-transform", expanded && "rotate-90")}
+                                        aria-hidden
+                                    />
+                                    {/* Two lines, not one: phones leave little room beside the buttons. */}
+                                    <span className="line-clamp-2 min-w-0 break-words">
+                                        {i + 1}. {title || <span className="font-normal text-slate-500">Yeni element</span>}
+                                    </span>
+                                </button>
+                                <button type="button" className={iconButtonClass} onClick={() => moveItem(i, i - 1)} disabled={i === 0} aria-label={`${i + 1} nömrəli elementi yuxarı daşı`}>
                                     <ArrowUp className="size-4" aria-hidden />
                                 </button>
-                                <button type="button" className={iconButtonClass} onClick={() => onChange(move(value, i, i + 1))} disabled={i === value.length - 1} aria-label={`${i + 1} nömrəli elementi aşağı daşı`}>
+                                <button type="button" className={iconButtonClass} onClick={() => moveItem(i, i + 1)} disabled={i === value.length - 1} aria-label={`${i + 1} nömrəli elementi aşağı daşı`}>
                                     <ArrowDown className="size-4" aria-hidden />
                                 </button>
-                                <button type="button" className={iconButtonClass} onClick={() => onChange(value.filter((_, j) => j !== i))} aria-label={`${i + 1} nömrəli elementi sil`}>
+                                <button type="button" className={iconButtonClass} onClick={() => removeItem(i)} aria-label={`${i + 1} nömrəli elementi sil`}>
                                     <Trash2 className="size-4" aria-hidden />
                                 </button>
                             </div>
-                            <div className="flex flex-col gap-4 p-4">
+                            {/* Hidden, not unmounted: editors keep their state and
+                                the fields stay addressable for error focus. */}
+                            <div id={bodyId} hidden={!expanded} className="flex flex-col gap-4 p-4">
                                 {field.fields.map((sub) => (
                                     <FieldInput
                                         key={sub.name}
@@ -527,7 +595,7 @@ function ObjectListInput({
                     );
                 })}
             </ol>
-            <button type="button" onClick={() => onChange([...value, defaultValues(field.fields)])} className={cn(secondaryButtonClass, "mt-3")}>
+            <button type="button" onClick={addItem} className={cn(secondaryButtonClass, "mt-3")} aria-label={`${field.label}: yeni element əlavə et`}>
                 <Plus className="size-4" aria-hidden />
                 Əlavə et
             </button>

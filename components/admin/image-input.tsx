@@ -3,7 +3,7 @@
 import { useId, useRef, useState } from "react";
 import Image from "next/image";
 import { upload } from "@vercel/blob/client";
-import { ArrowLeft, ArrowRight, ImagePlus, Loader2, RefreshCw, Trash2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, ImagePlus, Loader2, RefreshCw, Trash2, TriangleAlert } from "lucide-react";
 import { toast } from "sonner";
 
 import type { ImageAsset } from "@/lib/db/schema";
@@ -17,14 +17,81 @@ const smallInput =
 const iconButton =
     "grid size-11 shrink-0 place-items-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900 disabled:pointer-events-none disabled:opacity-30";
 
-async function readDimensions(file: File): Promise<{ width?: number; height?: number }> {
+/** Re-encoded before upload when large. GIF is left alone: it may be animated. */
+const SHRINKABLE = ["image/jpeg", "image/png", "image/webp", "image/avif"];
+const MAX_EDGE = 2400;
+const SHRINK_ABOVE_BYTES = 1.5 * 1024 * 1024;
+const QUALITY = 0.85;
+
+interface Prepared {
+    file: File;
+    dims: { width?: number; height?: number };
+}
+
+/** Draws the bitmap at the given size; the result encodes to any image type. */
+function drawScaled(bitmap: ImageBitmap, width: number, height: number): ((type: string) => Promise<Blob | null>) | null {
+    if (typeof OffscreenCanvas !== "undefined") {
+        const canvas = new OffscreenCanvas(width, height);
+        const context = canvas.getContext("2d");
+        if (context) {
+            context.imageSmoothingQuality = "high";
+            context.drawImage(bitmap, 0, 0, width, height);
+            return (type) => canvas.convertToBlob({ type, quality: QUALITY });
+        }
+    }
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const context = canvas.getContext("2d");
+    if (!context) return null;
+    context.imageSmoothingQuality = "high";
+    context.drawImage(bitmap, 0, 0, width, height);
+    return (type) => new Promise((resolve) => canvas.toBlob(resolve, type, QUALITY));
+}
+
+function withExtension(name: string, ext: string) {
+    const dot = name.lastIndexOf(".");
+    return `${dot > 0 ? name.slice(0, dot) : name}.${ext}`;
+}
+
+/**
+ * Reads the image's size and, for big photos (long edge over 2400px or more
+ * than 1.5 MB), scales it down to a 2400px long edge and re-encodes it as
+ * WebP in the browser. The original is kept whenever that doesn't make the
+ * file smaller or the browser can't do it.
+ */
+async function prepareImage(file: File): Promise<Prepared> {
+    let bitmap: ImageBitmap;
     try {
-        const bitmap = await createImageBitmap(file);
-        const dims = { width: bitmap.width, height: bitmap.height };
-        bitmap.close();
-        return dims;
+        bitmap = await createImageBitmap(file);
     } catch {
-        return {};
+        return { file, dims: {} };
+    }
+    const original: Prepared = { file, dims: { width: bitmap.width, height: bitmap.height } };
+    try {
+        const longEdge = Math.max(bitmap.width, bitmap.height);
+        if (!SHRINKABLE.includes(file.type) || (longEdge <= MAX_EDGE && file.size <= SHRINK_ABOVE_BYTES)) return original;
+
+        const scale = Math.min(1, MAX_EDGE / longEdge);
+        const width = Math.max(1, Math.round(bitmap.width * scale));
+        const height = Math.max(1, Math.round(bitmap.height * scale));
+        const encode = drawScaled(bitmap, width, height);
+        if (!encode) return original;
+
+        let blob = await encode("image/webp");
+        let ext = "webp";
+        // Safari can't encode WebP (it returns PNG instead); photos then stay JPEG.
+        if (blob?.type !== "image/webp") {
+            blob = file.type === "image/jpeg" ? await encode("image/jpeg") : null;
+            ext = "jpg";
+            if (blob?.type !== "image/jpeg") return original;
+        }
+        if (!blob || blob.size >= file.size) return original;
+        return { file: new File([blob], withExtension(file.name, ext), { type: blob.type }), dims: { width, height } };
+    } catch {
+        return original;
+    } finally {
+        bitmap.close();
     }
 }
 
@@ -43,19 +110,17 @@ function safeName(name: string) {
 export async function uploadImage(file: File, folder: string, onProgress?: (pct: number) => void): Promise<ImageAsset> {
     if (!ACCEPT.split(",").includes(file.type)) throw new Error("JPG, PNG, WebP, AVIF və ya GIF formatında şəkil seçin.");
     if (file.size > MAX_BYTES) throw new Error("Şəklin həcmi ən çoxu 15 MB ola bilər.");
-    const [dims, blob] = await Promise.all([
-        readDimensions(file),
-        upload(`${folder}/${safeName(file.name)}`, file, {
-            access: "public",
-            handleUploadUrl: "/api/admin/upload",
-            onUploadProgress: onProgress ? ({ percentage }) => onProgress(percentage) : undefined,
-        }).catch(() => {
-            // The Blob client replaces the server's message with its own English
-            // text, so show ours. The usual cause is an expired session.
-            throw new Error("Şəkil yüklənmədi. Səhifəni yeniləyin və ya yenidən daxil olub təkrar cəhd edin.");
-        }),
-    ]);
-    return { url: blob.url, ...dims };
+    const prepared = await prepareImage(file);
+    const blob = await upload(`${folder}/${safeName(prepared.file.name)}`, prepared.file, {
+        access: "public",
+        handleUploadUrl: "/api/admin/upload",
+        onUploadProgress: onProgress ? ({ percentage }) => onProgress(percentage) : undefined,
+    }).catch(() => {
+        // The Blob client replaces the server's message with its own English
+        // text, so show ours. The usual cause is an expired session.
+        throw new Error("Şəkil yüklənmədi. Səhifəni yeniləyin və ya yenidən daxil olub təkrar cəhd edin.");
+    });
+    return { url: blob.url, ...prepared.dims };
 }
 
 function useUploader(folder: string) {
@@ -86,6 +151,7 @@ function DropZone({
     busy,
     progress,
     invalid,
+    required,
     onFiles,
     label,
 }: {
@@ -94,6 +160,7 @@ function DropZone({
     busy: boolean;
     progress: number | null;
     invalid?: boolean;
+    required?: boolean;
     onFiles: (files: File[]) => void;
     label: string;
 }) {
@@ -114,7 +181,9 @@ function DropZone({
                 if (!busy) onFiles(Array.from(e.dataTransfer.files));
             }}
             className={cn(
-                "flex min-h-32 cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-4 py-6 text-center transition-colors",
+                // The file input inside is visually hidden, so the zone shows its keyboard
+                // focus (outline color set at rest too, so transition-colors doesn't fade it in).
+                "flex min-h-32 cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-4 py-6 text-center outline-slate-900 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2",
                 over ? "border-slate-900 bg-primary/10" : invalid ? "border-red-400 bg-red-50/50" : "border-slate-300 bg-slate-50 hover:border-slate-400",
                 busy && "pointer-events-none",
             )}
@@ -137,6 +206,8 @@ function DropZone({
                 accept={ACCEPT}
                 multiple={multiple}
                 disabled={busy}
+                aria-invalid={invalid || undefined}
+                aria-required={required || undefined}
                 className="sr-only"
                 onChange={(e) => {
                     const files = Array.from(e.target.files ?? []);
@@ -155,6 +226,7 @@ export function ImageInput({
     folder,
     withCaption,
     invalid,
+    required,
 }: {
     id: string;
     value: ImageAsset | null;
@@ -162,6 +234,7 @@ export function ImageInput({
     folder: string;
     withCaption?: boolean;
     invalid?: boolean;
+    required?: boolean;
 }) {
     const { progress, uploading, run } = useUploader(folder);
     const replaceRef = useRef<HTMLInputElement>(null);
@@ -173,8 +246,10 @@ export function ImageInput({
     };
 
     if (!value) {
-        return <DropZone id={id} busy={uploading} progress={progress} invalid={invalid} onFiles={replace} label="Şəkil yüklə" />;
+        return <DropZone id={id} busy={uploading} progress={progress} invalid={invalid} required={required} onFiles={replace} label="Şəkil yüklə" />;
     }
+
+    const altMissing = !value.alt?.trim();
 
     return (
         <div className="flex flex-col gap-3 rounded-xl border border-slate-200 p-3 sm:flex-row">
@@ -190,7 +265,19 @@ export function ImageInput({
                 <label className="text-sm font-medium text-slate-700" htmlFor={`${id}-alt`}>
                     Alternativ mətn <span className="font-normal text-slate-500">(ekran oxuyucuları və Google üçün şəkli təsvir edir)</span>
                 </label>
-                <input id={`${id}-alt`} value={value.alt ?? ""} onChange={(e) => onChange({ ...value, alt: e.target.value })} className={smallInput} />
+                <input
+                    id={`${id}-alt`}
+                    value={value.alt ?? ""}
+                    onChange={(e) => onChange({ ...value, alt: e.target.value })}
+                    aria-describedby={altMissing ? `${id}-alt-hint` : undefined}
+                    className={smallInput}
+                />
+                {altMissing && (
+                    <p id={`${id}-alt-hint`} className="flex items-start gap-1.5 text-xs leading-snug text-amber-800">
+                        <TriangleAlert className="mt-px size-3.5 shrink-0" aria-hidden />
+                        Alternativ mətn boşdur — şəkli qısa təsvir edin (Google və ekran oxuyucuları üçün).
+                    </p>
+                )}
                 {withCaption && (
                     <>
                         <label className="text-sm font-medium text-slate-700" htmlFor={`${id}-caption`}>
@@ -271,8 +358,20 @@ export function GalleryInput({
                                 <Image src={img.url} alt={img.alt ?? ""} fill sizes="(max-width: 640px) 100vw, 320px" className="object-cover" />
                             </div>
                             <div className="flex flex-col gap-2 p-3">
-                                <input aria-label={`Şəkil ${i + 1}: alternativ mətn`} placeholder="Alternativ mətn" value={img.alt ?? ""} onChange={(e) => update(i, { alt: e.target.value })} className={smallInput} />
-                                <input aria-label={`Şəkil ${i + 1}: şəkil altı yazı`} placeholder="Şəkil altı yazı (istəyə bağlı)" value={img.caption ?? ""} onChange={(e) => update(i, { caption: e.target.value })} className={smallInput} />
+                                {/* The hidden "Şəkil N:" tells screen readers which image the field belongs to. */}
+                                <div className="flex flex-col gap-1">
+                                    <label htmlFor={`${id}-${i}-alt`} className="text-xs font-medium text-slate-700">
+                                        <span className="sr-only">Şəkil {i + 1}: </span>Alternativ mətn
+                                    </label>
+                                    <input id={`${id}-${i}-alt`} value={img.alt ?? ""} onChange={(e) => update(i, { alt: e.target.value })} className={smallInput} />
+                                </div>
+                                <div className="flex flex-col gap-1">
+                                    <label htmlFor={`${id}-${i}-caption`} className="text-xs font-medium text-slate-700">
+                                        <span className="sr-only">Şəkil {i + 1}: </span>Şəkil altı yazı{" "}
+                                        <span className="font-normal text-slate-500">(istəyə bağlı)</span>
+                                    </label>
+                                    <input id={`${id}-${i}-caption`} value={img.caption ?? ""} onChange={(e) => update(i, { caption: e.target.value })} className={smallInput} />
+                                </div>
                                 <div className="flex justify-between">
                                     <div className="flex">
                                         <button type="button" className={iconButton} onClick={() => move(i, i - 1)} disabled={i === 0} aria-label={`${i + 1} nömrəli şəkli əvvələ daşı`}>

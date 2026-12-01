@@ -66,11 +66,11 @@ export default async function CollectionListPage({ params, searchParams }: Props
             </form>
 
             <p className="mt-4 text-sm text-slate-500" aria-live="polite">
-                {query ? `“${query}” üzrə ${rows.length} nəticə` : `${rows.length} qeyd`}
+                {query ? `“${query}” üzrə ${rows.length} nəticə` : `${rows.length} ${collection.singular}`}
                 {query && (
                     <>
                         {" · "}
-                        <Link href={`/admin/${collection.key}`} className="font-medium text-slate-900 underline underline-offset-2">
+                        <Link href={`/admin/${collection.key}`} className="inline-flex min-h-11 items-center font-medium text-slate-900 underline underline-offset-2">
                             Axtarışı təmizlə
                         </Link>
                     </>
@@ -79,7 +79,7 @@ export default async function CollectionListPage({ params, searchParams }: Props
 
             {rows.length === 0 ? (
                 <div className="mt-4 rounded-xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
-                    <p className="font-medium text-slate-900">{query ? "Axtarışa uyğun nəticə tapılmadı." : "Hələ heç bir qeyd yoxdur."}</p>
+                    <p className="font-medium text-slate-900">{query ? "Axtarışa uyğun nəticə tapılmadı." : `Hələ heç bir ${collection.singular} yoxdur.`}</p>
                     {!query && (
                         <Link href={`/admin/${collection.key}/new`} className="mt-3 inline-flex min-h-11 items-center font-semibold text-slate-900 underline underline-offset-2">
                             İlk qeydi yaradın

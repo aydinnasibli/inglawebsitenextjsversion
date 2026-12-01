@@ -165,3 +165,37 @@
     @apply my-8 h-auto w-full rounded-2xl border border-slate-200 shadow-lg;
   }
 }
+
+/* ── Admin panel (/admin) only ─────────────────────────────────────────────
+   app/admin/layout.tsx marks the admin tree with [data-admin].
+   Visible keyboard focus on every control. Unlayered on purpose, so it also
+   beats `focus:outline-none` on inputs. Skips tabindex="-1" (the <main> that
+   the skip link focuses) and the rich text editor, whose whole box shows the
+   outline instead (components/admin/rich-text-editor.tsx). The color is set
+   at rest too, so `transition-colors` doesn't fade it in from another color. */
+[data-admin]
+  :is(a, button, summary, input, select, textarea, [role="switch"], [tabindex]:not([tabindex="-1"])):not([contenteditable]) {
+  outline-color: #0f172a; /* slate-900 */
+}
+[data-admin]
+  :is(a, button, summary, input, select, textarea, [role="switch"], [tabindex]:not([tabindex="-1"])):not([contenteditable]):focus-visible {
+  outline: 2px solid #0f172a;
+  outline-offset: 2px;
+}
+
+/* On the dark sidebar and phone top bar (bg-slate-900): a white outline. */
+[data-admin]
+  .bg-slate-900
+  :is(a, button, summary, input, select, textarea, [role="switch"], [tabindex]:not([tabindex="-1"])):not([contenteditable]),
+[data-admin]
+  .bg-slate-900
+  :is(a, button, summary, input, select, textarea, [role="switch"], [tabindex]:not([tabindex="-1"])):not([contenteditable]):focus-visible {
+  outline-color: #fff;
+}
+/* The sidebar's logo link fills the sidebar's full width at the very top, so
+   an outside outline would be cut off: draw it inside. ([href] and :not() only
+   raise specificity above the focus rule.) */
+[data-admin] .bg-slate-900 > a[href]:not([contenteditable]):focus-visible {
+  outline-offset: -4px;
+}
+/* ── end admin panel ───────────────────────────────────────────────────── */

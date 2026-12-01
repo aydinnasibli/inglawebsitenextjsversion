@@ -16,6 +16,8 @@ interface Base {
     required?: boolean
     /** Rarely needed (slug, SEO): shown in the closed "Əlavə parametrlər" section. */
     advanced?: boolean
+    /** When left empty, saved with the value of this other field instead. */
+    fallbackFrom?: string
 }
 
 export type Field =
@@ -23,7 +25,13 @@ export type Field =
     | (Base & { type: 'slug'; source: string })
     | (Base & { type: 'number'; min?: number; max?: number; integer?: boolean; defaultValue?: number })
     | (Base & { type: 'boolean'; defaultValue?: boolean })
-    | (Base & { type: 'datetime' })
+    | (Base & {
+          type: 'datetime'
+          /** New entries start with the current time. */
+          defaultNow?: boolean
+          /** Name of another datetime field this one may not be earlier than. */
+          notBefore?: string
+      })
     | (Base & { type: 'select'; options: Option[]; defaultValue?: string })
     | (Base & { type: 'image'; caption?: boolean })
     | (Base & { type: 'gallery' })

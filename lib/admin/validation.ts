@@ -82,10 +82,13 @@ function fieldSchema(field: Field): z.ZodType {
                 .refine((v) => v === '' || SLUG_PATTERN.test(v), 'Yalnız kiçik a–z hərflərindən, rəqəmlərdən və defisdən (-) istifadə edin.')
 
         case 'number': {
-            let n = z.number({ error: 'Rəqəm daxil edin.' })
+            let n = z.number({ error: 'Rəqəm daxil edin.' }).finite('Rəqəm daxil edin.')
             if (field.integer) n = n.int('Tam ədəd daxil edin.')
-            if (field.min !== undefined) n = n.min(field.min, `Ən azı ${field.min} olmalıdır.`)
-            if (field.max !== undefined) n = n.max(field.max, `Ən çoxu ${field.max} olmalıdır.`)
+            // Integer columns are Postgres int4; anything bigger would fail in
+            // the database with a vague error instead of here on the field.
+            const max = field.max ?? (field.integer ? 2_147_483_647 : 1_000_000_000)
+            const min = field.min ?? (field.integer ? -2_147_483_648 : -1_000_000_000)
+            n = n.min(min, `Ən azı ${min} olmalıdır.`).max(max, `Ən çoxu ${max} olmalıdır.`)
             return field.required ? n : n.nullable()
         }
 
@@ -94,7 +97,13 @@ function fieldSchema(field: Field): z.ZodType {
 
         case 'datetime': {
             const date = z.iso.datetime({ offset: true, error: 'Düzgün tarix və vaxt daxil edin.' }).transform((v) => new Date(v))
-            return field.required ? date : date.nullable()
+            if (!field.required) return date.nullable()
+            // An empty required date arrives as null: say "fill it in", not "invalid".
+            return z
+                .string({ error: REQUIRED })
+                .nullable()
+                .refine((v) => v !== null && v !== '', REQUIRED)
+                .pipe(date)
         }
 
         case 'select': {
