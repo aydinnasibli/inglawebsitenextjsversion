@@ -8,12 +8,22 @@ import { getNewsBySlug, getNewsSlugs } from '@/lib/content'
 import { JsonLd, articleSchema, breadcrumbSchema } from '@/lib/structured-data'
 import { socialImage } from '@/lib/social-image'
 import { formatDate } from '@/lib/format-date'
+import { excerptFrom, toPlainText, toTextBlocks } from '@/lib/plain-text'
+import type { NewsPost } from '@/types/content'
 
 export const revalidate = 600
 
 interface Props {
     params: Promise<{ slug: string }>
 }
+
+/** Plain-text summary for meta tags and JSON-LD; stored excerpts can hold markdown. */
+function summary(post: NewsPost): string | undefined {
+    return excerptFrom(post.excerpt) || excerptFrom(post.body) || undefined
+}
+
+// The hero spans max-w-5xl (64rem) of container-page, the full width below that.
+const HERO_IMAGE_SIZES = '(min-width: 1112px) 1024px, 92vw'
 
 export async function generateStaticParams() {
     try {
@@ -31,7 +41,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     if (!post) return { title: 'Xəbər tapılmadı' }
     const ogImage = socialImage(post.mainImage, post.title)
     const title = post.seo?.title || post.title
-    const description = post.seo?.description || post.excerpt || undefined
+    const description = toPlainText(post.seo?.description) || summary(post)
 
     return {
         title,
@@ -61,6 +71,10 @@ export default async function NewsPostPage({ params }: Props) {
 
     if (!post) notFound()
 
+    // An item without body text shows its excerpt as the article's text
+    // instead of leaving a blank area under the picture.
+    const leadBlocks = toPlainText(post.body) ? [] : toTextBlocks(post.excerpt)
+
     return (
         <>
             <JsonLd
@@ -68,7 +82,7 @@ export default async function NewsPostPage({ params }: Props) {
                     articleSchema({
                         type: 'NewsArticle',
                         headline: post.title,
-                        description: post.excerpt ?? undefined,
+                        description: summary(post),
                         path: `/news/${slug}`,
                         imageUrl: post.mainImage?.url,
                         publishedAt: post.publishedAt,
@@ -81,67 +95,84 @@ export default async function NewsPostPage({ params }: Props) {
                     ]),
                 ]}
             />
-        <article className="flex-1 bg-background-light min-h-dvh py-16 px-gutter">
-            <div className="max-w-[800px] mx-auto">
-                <Link
-                    href="/news"
-                    className="inline-flex items-center text-sm font-medium text-slate-500 hover:text-primary transition-colors mb-10 group"
-                >
-                    <ArrowLeft className="w-4 h-4 mr-2 group-hover:-translate-x-1 transition-transform" />
-                    Xəbərlərə Qayıt
-                </Link>
+            <article className="flex-1 bg-background-light py-12 md:py-16">
+                <div className="container-page">
+                    <div className="max-w-5xl mx-auto">
+                        <Link
+                            href="/news"
+                            className="inline-flex items-center min-h-11 -mt-3 text-sm font-medium text-slate-500 hover:text-primary transition-colors mb-7 group"
+                        >
+                            <ArrowLeft className="w-4 h-4 mr-2 group-hover:-translate-x-1 transition-transform" aria-hidden="true" />
+                            Xəbərlərə Qayıt
+                        </Link>
 
-                <header className="mb-12 text-center">
-                    <div className="flex flex-wrap justify-center gap-2 mb-6">
-                        {post.categories.map((cat) => (
-                            <span key={cat.id} className="px-4 py-1.5 rounded-full text-sm font-bold bg-primary/10 text-primary uppercase tracking-wider">
-                                {cat.title}
-                            </span>
-                        ))}
+                        <header className="mb-12 text-center max-w-4xl mx-auto">
+                            {post.categories.length > 0 && (
+                                <div className="flex flex-wrap justify-center gap-2 mb-6">
+                                    {post.categories.map((cat) => (
+                                        <span key={cat.id} className="px-4 py-1.5 rounded-full text-sm font-bold bg-primary/10 text-primary uppercase tracking-wider">
+                                            {cat.title}
+                                        </span>
+                                    ))}
+                                </div>
+                            )}
+
+                            <h1 className="text-page-title font-black mb-8 tracking-tight text-balance text-slate-900">
+                                {post.title}
+                            </h1>
+
+                            <div className="flex items-center justify-center gap-2 text-slate-500">
+                                <Calendar className="w-4 h-4" aria-hidden="true" />
+                                <time dateTime={post.publishedAt} className="font-medium text-sm">
+                                    {formatDate(post.publishedAt)}
+                                </time>
+                            </div>
+                        </header>
+
+                        {post.mainImage && (
+                            <div className="relative w-full aspect-video mb-12 md:mb-16 rounded-3xl overflow-hidden shadow-2xl border border-slate-200">
+                                <Image
+                                    src={post.mainImage.url}
+                                    alt={post.mainImage.alt || post.title}
+                                    fill
+                                    sizes={HERO_IMAGE_SIZES}
+                                    loading="eager"
+                                    fetchPriority="high"
+                                    className="object-cover"
+                                />
+                                <div className="absolute inset-0 bg-linear-to-t from-black/20 to-transparent" />
+                            </div>
+                        )}
                     </div>
 
-                    <h1 className="text-3xl md:text-4xl lg:text-5xl font-black mb-8 leading-tight tracking-tight text-slate-900">
-                        {post.title}
-                    </h1>
+                    {/* The reading column: about 70 characters a line. */}
+                    <div className="max-w-measure mx-auto">
+                        {(leadBlocks.length > 0 || post.body) && (
+                            <div className="prose prose-lg prose-slate max-w-none prose-headings:font-bold prose-a:text-primary hover:prose-a:text-yellow-600 prose-img:rounded-xl">
+                                {leadBlocks.length > 0 && (
+                                    <div className="rich-text not-prose">
+                                        {leadBlocks.map((block, i) =>
+                                            block.kind === 'heading'
+                                                ? <h2 key={i}>{block.text}</h2>
+                                                : <p key={i}>{block.text}</p>
+                                        )}
+                                    </div>
+                                )}
+                                <RichText html={post.body} className="not-prose" />
+                            </div>
+                        )}
 
-                    <div className="flex items-center justify-center gap-2 text-slate-500">
-                        <Calendar className="w-4 h-4" />
-                        <time dateTime={post.publishedAt} className="font-medium text-sm">
-                            {formatDate(post.publishedAt)}
-                        </time>
+                        <div className="mt-16 pt-8 border-t border-slate-200">
+                            <Link
+                                href="/news"
+                                className="inline-flex items-center gap-2 min-h-11 px-6 py-3 bg-primary text-slate-900 rounded-xl font-bold text-sm hover:brightness-105 transition-all"
+                            >
+                                <ArrowLeft className="w-4 h-4" aria-hidden="true" /> Bütün Xəbərlər
+                            </Link>
+                        </div>
                     </div>
-                </header>
-
-                {post.mainImage && (
-                    <div className="relative w-full aspect-video mb-16 rounded-3xl overflow-hidden shadow-2xl border border-slate-200">
-                        <Image
-                            src={post.mainImage.url}
-                            alt={post.mainImage.alt || post.title}
-                            fill
-                            sizes="100vw"
-                            priority
-                            className="object-cover"
-                        />
-                        <div className="absolute inset-0 bg-linear-to-t from-black/20 to-transparent" />
-                    </div>
-                )}
-
-                {post.body && (
-                    <div className="prose prose-lg prose-slate max-w-none prose-headings:font-bold prose-a:text-primary hover:prose-a:text-yellow-600 prose-img:rounded-xl">
-                        <RichText html={post.body} className="not-prose" />
-                    </div>
-                )}
-
-                <div className="mt-16 pt-8 border-t border-slate-200">
-                    <Link
-                        href="/news"
-                        className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-slate-900 rounded-xl font-bold text-sm hover:brightness-105 transition-all"
-                    >
-                        <ArrowLeft className="w-4 h-4" /> Bütün Xəbərlər
-                    </Link>
                 </div>
-            </div>
-        </article>
+            </article>
         </>
     )
 }

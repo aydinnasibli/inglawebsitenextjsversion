@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getServices } from "@/lib/content";
 import type { ServiceListItem } from "@/types/content";
+import { getSectionFaqs } from "@/components/program/faqs";
 import ServicesPage from "./ServicesClient";
 
 export const metadata: Metadata = {
@@ -12,14 +13,21 @@ export const metadata: Metadata = {
 
 export const revalidate = 600;
 
-export default async function ServicesPageRoute() {
-    let services: ServiceListItem[] = [];
+async function getServiceList(): Promise<ServiceListItem[]> {
     try {
-        services = await getServices();
+        return await getServices();
     } catch (error) {
         // The page renders a static fallback list when the CMS is unreachable,
         // so a transient CMS outage must not take down the whole build/page.
         console.error("Error fetching services:", error);
+        return [];
     }
-    return <ServicesPage initialServicesData={services} />;
+}
+
+export default async function ServicesPageRoute() {
+    const [services, faqs] = await Promise.all([
+        getServiceList(),
+        getSectionFaqs(["programs", "admissions"]),
+    ]);
+    return <ServicesPage initialServicesData={services} faqs={faqs} />;
 }

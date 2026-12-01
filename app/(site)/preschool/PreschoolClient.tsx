@@ -1,7 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronRight, Baby, Star, CheckCircle2, Clock, ArrowRight } from 'lucide-react';
+import { Baby, Star, CheckCircle2, Clock, ArrowRight } from 'lucide-react';
 import type { PreschoolService } from "@/types/content";
+import type { FAQItem } from "@/types/faq-testimonials";
+import PageHeader from "@/components/PageHeader";
+import ProgramFaq from "@/components/program/ProgramFaq";
+import { PROGRAM_CARD_IMAGE_SIZES } from "@/components/program/card-image";
 
 /** What a card needs; CMS rows and the built-in fallback list both map to it. */
 interface ProgramCard {
@@ -37,54 +41,35 @@ const FALLBACK_PROGRAMS: ProgramCard[] = [
 
 interface Props {
     initialData: PreschoolService[];
+    /** Active preschool FAQs; the block hides when empty. */
+    faqs?: FAQItem[];
 }
 
-export default function PreschoolClient({ initialData }: Props) {
+export default function PreschoolClient({ initialData, faqs = [] }: Props) {
     const programs = toCards(initialData);
     const display = programs.length > 0 ? programs : FALLBACK_PROGRAMS;
 
     return (
         <div className="flex-1 bg-background-light text-slate-900">
 
-            {/* ── PAGE HEADER ── */}
-            <div className="relative overflow-hidden bg-slate-900">
-                <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffd90008_1px,transparent_1px),linear-gradient(to_bottom,#ffd90008_1px,transparent_1px)] bg-size-[40px_40px] pointer-events-none" />
-                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-primary/5 rounded-full blur-3xl pointer-events-none" />
-
-                <div className="relative z-10 container-page py-14 md:py-20">
-                    {/* Breadcrumb */}
-                    <div className="flex items-center gap-2 text-slate-500 text-xs font-medium mb-6">
-                        <Link href="/" className="hover:text-primary transition-colors">Ana Səhifə</Link>
-                        <ChevronRight className="w-3 h-3" />
-                        <span className="text-primary">Preschool</span>
-                    </div>
-
-                    <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-8">
-                        <div className="flex flex-col gap-4 max-w-2xl">
-                            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-bold uppercase tracking-widest w-fit">
-                                <Baby className="w-3.5 h-3.5" />
-                                Erkən Uşaqlıq Təhsili
-                            </span>
-                            <h1 className="text-white text-3xl md:text-5xl font-black leading-tight tracking-tight">Preschool</h1>
-                            <p className="text-slate-400 text-base md:text-lg leading-relaxed">
-                                2–6 yaş uşaqlar üçün oyun əsaslı öyrənmə, ingilis dili və yaradıcı fəaliyyət proqramları. Uşağınızın inkişafının hər mərhələsinə uyğun xüsusi yanaşma.
-                            </p>
-                        </div>
-                        <div className="flex gap-6 md:gap-8 shrink-0">
-                            {[
-                                { value: "1:6", label: "Müəllim Nisbəti" },
-                                { value: "2–6", label: "Yaş Qrupu" },
-                                { value: "100%", label: "Təhlükəsiz Mühit" },
-                            ].map(({ value, label }) => (
-                                <div key={label} className="text-center">
-                                    <p className="text-2xl font-black text-primary leading-none">{value}</p>
-                                    <p className="text-xs text-slate-500 mt-1 uppercase tracking-wide">{label}</p>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-                </div>
-            </div>
+            <PageHeader
+                breadcrumbs={[
+                    { label: "Ana Səhifə", href: "/" },
+                    { label: "Preschool" },
+                ]}
+                badge={{ icon: Baby, label: "Erkən Uşaqlıq Təhsili" }}
+                title="Preschool"
+                description={
+                    <p>
+                        2–6 yaş uşaqlar üçün oyun əsaslı öyrənmə, ingilis dili və yaradıcı fəaliyyət proqramları. Uşağınızın inkişafının hər mərhələsinə uyğun xüsusi yanaşma.
+                    </p>
+                }
+                stats={[
+                    { value: "1:6", label: "Müəllim Nisbəti" },
+                    { value: "2–6", label: "Yaş Qrupu" },
+                    { value: "100%", label: "Təhlükəsiz Mühit" },
+                ]}
+            />
 
             {/* ── PROGRAMS GRID ── */}
             <section className="py-16 md:py-20">
@@ -100,20 +85,21 @@ export default function PreschoolClient({ initialData }: Props) {
                                 <div className="relative h-52 overflow-hidden bg-slate-100">
                                     <Image
                                         src={program.featuredImage || "/assets/bg.webp"}
-                                        alt={program.title}
+                                        alt=""
                                         fill
-                                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                                        sizes={PROGRAM_CARD_IMAGE_SIZES}
                                         className="object-cover group-hover:scale-105 transition-transform duration-500"
-                                        priority={idx === 0}
+                                        loading={idx === 0 ? "eager" : undefined}
+                                        fetchPriority={idx === 0 ? "high" : undefined}
                                     />
                                     <div className="absolute inset-0 bg-linear-to-t from-black/50 to-transparent" />
                                     {program.targetAgeGroup && (
-                                        <span className="absolute top-3 left-3 px-2.5 py-1 bg-primary text-slate-900 text-[10px] font-bold uppercase tracking-wider rounded-full">
+                                        <span className="absolute top-3 left-3 px-2.5 py-1 bg-primary text-slate-900 text-xs font-bold uppercase tracking-wider rounded-full">
                                             {program.targetAgeGroup}
                                         </span>
                                     )}
                                     {program.isFeatured && (
-                                        <span className="absolute top-3 right-3 px-2 py-1 bg-slate-900/80 text-primary text-[10px] font-bold uppercase tracking-wider rounded-full flex items-center gap-1">
+                                        <span className="absolute top-3 right-3 px-2 py-1 bg-slate-900/80 text-primary text-xs font-bold uppercase tracking-wider rounded-full flex items-center gap-1">
                                             <Star className="w-3 h-3 fill-primary" />
                                             Seçilmiş
                                         </span>
@@ -122,9 +108,9 @@ export default function PreschoolClient({ initialData }: Props) {
 
                                 {/* Body */}
                                 <div className="flex flex-col gap-3 p-6 grow">
-                                    <h3 className="text-lg font-black text-slate-900 group-hover:text-primary transition-colors leading-snug">
+                                    <h2 className="text-lg font-black text-slate-900 group-hover:text-primary transition-colors leading-snug">
                                         {program.title}
-                                    </h3>
+                                    </h2>
                                     <p className="text-sm text-slate-600 line-clamp-2 leading-relaxed">
                                         {program.shortDescription}
                                     </p>
@@ -158,19 +144,21 @@ export default function PreschoolClient({ initialData }: Props) {
                 </div>
             </section>
 
+            <ProgramFaq items={faqs} idPrefix="preschool-faq" />
+
             {/* ── CTA ── */}
             <section className="py-16">
                 <div className="container-page">
-                    <div className="relative bg-primary rounded-3xl px-8 md:px-16 py-14 overflow-hidden flex flex-col md:flex-row items-center justify-between gap-8">
+                    <div className="relative bg-primary rounded-3xl px-6 sm:px-8 md:px-16 py-12 md:py-14 overflow-hidden flex flex-col md:flex-row items-center justify-between gap-8">
                         <div className="absolute inset-0 bg-[linear-gradient(135deg,#ffffff20_0%,transparent_60%)] pointer-events-none" />
                         <div className="relative z-10">
-                            <h2 className="text-2xl md:text-3xl font-black text-slate-900 mb-2">Ailənizi Ingla Preschool-a Dəvət Edirik</h2>
+                            <h2 className="text-section-title font-black text-slate-900 mb-2 text-balance">Ailənizi Ingla Preschool-a Dəvət Edirik</h2>
                             <p className="text-slate-800 max-w-md">Növbəti tədris ili üçün qeydiyyatımız açıqdır. Övladınızın gələcəyinə bu gün başlayın.</p>
                         </div>
                         <div className="relative z-10 flex gap-3 shrink-0">
                             <Link
                                 href="/contact"
-                                className="px-7 py-3.5 bg-slate-900 text-white rounded-xl font-bold text-sm hover:bg-slate-800 transition-colors flex items-center gap-2"
+                                className="min-h-12 px-7 py-3.5 bg-slate-900 text-white rounded-xl font-bold text-sm hover:bg-slate-800 transition-colors flex items-center gap-2"
                             >
                                 Müraciət Et <ArrowRight className="w-4 h-4" />
                             </Link>

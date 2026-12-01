@@ -1,7 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronRight, Globe, Star, CheckCircle2, Dot, ArrowRight, GraduationCap, Languages, CreditCard, Building2, CalendarDays } from 'lucide-react';
+import { Globe, Star, CheckCircle2, Dot, ArrowRight, GraduationCap } from 'lucide-react';
 import { RichText } from "@/components/rich-text";
+import CoverPageHeader from "@/components/studyabroad/CoverPageHeader";
+import UniversityGrid from "@/components/studyabroad/UniversityGrid";
+import { STUDY_INFO_FIELDS } from "@/components/studyabroad/study-info";
 import type { Country, University } from "@/types/content";
 
 interface CountryClientProps {
@@ -15,80 +18,54 @@ export default function CountryClient({ initialCountryData, initialUniversitiesD
         flagImage: initialCountryData.flagImage?.url ?? "",
         coverImage: initialCountryData.coverImage?.url ?? "",
     };
-    const universities = initialUniversitiesData.map((u) => ({ ...u, logo: u.logo?.url ?? "" }));
+    const universities = initialUniversitiesData;
 
     return (
         <div className="flex-1 bg-background-light text-slate-900">
 
             {/* ── PAGE HEADER ── */}
-            <div className="relative overflow-hidden bg-slate-900">
-                {/* Cover image as background */}
-                {country.coverImage && (
-                    <>
-                        <div className="absolute inset-0">
-                            <Image src={country.coverImage} alt={country.nameAz} fill sizes="100vw" className="object-cover opacity-40" priority />
-                        </div>
-                        <div className="absolute inset-0 bg-linear-to-r from-slate-900 via-slate-900/90 to-slate-900/70" />
-                    </>
-                )}
-                <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffd90008_1px,transparent_1px),linear-gradient(to_bottom,#ffd90008_1px,transparent_1px)] bg-size-[40px_40px] pointer-events-none" />
-                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-primary/5 rounded-full blur-3xl pointer-events-none" />
-
-                <div className="relative z-10 container-page py-14 md:py-20">
-                    <div className="flex items-center gap-2 text-slate-500 text-xs font-medium mb-6">
-                        <Link href="/" className="hover:text-primary transition-colors">Ana Səhifə</Link>
-                        <ChevronRight className="w-3 h-3" />
-                        <Link href="/studyabroad" className="hover:text-primary transition-colors">Xaricdə Təhsil</Link>
-                        <ChevronRight className="w-3 h-3" />
-                        <span className="text-primary">{country.nameAz}</span>
-                    </div>
-
-                    <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-8">
-                        <div className="flex flex-col gap-4 max-w-2xl">
-                            <div className="flex items-center gap-3">
-                                <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-bold uppercase tracking-widest w-fit">
-                                    <Globe className="w-3.5 h-3.5" />
-                                    Xaricdə Təhsil
+            <CoverPageHeader
+                cover={country.coverImage}
+                coverClassName="opacity-40"
+                overlayClassName="bg-linear-to-r from-slate-900 via-slate-900/90 to-slate-900/70"
+                glow
+                breadcrumbs={[
+                    { label: "Ana Səhifə", href: "/" },
+                    { label: "Xaricdə Təhsil", href: "/studyabroad" },
+                    { label: country.nameAz },
+                ]}
+                badge={{ icon: Globe, label: "Xaricdə Təhsil" }}
+                title={
+                    <span className="flex items-center gap-4">
+                        {country.flagImage && (
+                            <span className="w-14 h-10 rounded-lg overflow-hidden border-2 border-white/20 shrink-0 shadow-lg">
+                                {/* The heading text names the country; the flag adds nothing for screen readers. */}
+                                <Image src={country.flagImage} alt="" width={56} height={40} className="object-cover w-full h-full" />
+                            </span>
+                        )}
+                        <span>{country.nameAz}də Təhsil</span>
+                    </span>
+                }
+                description={
+                    (country.isFeatured || country.shortDescription) && (
+                        <>
+                            {/* PageHeader takes one badge; the second one sits just under the title. */}
+                            {country.isFeatured && (
+                                <span className="flex items-center gap-1 px-3 py-1.5 mb-4 rounded-full bg-primary text-slate-900 text-xs font-bold uppercase tracking-widest w-fit">
+                                    <Star aria-hidden="true" className="w-3.5 h-3.5 fill-slate-900" />
+                                    Tövsiyə Olunur
                                 </span>
-                                {country.isFeatured && (
-                                    <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-primary text-slate-900 text-xs font-bold uppercase tracking-widest w-fit">
-                                        <Star className="w-3.5 h-3.5 fill-slate-900" />
-                                        Tövsiyə Olunur
-                                    </span>
-                                )}
-                            </div>
-
-                            <div className="flex items-center gap-4">
-                                {country.flagImage && (
-                                    <div className="w-14 h-10 rounded-lg overflow-hidden border-2 border-white/20 shrink-0 shadow-lg">
-                                        <Image src={country.flagImage} alt={`${country.nameAz} bayrağı`} width={56} height={40} className="object-cover w-full h-full" />
-                                    </div>
-                                )}
-                                <h1 className="text-white text-3xl md:text-5xl font-black leading-tight tracking-tight">
-                                    {country.nameAz}də Təhsil
-                                </h1>
-                            </div>
-
-                            {country.shortDescription && (
-                                <p className="text-slate-400 text-base md:text-lg leading-relaxed">{country.shortDescription}</p>
                             )}
-                        </div>
-
-                        <div className="flex gap-6 md:gap-8 shrink-0">
-                            {[
-                                { value: `${universities.length || "10"}+`, label: "Tərəfdaş Uni." },
-                                { value: "98%", label: "Viza Uğuru" },
-                                { value: "Tam", label: "Müşayiət" },
-                            ].map(({ value, label }) => (
-                                <div key={label} className="text-center">
-                                    <p className="text-2xl font-black text-primary leading-none">{value}</p>
-                                    <p className="text-xs text-slate-500 mt-1 uppercase tracking-wide">{label}</p>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-                </div>
-            </div>
+                            {country.shortDescription && <p>{country.shortDescription}</p>}
+                        </>
+                    )
+                }
+                stats={[
+                    { value: `${universities.length || "10"}+`, label: "Tərəfdaş Uni." },
+                    { value: "98%", label: "Viza Uğuru" },
+                    { value: "Tam", label: "Müşayiət" },
+                ]}
+            />
 
             {/* ── MAIN CONTENT ── */}
             <div className="container-page py-16 md:py-20">
@@ -98,7 +75,7 @@ export default function CountryClient({ initialCountryData, initialUniversitiesD
                     <div className="lg:col-span-2 flex flex-col gap-12">
 
                         {country.fullDescription && (
-                            <div className="prose prose-slate max-w-none text-slate-700 leading-relaxed">
+                            <div className="prose prose-slate max-w-measure text-slate-700 leading-relaxed">
                                 <RichText html={country.fullDescription} className="not-prose" />
                             </div>
                         )}
@@ -114,7 +91,7 @@ export default function CountryClient({ initialCountryData, initialUniversitiesD
                                                 <CheckCircle2 className="w-5 h-5 text-primary" />
                                             </div>
                                             <div>
-                                                <h4 className="font-bold text-slate-900 mb-1 text-sm">{h.title}</h4>
+                                                <h3 className="font-bold text-slate-900 mb-1 text-sm">{h.title}</h3>
                                                 {h.description && (
                                                     <p className="text-xs text-slate-500 leading-relaxed">{h.description}</p>
                                                 )}
@@ -147,20 +124,15 @@ export default function CountryClient({ initialCountryData, initialUniversitiesD
                             <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
                                 <div className="px-6 py-4 border-b border-slate-100">
                                     <p className="text-primary font-bold text-xs uppercase tracking-widest">Məlumatlar</p>
-                                    <h3 className="font-black text-slate-900">Təhsil Məlumatları</h3>
+                                    <h2 className="font-black text-slate-900">Təhsil Məlumatları</h2>
                                 </div>
                                 <div className="px-6 py-5 flex flex-col gap-4">
-                                    {[
-                                        { Icon: Languages,     label: "Dil",              value: country.studyInfo.language },
-                                        { Icon: CreditCard,    label: "Valyuta",           value: country.studyInfo.currency },
-                                        { Icon: GraduationCap, label: "Orta Təhsil Haqqı", value: country.studyInfo.averageCost },
-                                        { Icon: Building2,     label: "Yaşayış Xərci",     value: country.studyInfo.livingCost },
-                                        { Icon: CalendarDays,  label: "Müraciət Tarixi",   value: country.studyInfo.applicationDeadline },
-                                    ].filter(r => r.value).map(({ Icon, label, value }) => (
+                                    {STUDY_INFO_FIELDS.map(({ key, Icon, label }) => ({ Icon, label, value: country.studyInfo?.[key] }))
+                                        .filter(r => r.value).map(({ Icon, label, value }) => (
                                         <div key={label} className="flex gap-3">
-                                            <Icon className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                                            <Icon aria-hidden="true" className="w-4 h-4 text-primary shrink-0 mt-0.5" />
                                             <div>
-                                                <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wide">{label}</p>
+                                                <p className="text-xs font-bold text-slate-500 uppercase tracking-wide">{label}</p>
                                                 <p className="text-sm font-semibold text-slate-800">{value}</p>
                                             </div>
                                         </div>
@@ -185,7 +157,7 @@ export default function CountryClient({ initialCountryData, initialUniversitiesD
 
                         {/* CTA card */}
                         <div className="bg-primary rounded-2xl p-6">
-                            <h4 className="font-black text-slate-900 text-base mb-1">Pulsuz Məsləhət</h4>
+                            <h2 className="font-black text-slate-900 text-base mb-1">Pulsuz Məsləhət</h2>
                             <p className="text-slate-800 text-sm mb-4 leading-relaxed">{country.nameAz}də təhsil üçün bizimlə əlaqə saxlayın.</p>
                             <Link
                                 href="/contact"
@@ -202,7 +174,7 @@ export default function CountryClient({ initialCountryData, initialUniversitiesD
                     <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-10">
                         <div>
                             <p className="text-primary font-bold text-sm uppercase tracking-widest mb-2">Tərəfdaşlar</p>
-                            <h2 className="text-2xl md:text-3xl font-black text-slate-900">Tərəfdaş Universitetlər</h2>
+                            <h2 className="text-section-title font-black text-slate-900">Tərəfdaş Universitetlər</h2>
                         </div>
                     </div>
 
@@ -216,36 +188,7 @@ export default function CountryClient({ initialCountryData, initialUniversitiesD
                             </Link>
                         </div>
                     ) : (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                            {universities.map(uni => (
-                                <div
-                                    key={uni.id}
-                                    className="flex flex-col bg-white rounded-2xl overflow-hidden border border-slate-100 shadow-sm"
-                                >
-                                    {/* Logo area */}
-                                    <div className="relative h-44 bg-slate-50 flex items-center justify-center overflow-hidden px-8">
-                                        {uni.logo ? (
-                                            <Image
-                                                src={uni.logo}
-                                                alt={uni.name}
-                                                width={240}
-                                                height={120}
-                                                className="object-contain max-h-28"
-                                            />
-                                        ) : (
-                                            <GraduationCap className="w-16 h-16 text-slate-300" />
-                                        )}
-                                    </div>
-
-                                    {/* Body */}
-                                    <div className="p-5 border-t border-slate-100">
-                                        <h3 className="font-black text-slate-900 text-sm leading-snug line-clamp-2">
-                                            {uni.name}
-                                        </h3>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
+                        <UniversityGrid countrySlug={country.slug} universities={universities} />
                     )}
                 </section>
             </div>
@@ -256,7 +199,7 @@ export default function CountryClient({ initialCountryData, initialUniversitiesD
                     <div className="relative bg-primary rounded-3xl px-8 md:px-16 py-14 overflow-hidden flex flex-col md:flex-row items-center justify-between gap-8">
                         <div className="absolute inset-0 bg-[linear-gradient(135deg,#ffffff20_0%,transparent_60%)] pointer-events-none" />
                         <div className="relative z-10">
-                            <h2 className="text-2xl md:text-3xl font-black text-slate-900 mb-2">{country.nameAz}də Oxumaq İstəyirsiniz?</h2>
+                            <h2 className="text-section-title font-black text-slate-900 mb-2">{country.nameAz}də Oxumaq İstəyirsiniz?</h2>
                             <p className="text-slate-800 max-w-md">Pulsuz məsləhət üçün bu gün bizimlə əlaqə saxlayın.</p>
                         </div>
                         <div className="relative z-10 flex gap-3 shrink-0">

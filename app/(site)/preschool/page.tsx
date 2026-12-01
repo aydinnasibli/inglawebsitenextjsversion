@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getPreschoolServices } from "@/lib/content";
 import type { PreschoolService } from "@/types/content";
+import { getSectionFaqs } from "@/components/program/faqs";
 import PreschoolClient from "./PreschoolClient";
 
 export const metadata: Metadata = {
@@ -12,13 +13,17 @@ export const metadata: Metadata = {
 
 export const revalidate = 600;
 
-export default async function PreschoolPage() {
-    let data: PreschoolService[] = [];
+async function getPrograms(): Promise<PreschoolService[]> {
     try {
-        data = await getPreschoolServices();
+        return await getPreschoolServices();
     } catch (error) {
         // Falls back to the built-in programme list rather than failing the build.
         console.error("Error fetching preschool services:", error);
+        return [];
     }
-    return <PreschoolClient initialData={data} />;
+}
+
+export default async function PreschoolPage() {
+    const [data, faqs] = await Promise.all([getPrograms(), getSectionFaqs(["preschool"])]);
+    return <PreschoolClient initialData={data} faqs={faqs} />;
 }

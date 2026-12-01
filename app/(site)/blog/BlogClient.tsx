@@ -12,6 +12,16 @@ interface BlogClientProps {
     categories: BlogCategory[];
 }
 
+// Rendered image widths, following container-page (80rem, 92rem from 1920px,
+// 104rem from 2560px, minus the gutter) so the browser picks the right file.
+const FEATURED_IMAGE_SIZES =
+    "(min-width: 2560px) 776px, (min-width: 1920px) 680px, (min-width: 1400px) 584px, (min-width: 1024px) 46vw, 92vw";
+const CARD_IMAGE_SIZES =
+    "(min-width: 2560px) 504px, (min-width: 1920px) 440px, (min-width: 1400px) 376px, (min-width: 1024px) 30vw, (min-width: 768px) 45vw, 92vw";
+
+// Grows a small icon button's tap area to 44px without moving anything.
+const TAP_AREA = "relative after:absolute after:-inset-3.5 after:content-['']";
+
 export default function BlogClient({ posts, categories }: BlogClientProps) {
     const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
     const [searchQuery, setSearchQuery] = useState("");
@@ -39,6 +49,12 @@ export default function BlogClient({ posts, categories }: BlogClientProps) {
 
     const activeCategory = categories.find((c) => c.id === selectedCategory);
 
+    // A filter only helps when posts are spread over at least two categories.
+    const usedCategoryCount = categories.filter((cat) =>
+        posts.some((p) => p.categories?.some((c) => c.id === cat.id))
+    ).length;
+    const showCategoryFilter = usedCategoryCount >= 2;
+
     // Only use featured-card treatment on the "All posts" view
     const showFeatured = !selectedCategory && !searchQuery.trim();
     const featuredPost = showFeatured
@@ -55,10 +71,15 @@ export default function BlogClient({ posts, categories }: BlogClientProps) {
                 {/* Page Header */}
                 <div className="flex flex-col gap-4 mb-8">
                     <div className="flex items-center gap-3">
-                        <div
-                            className="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-12 ring-2 ring-primary ring-offset-2 border border-slate-200"
-                            style={{ backgroundImage: "url('/assets/logoingla.png')" }}
-                        />
+                        <div className="flex items-center justify-center shrink-0 rounded-full size-12 ring-2 ring-primary ring-offset-2 border border-slate-200">
+                            <Image
+                                src="/assets/logoingla.png"
+                                alt=""
+                                width={40}
+                                height={40}
+                                className="size-10 object-contain"
+                            />
+                        </div>
                         <div className="flex flex-col">
                             <h1 className="text-xl font-bold">Ingla School Blog</h1>
                             <p className="text-slate-500 text-sm">
@@ -69,7 +90,7 @@ export default function BlogClient({ posts, categories }: BlogClientProps) {
                 </div>
 
                 {/* Sticky search + category bar */}
-                <div className="flex flex-col md:flex-row gap-4 mb-8 sticky top-[73px] bg-background-light/90 backdrop-blur-sm py-4 z-40 border-b border-slate-100">
+                <div className="flex flex-col md:flex-row gap-4 mb-8 sticky top-[81px] bg-background-light/90 backdrop-blur-sm py-4 z-40 border-b border-slate-100">
                     {/* Search */}
                     <div className="flex-1 min-w-0">
                         <div className="relative flex w-full items-stretch rounded-xl h-12 shadow-sm">
@@ -88,55 +109,61 @@ export default function BlogClient({ posts, categories }: BlogClientProps) {
                                 <button
                                     type="button"
                                     onClick={() => setSearchQuery("")}
-                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 after:absolute after:-inset-3.5 after:content-['']"
                                     aria-label="Axtarışı sil"
                                 >
-                                    <X className="w-4 h-4" />
+                                    <X className="w-4 h-4" aria-hidden="true" />
                                 </button>
                             )}
                         </div>
                     </div>
 
                     {/* Category pills */}
-                    <div className="flex gap-2 overflow-x-auto pb-1 md:pb-0 items-center scrollbar-hide">
-                        {/* "All" pill */}
-                        <button
-                            onClick={() => setSelectedCategory(null)}
-                            className={`flex h-9 shrink-0 items-center gap-1.5 rounded-full px-4 text-sm font-medium transition-all ${
-                                selectedCategory === null
-                                    ? "bg-primary text-slate-900 font-bold shadow"
-                                    : "bg-white border border-slate-200 text-slate-700 hover:border-primary"
-                            }`}
-                        >
-                            Hamısı
-                            <span className={`text-xs rounded-full px-1.5 py-0.5 ${selectedCategory === null ? "bg-slate-900/10" : "bg-slate-100"}`}>
-                                {posts.length}
-                            </span>
-                        </button>
+                    {showCategoryFilter && (
+                        <div className="flex gap-2 overflow-x-auto pb-1 md:pb-0 items-center scrollbar-hide">
+                            {/* "All" pill */}
+                            <button
+                                type="button"
+                                aria-pressed={selectedCategory === null}
+                                onClick={() => setSelectedCategory(null)}
+                                className={`flex h-11 shrink-0 items-center gap-1.5 rounded-full px-4 text-sm font-medium transition-all ${
+                                    selectedCategory === null
+                                        ? "bg-primary text-slate-900 font-bold shadow"
+                                        : "bg-white border border-slate-200 text-slate-700 hover:border-primary"
+                                }`}
+                            >
+                                Hamısı
+                                <span className={`text-xs rounded-full px-1.5 py-0.5 ${selectedCategory === null ? "bg-slate-900/10" : "bg-slate-100"}`}>
+                                    {posts.length}
+                                </span>
+                            </button>
 
-                        {categories.map((cat) => {
-                            const count = posts.filter((p) =>
-                                p.categories?.some((c) => c.id === cat.id)
-                            ).length;
-                            const isActive = selectedCategory === cat.id;
-                            return (
-                                <button
-                                    key={cat.id}
-                                    onClick={() => setSelectedCategory(isActive ? null : cat.id)}
-                                    className={`flex h-9 shrink-0 items-center gap-1.5 rounded-full px-4 text-sm font-medium transition-all ${
-                                        isActive
-                                            ? "bg-primary text-slate-900 font-bold shadow"
-                                            : "bg-white border border-slate-200 text-slate-700 hover:border-primary"
-                                    }`}
-                                >
-                                    {cat.title}
-                                    <span className={`text-xs rounded-full px-1.5 py-0.5 ${isActive ? "bg-slate-900/10" : "bg-slate-100"}`}>
-                                        {count}
-                                    </span>
-                                </button>
-                            );
-                        })}
-                    </div>
+                            {categories.map((cat) => {
+                                const count = posts.filter((p) =>
+                                    p.categories?.some((c) => c.id === cat.id)
+                                ).length;
+                                const isActive = selectedCategory === cat.id;
+                                return (
+                                    <button
+                                        key={cat.id}
+                                        type="button"
+                                        aria-pressed={isActive}
+                                        onClick={() => setSelectedCategory(isActive ? null : cat.id)}
+                                        className={`flex h-11 shrink-0 items-center gap-1.5 rounded-full px-4 text-sm font-medium transition-all ${
+                                            isActive
+                                                ? "bg-primary text-slate-900 font-bold shadow"
+                                                : "bg-white border border-slate-200 text-slate-700 hover:border-primary"
+                                        }`}
+                                    >
+                                        {cat.title}
+                                        <span className={`text-xs rounded-full px-1.5 py-0.5 ${isActive ? "bg-slate-900/10" : "bg-slate-100"}`}>
+                                            {count}
+                                        </span>
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    )}
                 </div>
 
                 {/* Active filter breadcrumb */}
@@ -146,7 +173,7 @@ export default function BlogClient({ posts, categories }: BlogClientProps) {
                         {activeCategory && (
                             <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-primary/10 text-primary text-sm font-semibold rounded-full">
                                 {activeCategory.title}
-                                <button onClick={() => setSelectedCategory(null)} aria-label="Kateqoriya filtrini sil">
+                                <button type="button" onClick={() => setSelectedCategory(null)} aria-label="Kateqoriya filtrini sil" className={TAP_AREA}>
                                     <X className="w-3.5 h-3.5" aria-hidden="true" />
                                 </button>
                             </span>
@@ -154,7 +181,7 @@ export default function BlogClient({ posts, categories }: BlogClientProps) {
                         {searchQuery && (
                             <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-slate-100 text-slate-700 text-sm font-semibold rounded-full">
                                 &ldquo;{searchQuery}&rdquo;
-                                <button onClick={() => setSearchQuery("")} aria-label="Axtarışı sil">
+                                <button type="button" onClick={() => setSearchQuery("")} aria-label="Axtarışı sil" className={TAP_AREA}>
                                     <X className="w-3.5 h-3.5" aria-hidden="true" />
                                 </button>
                             </span>
@@ -171,7 +198,8 @@ export default function BlogClient({ posts, categories }: BlogClientProps) {
                         <p className="text-slate-400 text-sm">Fərqli axtarış sözü və ya kateqoriya sınayın</p>
                         <button
                             onClick={() => { setSelectedCategory(null); setSearchQuery(""); }}
-                            className="mt-2 px-5 py-2 bg-primary text-slate-900 rounded-full text-sm font-bold hover:brightness-105 transition-all"
+                            type="button"
+                            className="mt-2 min-h-11 px-5 py-2 bg-primary text-slate-900 rounded-full text-sm font-bold hover:brightness-105 transition-all"
                         >
                             Bütün məqalələr
                         </button>
@@ -189,7 +217,7 @@ export default function BlogClient({ posts, categories }: BlogClientProps) {
                                 </h2>
                                 <Link
                                     href={`/blog/${featuredPost.slug}`}
-                                    className="group relative overflow-hidden rounded-2xl bg-white shadow-xl lg:flex h-auto lg:h-96 hover:shadow-2xl transition-all duration-300 block"
+                                    className="group relative overflow-hidden rounded-2xl bg-white shadow-xl lg:flex h-auto lg:min-h-96 hover:shadow-2xl transition-all duration-300 block"
                                 >
                                     <div className="lg:w-1/2 overflow-hidden h-64 lg:h-auto relative">
                                         {featuredPost.mainImage ? (
@@ -197,7 +225,9 @@ export default function BlogClient({ posts, categories }: BlogClientProps) {
                                                 src={featuredPost.mainImage.url}
                                                 alt={featuredPost.title}
                                                 fill
-                                                sizes="(max-width: 1024px) 100vw, 50vw"
+                                                sizes={FEATURED_IMAGE_SIZES}
+                                                loading="eager"
+                                                fetchPriority="high"
                                                 className="object-cover transition-transform duration-500 group-hover:scale-105"
                                             />
                                         ) : (
@@ -228,7 +258,7 @@ export default function BlogClient({ posts, categories }: BlogClientProps) {
                                                 {featuredPost.excerpt}
                                             </p>
                                         )}
-                                        <div className="flex items-center gap-3 mt-auto">
+                                        <div className="flex items-center gap-3">
                                             {featuredPost.author?.image ? (
                                                 <div className="size-8 rounded-full overflow-hidden relative shrink-0">
                                                     <Image
@@ -272,13 +302,13 @@ export default function BlogClient({ posts, categories }: BlogClientProps) {
                                             className="flex flex-col bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-lg transition-all border border-slate-100 group"
                                         >
                                             {/* Thumbnail */}
-                                            <div className="h-48 overflow-hidden relative shrink-0">
+                                            <div className="aspect-video overflow-hidden relative shrink-0">
                                                 {post.mainImage ? (
                                                     <Image
                                                         src={post.mainImage.url}
                                                         alt={post.title}
                                                         fill
-                                                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                                                        sizes={CARD_IMAGE_SIZES}
                                                         className="object-cover group-hover:scale-105 transition-transform duration-300"
                                                     />
                                                 ) : (
@@ -297,26 +327,26 @@ export default function BlogClient({ posts, categories }: BlogClientProps) {
                                                             post.categories.map((cat) => (
                                                                 <span
                                                                     key={cat.id}
-                                                                    className="text-[10px] font-bold text-primary uppercase tracking-widest bg-primary/10 px-2 py-0.5 rounded-full"
+                                                                    className="text-xs font-bold text-primary uppercase tracking-widest bg-primary/10 px-2 py-0.5 rounded-full"
                                                                 >
                                                                     {cat.title}
                                                                 </span>
                                                             ))
                                                         ) : (
-                                                            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                                                            <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">
                                                                 Ümumi
                                                             </span>
                                                         )}
                                                     </div>
-                                                    <span className="text-[10px] text-slate-400 shrink-0">
+                                                    <span className="text-xs text-slate-400 shrink-0">
                                                         {formatDate(post.publishedAt)}
                                                     </span>
                                                 </div>
 
                                                 {/* Title */}
-                                                <h4 className="text-base font-bold mb-2 group-hover:text-primary transition-colors line-clamp-2 leading-snug">
+                                                <h3 className="text-base font-bold mb-2 group-hover:text-primary transition-colors line-clamp-2 leading-snug">
                                                     {post.title}
-                                                </h4>
+                                                </h3>
 
                                                 {/* Excerpt */}
                                                 {post.excerpt && (
@@ -364,12 +394,12 @@ export default function BlogClient({ posts, categories }: BlogClientProps) {
                                     href={`/blog/${filteredPosts[0].slug}`}
                                     className="flex flex-col bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-lg transition-all border border-slate-100 group max-w-sm"
                                 >
-                                    <div className="h-48 overflow-hidden relative">
+                                    <div className="aspect-video overflow-hidden relative">
                                         {filteredPosts[0].mainImage ? (
                                             <Image
                                                 src={filteredPosts[0].mainImage.url}
                                                 alt={filteredPosts[0].title}
-                                                fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" className="object-cover group-hover:scale-105 transition-transform duration-300"
+                                                fill sizes="(min-width: 640px) 384px, 92vw" className="object-cover group-hover:scale-105 transition-transform duration-300"
                                             />
                                         ) : (
                                             <div className="w-full h-full bg-slate-100 flex items-center justify-center">
@@ -378,9 +408,9 @@ export default function BlogClient({ posts, categories }: BlogClientProps) {
                                         )}
                                     </div>
                                     <div className="p-5">
-                                        <h4 className="text-base font-bold mb-2 group-hover:text-primary transition-colors">
+                                        <h3 className="text-base font-bold mb-2 group-hover:text-primary transition-colors">
                                             {filteredPosts[0].title}
-                                        </h4>
+                                        </h3>
                                         {filteredPosts[0].excerpt && (
                                             <p className="text-sm text-slate-500 line-clamp-2">{filteredPosts[0].excerpt}</p>
                                         )}
@@ -394,7 +424,7 @@ export default function BlogClient({ posts, categories }: BlogClientProps) {
                 {/* Contact CTA */}
                 <div className="mt-16 mb-10 bg-background-dark text-white rounded-2xl p-8 flex flex-col items-center text-center shadow-lg">
                     <Mail className="w-12 h-12 text-primary mb-4" aria-hidden="true" />
-                    <h3 className="text-xl font-bold mb-2">Sualınız var?</h3>
+                    <h2 className="text-xl font-bold mb-2">Sualınız var?</h2>
                     <p className="text-sm text-slate-400 mb-6 max-w-sm">
                         Təhsil proqramlarımız barədə ətraflı məlumat üçün bizimlə əlaqə saxlayın —
                         ilkin məsləhət pulsuzdur.

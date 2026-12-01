@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Calendar, MapPin, ArrowRight, GraduationCap, ChevronRight, ExternalLink } from "lucide-react";
 import { RichText } from "@/components/rich-text";
+import CoverPageHeader from "@/components/studyabroad/CoverPageHeader";
 import type { Fair } from "@/types/content";
 import { formatDateRange } from "@/lib/format-date";
 
@@ -19,87 +20,73 @@ const STATUS_CONFIG = {
 export default function FairClient({ fair }: FairClientProps) {
     const status = STATUS_CONFIG[fair.status as keyof typeof STATUS_CONFIG] ?? STATUS_CONFIG.upcoming;
     const coverUrl = fair.coverImage?.url || "/assets/bg.webp";
+    const isCompleted = fair.status === "completed";
 
     return (
         <div className="flex-1 bg-background-light text-slate-900">
 
             {/* ── HERO ── */}
-            <div className="relative overflow-hidden bg-slate-900">
-                <div className="absolute inset-0">
-                    <Image
-                        src={coverUrl}
-                        alt={fair.name}
-                        fill
-                        sizes="100vw"
-                        className="object-cover opacity-30"
-                        priority
-                    />
-                    <div className="absolute inset-0 bg-linear-to-t from-slate-900 via-slate-900/70 to-slate-900/40" />
-                </div>
-                <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffd90008_1px,transparent_1px),linear-gradient(to_bottom,#ffd90008_1px,transparent_1px)] bg-size-[40px_40px] pointer-events-none" />
-
-                <div className="relative z-10 container-page py-16 md:py-24">
-                    {/* Breadcrumb */}
-                    <div className="flex items-center gap-2 text-slate-500 text-xs font-medium mb-8 flex-wrap">
-                        <Link href="/" className="hover:text-primary transition-colors">Ana Səhifə</Link>
-                        <ChevronRight className="w-3 h-3" />
-                        <Link href="/studyabroad" className="hover:text-primary transition-colors">Xaricdə Təhsil</Link>
-                        <ChevronRight className="w-3 h-3" />
-                        <Link href="/studyabroad/fairs" className="hover:text-primary transition-colors">Sərgilər</Link>
-                        <ChevronRight className="w-3 h-3" />
-                        <span className="text-primary">{fair.name}</span>
-                    </div>
-
-                    <div className="grid lg:grid-cols-[1fr_340px] gap-10 items-start">
-                        {/* Left: title + meta */}
-                        <div>
-                            <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-bold uppercase tracking-wider mb-4 ${status.classes}`}>
-                                {status.label}
-                            </span>
-                            <h1 className="text-white text-3xl md:text-5xl font-black leading-tight tracking-tight mb-6">
-                                {fair.name}
-                            </h1>
-                            <div className="flex flex-col sm:flex-row gap-4">
-                                <div className="flex items-center gap-2 text-slate-300 text-sm">
-                                    <Calendar className="w-4 h-4 text-primary shrink-0" />
-                                    {formatDateRange(fair.startDate, fair.endDate)}
-                                </div>
-                                <div className="flex items-center gap-2 text-slate-300 text-sm">
-                                    <MapPin className="w-4 h-4 text-primary shrink-0" />
-                                    {fair.location}
-                                </div>
-                                {(fair.participatingUniversities?.length ?? 0) > 0 && (
-                                    <div className="flex items-center gap-2 text-slate-300 text-sm">
-                                        <GraduationCap className="w-4 h-4 text-primary shrink-0" />
-                                        {fair.participatingUniversities.length} Universitet
-                                    </div>
-                                )}
+            <CoverPageHeader
+                cover={coverUrl}
+                coverClassName="opacity-30"
+                overlayClassName="bg-linear-to-t from-slate-900 via-slate-900/70 to-slate-900/40"
+                breadcrumbs={[
+                    { label: "Ana Səhifə", href: "/" },
+                    { label: "Xaricdə Təhsil", href: "/studyabroad" },
+                    { label: "Sərgilər", href: "/studyabroad/fairs" },
+                    { label: fair.name },
+                ]}
+                title={fair.name}
+                description={
+                    <div className="flex flex-col gap-4">
+                        {/* PageHeader's badge is always yellow; the status keeps its own colours here, under the title. */}
+                        <span className={`inline-flex items-center gap-1.5 w-fit px-3 py-1.5 rounded-full border text-xs font-bold uppercase tracking-wider ${status.classes}`}>
+                            {status.label}
+                        </span>
+                        <div className="flex flex-col sm:flex-row sm:flex-wrap gap-x-4 gap-y-2">
+                            <div className="flex items-center gap-2 text-slate-300 text-sm">
+                                <Calendar aria-hidden="true" className="w-4 h-4 text-primary shrink-0" />
+                                {formatDateRange(fair.startDate, fair.endDate)}
                             </div>
-                        </div>
-
-                        {/* Right: action card */}
-                        <div className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-6 flex flex-col gap-4">
-                            <p className="text-slate-300 text-sm leading-relaxed">{fair.shortDescription}</p>
-                            {fair.registrationLink && fair.status !== "completed" && (
-                                <a
-                                    href={fair.registrationLink}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="flex items-center justify-center gap-2 px-6 py-3 bg-primary text-slate-900 rounded-xl font-bold text-sm hover:bg-primary/90 transition-colors"
-                                >
-                                    Qeydiyyatdan Keç <ExternalLink className="w-4 h-4" />
-                                </a>
+                            <div className="flex items-center gap-2 text-slate-300 text-sm">
+                                <MapPin aria-hidden="true" className="w-4 h-4 text-primary shrink-0" />
+                                {fair.location}
+                            </div>
+                            {(fair.participatingUniversities?.length ?? 0) > 0 && (
+                                <div className="flex items-center gap-2 text-slate-300 text-sm">
+                                    <GraduationCap aria-hidden="true" className="w-4 h-4 text-primary shrink-0" />
+                                    {fair.participatingUniversities.length} Universitet
+                                </div>
                             )}
+                        </div>
+                    </div>
+                }
+                aside={
+                    /* Action card */
+                    <div className="w-full md:w-72 lg:w-[340px] shrink-0 bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-6 flex flex-col gap-4">
+                        <p className="text-slate-300 text-sm leading-relaxed">{fair.shortDescription}</p>
+                        {fair.registrationLink && !isCompleted && (
+                            <a
+                                href={fair.registrationLink}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="flex items-center justify-center gap-2 px-6 py-3 bg-primary text-slate-900 rounded-xl font-bold text-sm hover:bg-primary/90 transition-colors"
+                            >
+                                Qeydiyyatdan Keç <ExternalLink className="w-4 h-4" />
+                            </a>
+                        )}
+                        {/* A finished fair has nothing left to book. */}
+                        {!isCompleted && (
                             <Link
                                 href="/contact"
                                 className="flex items-center justify-center gap-2 px-6 py-3 bg-white/10 text-white rounded-xl font-bold text-sm hover:bg-white/20 transition-colors"
                             >
                                 Məsləhət Al <ArrowRight className="w-4 h-4" />
                             </Link>
-                        </div>
+                        )}
                     </div>
-                </div>
-            </div>
+                }
+            />
 
             {/* ── MAIN CONTENT ── */}
             <div className="container-page py-14 md:py-20 grid lg:grid-cols-[1fr_320px] gap-14">
@@ -109,7 +96,7 @@ export default function FairClient({ fair }: FairClientProps) {
                     {fair.fullDescription && (
                         <div className="mb-12">
                             <h2 className="text-xl font-black text-slate-900 mb-6">Sərgi Haqqında</h2>
-                            <RichText html={fair.fullDescription} />
+                            <RichText html={fair.fullDescription} className="max-w-measure" />
                         </div>
                     )}
 
@@ -190,7 +177,7 @@ export default function FairClient({ fair }: FairClientProps) {
                                 </div>
                             )}
                         </div>
-                        {fair.registrationLink && fair.status !== "completed" && (
+                        {fair.registrationLink && !isCompleted && (
                             <a
                                 href={fair.registrationLink}
                                 target="_blank"
@@ -217,9 +204,9 @@ export default function FairClient({ fair }: FairClientProps) {
 
                     <Link
                         href="/studyabroad"
-                        className="flex items-center gap-2 text-sm text-slate-400 hover:text-primary transition-colors"
+                        className="flex items-center gap-2 min-h-11 w-fit text-sm text-slate-400 hover:text-primary transition-colors"
                     >
-                        <ChevronRight className="w-4 h-4 rotate-180" />
+                        <ChevronRight aria-hidden="true" className="w-4 h-4 rotate-180" />
                         Xaricdə Təhsilə qayıt
                     </Link>
                 </aside>

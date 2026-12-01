@@ -1,5 +1,7 @@
 import { Metadata } from 'next'
-import { getNews, getNewsCategories } from '@/lib/content'
+import { getNews, getNewsBySlug, getNewsCategories } from '@/lib/content'
+import { excerptFrom } from '@/lib/plain-text'
+import type { NewsListItem } from '@/types/content'
 import NewsClient from './NewsClient'
 
 export const revalidate = 600
@@ -15,10 +17,31 @@ export const metadata: Metadata = {
     },
 }
 
+/** Card excerpts: about three lines of text, plenty for the card's line clamp. */
+const CARD_EXCERPT_CHARS = 280
+
+/**
+ * Card excerpts as plain text (stored excerpts can hold markdown or HTML). An
+ * item without an excerpt takes the start of its body, so no card is left with
+ * an empty text block.
+ */
+async function withCardExcerpts(posts: NewsListItem[]): Promise<NewsListItem[]> {
+    return Promise.all(
+        posts.map(async (post) => {
+            let excerpt = excerptFrom(post.excerpt, CARD_EXCERPT_CHARS)
+            if (!excerpt) {
+                const full = await getNewsBySlug(post.slug).catch(() => null)
+                excerpt = excerptFrom(full?.body, CARD_EXCERPT_CHARS)
+            }
+            return { ...post, excerpt: excerpt || null }
+        }),
+    )
+}
+
 async function getNewsData() {
     try {
         const [posts, categories] = await Promise.all([getNews(), getNewsCategories()])
-        return { posts, categories }
+        return { posts: await withCardExcerpts(posts), categories }
     } catch (e) {
         console.error('Failed to fetch news data:', e)
         return { posts: [], categories: [] }

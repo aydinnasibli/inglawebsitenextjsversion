@@ -44,6 +44,7 @@ import type {
     Training,
     TrainingListItem,
     University,
+    UniversityWithCountry,
 } from '@/types/content'
 
 // Public, read-only queries for the site. Every function returns only rows the
@@ -269,6 +270,58 @@ export const getUniversitiesByCountry = cache(async (countryId: string): Promise
     return rows.map(serialize)
 })
 
+/**
+ * One university and its country, for /studyabroad/[country]/[university].
+ * Both must be active, and the university must belong to that country, so a
+ * university slug under the wrong country is a 404 rather than a duplicate page.
+ */
+export const getUniversityBySlug = cache(
+    async (countrySlug: string, universitySlug: string): Promise<UniversityWithCountry | null> => {
+        const [row] = await db
+            .select({ university: universities, country: countries })
+            .from(universities)
+            .innerJoin(countries, eq(universities.countryId, countries.id))
+            .where(
+                and(
+                    eq(universities.slug, universitySlug),
+                    eq(universities.isActive, true),
+                    eq(countries.slug, countrySlug),
+                    eq(countries.isActive, true),
+                ),
+            )
+            .limit(1)
+        return row ? { university: serialize(row.university), country: serialize(row.country) } : null
+    },
+)
+
+/**
+ * Whether a university page has anything to read beyond its name and logo.
+ * Most universities only have those two (the admin edits nothing else), so
+ * their pages exist for the logo links but stay out of search: the page sets
+ * noindex and the sitemap leaves them out.
+ */
+export function universityHasDetails(
+    u: Pick<
+        University,
+        | 'shortDescription' | 'fullDescription' | 'ranking' | 'established' | 'studentCount'
+        | 'location' | 'programs' | 'facilities' | 'admissionInfo' | 'scholarships'
+    >,
+): boolean {
+    return Boolean(
+        u.shortDescription || u.fullDescription || u.ranking || u.established || u.studentCount
+        || u.location || u.programs?.length || u.facilities?.length || u.admissionInfo || u.scholarships,
+    )
+}
+
+/** Every active university's route params, for generateStaticParams. */
+export const getUniversityParams = cache(async (): Promise<{ slug: string; university: string }[]> => {
+    return db
+        .select({ slug: countries.slug, university: universities.slug })
+        .from(universities)
+        .innerJoin(countries, eq(universities.countryId, countries.id))
+        .where(and(eq(universities.isActive, true), eq(countries.isActive, true)))
+})
+
 // ─── Fairs ───────────────────────────────────────────────────────────────────
 
 const BAKU_OFFSET_MS = 4 * 60 * 60 * 1000
@@ -411,8 +464,29 @@ export const getHomepageNews = cache(async (): Promise<HomepageNews> => {
 
 // ─── Sitemap ─────────────────────────────────────────────────────────────────
 
+/**
+ * University pages worth indexing (see universityHasDetails). Their slug is
+ * "country/university", so they sit under /studyabroad/ in the sitemap.
+ */
+async function universitySitemapEntries(): Promise<SitemapEntry[]> {
+    const rows = await db
+        .select({
+            countrySlug: countries.slug,
+            university: getTableColumns(universities),
+        })
+        .from(universities)
+        .innerJoin(countries, eq(universities.countryId, countries.id))
+        .where(and(eq(universities.isActive, true), eq(countries.isActive, true)))
+    return rows
+        .filter((r) => universityHasDetails(r.university))
+        .map((r) => ({
+            slug: `${r.countrySlug}/${r.university.slug}`,
+            updatedAt: r.university.updatedAt.toISOString(),
+        }))
+}
+
 export async function getSitemapEntries(): Promise<Record<
-    'posts' | 'news' | 'services' | 'countries' | 'preschool' | 'trainings' | 'fairs',
+    'posts' | 'news' | 'services' | 'countries' | 'universities' | 'preschool' | 'trainings' | 'fairs',
     SitemapEntry[]
 >> {
     const entries = (table: typeof posts | typeof news | typeof services | typeof countries
@@ -423,14 +497,15 @@ export async function getSitemapEntries(): Promise<Record<
             .where(eq(table.isActive, true))
             .then((rows) => rows.map((r) => ({ slug: r.slug, updatedAt: r.updatedAt.toISOString() })))
 
-    const [p, n, sv, c, ps, t, f] = await Promise.all([
+    const [p, n, sv, c, u, ps, t, f] = await Promise.all([
         entries(posts),
         entries(news),
         entries(services),
         entries(countries),
+        universitySitemapEntries(),
         entries(preschoolServices),
         entries(trainings),
         entries(fairs),
     ])
-    return { posts: p, news: n, services: sv, countries: c, preschool: ps, trainings: t, fairs: f }
+    return { posts: p, news: n, services: sv, countries: c, universities: u, preschool: ps, trainings: t, fairs: f }
 }

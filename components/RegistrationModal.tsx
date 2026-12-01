@@ -28,20 +28,29 @@ interface FormErrors {
     message?: string;
 }
 
+const EMPTY_FORM: FormData = { name: "", surname: "", phone: "", email: "", message: "" };
+
+// Field order on screen, for moving focus to the first error.
+const FIELD_ORDER: (keyof FormData)[] = ["name", "surname", "phone", "email", "message"];
+
+/** Set on <html> while the modal is open; WhatsAppButton hides itself then. */
+const OPEN_ATTRIBUTE = "data-modal-open";
+
+const inputClass = (invalid: boolean) =>
+    `w-full min-h-11 px-4 py-3 bg-gray-800 border rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-yellow-500 transition-colors ${invalid ? "border-red-500" : "border-gray-600"}`;
+
 export default function RegistrationModal({ isOpen, onClose, serviceTitle }: RegistrationModalProps) {
-    const [formData, setFormData] = useState<FormData>({
-        name: "",
-        surname: "",
-        phone: "",
-        email: "",
-        message: "",
-    });
+    // The component stays mounted while closed, so what was typed survives
+    // closing and reopening. It's only cleared after a successful send.
+    const [formData, setFormData] = useState<FormData>(EMPTY_FORM);
 
     const [errors, setErrors] = useState<FormErrors>({});
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
     const [errorMessage, setErrorMessage] = useState<string>("");
     const dialogRef = useRef<HTMLDivElement>(null);
+    const successRef = useRef<HTMLDivElement>(null);
+    const focusFirstError = useRef(false);
 
     const validateForm = (): boolean => {
         const newErrors: FormErrors = {};
@@ -83,7 +92,10 @@ export default function RegistrationModal({ isOpen, onClose, serviceTitle }: Reg
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
 
-        if (!validateForm()) return;
+        if (!validateForm()) {
+            focusFirstError.current = true;
+            return;
+        }
 
         setIsSubmitting(true);
         setSubmitStatus('idle');
@@ -100,12 +112,10 @@ export default function RegistrationModal({ isOpen, onClose, serviceTitle }: Reg
             });
 
             if (result.success) {
+                // The confirmation stays until the visitor closes the modal.
+                setFormData(EMPTY_FORM);
+                setErrors({});
                 setSubmitStatus('success');
-                // Reset form after successful submission
-                setTimeout(() => {
-                    resetForm();
-                    onClose();
-                }, 2000);
             } else {
                 setSubmitStatus('error');
                 setErrorMessage(result.error || "Naməlum xəta baş verdi");
@@ -133,43 +143,59 @@ export default function RegistrationModal({ isOpen, onClose, serviceTitle }: Reg
         }
     };
 
-    const resetForm = () => {
-        setFormData({
-            name: "",
-            surname: "",
-            phone: "",
-            email: "",
-            message: "",
-        });
-        setErrors({});
-        setSubmitStatus('idle');
-        setErrorMessage("");
-    };
-
+    // Backdrop, Esc and both close buttons all come here. Typed values are kept;
+    // only the result banner of the last send is cleared for next time.
     const handleClose = () => {
-        if (!isSubmitting) {
-            onClose();
-            // Reset form state when closing
-            setTimeout(() => {
-                resetForm();
-            }, 300);
+        if (isSubmitting) return;
+        if (submitStatus !== 'idle') {
+            setSubmitStatus('idle');
+            setErrorMessage("");
         }
+        onClose();
     };
+    const closeRef = useRef(handleClose);
+    useEffect(() => {
+        closeRef.current = handleClose;
+    });
 
-    // Close on Escape and move focus into the dialog when it opens.
+    // While open: move focus into the dialog (and back afterwards), close on
+    // Escape, and mark <html> so the floating WhatsApp button steps aside.
     useEffect(() => {
         if (!isOpen) return;
 
+        const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
         dialogRef.current?.focus();
 
+        const root = document.documentElement;
+        root.setAttribute(OPEN_ATTRIBUTE, "");
+
         const onKeyDown = (event: KeyboardEvent) => {
-            if (event.key === "Escape" && !isSubmitting) {
-                onClose();
-            }
+            if (event.key === "Escape") closeRef.current();
         };
         document.addEventListener("keydown", onKeyDown);
-        return () => document.removeEventListener("keydown", onKeyDown);
-    }, [isOpen, isSubmitting, onClose]);
+        return () => {
+            document.removeEventListener("keydown", onKeyDown);
+            root.removeAttribute(OPEN_ATTRIBUTE);
+            previousFocus?.focus();
+        };
+    }, [isOpen]);
+
+    // After a failed check, focus the first field with an error once it has
+    // rendered with its message (so screen readers announce it).
+    useEffect(() => {
+        if (!focusFirstError.current) return;
+        focusFirstError.current = false;
+        const first = FIELD_ORDER.find((field) => errors[field]);
+        if (first) document.getElementById(`registration-${first}`)?.focus();
+    }, [errors]);
+
+    // On success, bring the confirmation into view: on phones the dialog is
+    // scrolled down to the send button, and the message sits at the top.
+    useEffect(() => {
+        if (submitStatus !== 'success') return;
+        dialogRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+        successRef.current?.focus({ preventScroll: true });
+    }, [submitStatus]);
 
     // Don't render if not open
     if (!isOpen) return null;
@@ -193,11 +219,11 @@ export default function RegistrationModal({ isOpen, onClose, serviceTitle }: Reg
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.95, y: 20 }}
                     transition={{ duration: 0.3 }}
-                    className="bg-gray-900 border border-gray-700 rounded-2xl p-8 w-full max-w-md max-h-[90vh] overflow-y-auto shadow-2xl"
+                    className="bg-gray-900 border border-gray-700 rounded-2xl p-6 sm:p-8 w-full max-w-md max-h-[90dvh] overflow-y-auto overscroll-contain shadow-2xl focus:outline-none"
                     onClick={(e) => e.stopPropagation()}
                 >
                     {/* Header */}
-                    <div className="flex items-center justify-between mb-6">
+                    <div className="flex items-start justify-between gap-4 mb-6">
                         <div>
                             <h2 id="registration-modal-title" className="text-2xl font-bold text-yellow-500">Qeydiyyat</h2>
                             <p className="text-gray-400 text-sm mt-1">{serviceTitle}</p>
@@ -207,19 +233,21 @@ export default function RegistrationModal({ isOpen, onClose, serviceTitle }: Reg
                             aria-label="Bağla"
                             onClick={handleClose}
                             disabled={isSubmitting}
-                            className="text-gray-400 hover:text-white transition-colors p-2 hover:bg-gray-800 rounded-lg disabled:opacity-50"
+                            className="-mr-2 -mt-1 grid size-11 shrink-0 place-items-center text-gray-400 hover:text-white transition-colors hover:bg-gray-800 rounded-lg disabled:opacity-50"
                         >
-                            <X className="w-5 h-5" />
+                            <X className="w-5 h-5" aria-hidden="true" />
                         </button>
                     </div>
 
                     {/* Success Message */}
                     {submitStatus === 'success' && (
                         <motion.div
+                            ref={successRef}
+                            tabIndex={-1}
                             initial={{ opacity: 0, y: -10 }}
                             animate={{ opacity: 1, y: 0 }}
                             role="status"
-                            className="bg-green-900/50 border border-green-700 rounded-lg p-4 mb-6"
+                            className="bg-green-900/50 border border-green-700 rounded-lg p-4 mb-6 focus:outline-none"
                         >
                             <p className="text-green-300 text-sm">
                                 ✅ Qeydiyyatınız uğurla göndərildi! Tezliklə sizinlə əlaqə saxlayacağıq.
@@ -242,7 +270,7 @@ export default function RegistrationModal({ isOpen, onClose, serviceTitle }: Reg
                     )}
 
                     {/* Form */}
-                    <form onSubmit={handleSubmit} className="space-y-6">
+                    <form onSubmit={handleSubmit} noValidate className="space-y-6">
                         {/* Name and Surname Row */}
                         <div className="grid grid-cols-2 gap-4">
                             <div>
@@ -254,12 +282,14 @@ export default function RegistrationModal({ isOpen, onClose, serviceTitle }: Reg
                                     id="registration-name"
                                     name="name"
                                     type="text"
+                                    autoComplete="given-name"
+                                    enterKeyHint="next"
+                                    required
                                     aria-invalid={Boolean(errors.name)}
                                     aria-describedby={errors.name ? "registration-name-error" : undefined}
                                     value={formData.name}
                                     onChange={(e) => handleInputChange('name', e.target.value)}
-                                    className={`w-full px-4 py-3 bg-gray-800 border rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-yellow-500 transition-colors ${errors.name ? 'border-red-500' : 'border-gray-600'
-                                        }`}
+                                    className={inputClass(Boolean(errors.name))}
                                     placeholder="Adınız"
                                     disabled={isSubmitting}
                                 />
@@ -277,12 +307,14 @@ export default function RegistrationModal({ isOpen, onClose, serviceTitle }: Reg
                                     id="registration-surname"
                                     name="surname"
                                     type="text"
+                                    autoComplete="family-name"
+                                    enterKeyHint="next"
+                                    required
                                     aria-invalid={Boolean(errors.surname)}
                                     aria-describedby={errors.surname ? "registration-surname-error" : undefined}
                                     value={formData.surname}
                                     onChange={(e) => handleInputChange('surname', e.target.value)}
-                                    className={`w-full px-4 py-3 bg-gray-800 border rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-yellow-500 transition-colors ${errors.surname ? 'border-red-500' : 'border-gray-600'
-                                        }`}
+                                    className={inputClass(Boolean(errors.surname))}
                                     placeholder="Soyadınız"
                                     disabled={isSubmitting}
                                 />
@@ -302,12 +334,15 @@ export default function RegistrationModal({ isOpen, onClose, serviceTitle }: Reg
                                 id="registration-phone"
                                 name="phone"
                                 type="tel"
+                                inputMode="tel"
+                                autoComplete="tel"
+                                enterKeyHint="next"
+                                required
                                 aria-invalid={Boolean(errors.phone)}
                                 aria-describedby={errors.phone ? "registration-phone-error" : undefined}
                                 value={formData.phone}
                                 onChange={(e) => handleInputChange('phone', e.target.value)}
-                                className={`w-full px-4 py-3 bg-gray-800 border rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-yellow-500 transition-colors ${errors.phone ? 'border-red-500' : 'border-gray-600'
-                                    }`}
+                                className={inputClass(Boolean(errors.phone))}
                                 placeholder="+994 XX XXX XX XX"
                                 disabled={isSubmitting}
                             />
@@ -326,12 +361,14 @@ export default function RegistrationModal({ isOpen, onClose, serviceTitle }: Reg
                                 id="registration-email"
                                 name="email"
                                 type="email"
+                                inputMode="email"
+                                autoComplete="email"
+                                enterKeyHint="next"
                                 aria-invalid={Boolean(errors.email)}
                                 aria-describedby={errors.email ? "registration-email-error" : undefined}
                                 value={formData.email}
                                 onChange={(e) => handleInputChange('email', e.target.value)}
-                                className={`w-full px-4 py-3 bg-gray-800 border rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-yellow-500 transition-colors ${errors.email ? 'border-red-500' : 'border-gray-600'
-                                    }`}
+                                className={inputClass(Boolean(errors.email))}
                                 placeholder="email@example.com"
                                 disabled={isSubmitting}
                             />
@@ -354,8 +391,7 @@ export default function RegistrationModal({ isOpen, onClose, serviceTitle }: Reg
                                 value={formData.message}
                                 onChange={(e) => handleInputChange('message', e.target.value)}
                                 rows={4}
-                                className={`w-full px-4 py-3 bg-gray-800 border rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-yellow-500 transition-colors resize-none ${errors.message ? 'border-red-500' : 'border-gray-600'
-                                    }`}
+                                className={`${inputClass(Boolean(errors.message))} resize-none`}
                                 placeholder="Bu xidmətlə bağlı suallarınız və ya əlavə məlumatlar..."
                                 disabled={isSubmitting}
                             />
@@ -370,23 +406,23 @@ export default function RegistrationModal({ isOpen, onClose, serviceTitle }: Reg
                                 type="button"
                                 onClick={handleClose}
                                 disabled={isSubmitting}
-                                className="flex-1 bg-gray-700 hover:bg-gray-600 text-white border-0"
+                                className="flex-1 h-11 bg-gray-700 hover:bg-gray-600 text-white border-0"
                             >
                                 Ləğv et
                             </Button>
                             <Button
                                 type="submit"
                                 disabled={isSubmitting}
-                                className="flex-1 bg-yellow-500 hover:bg-yellow-600 text-black font-semibold"
+                                className="flex-1 h-11 bg-yellow-500 hover:bg-yellow-600 text-black font-semibold"
                             >
                                 {isSubmitting ? (
                                     <>
-                                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                                        <Loader2 className="w-4 h-4 mr-2 animate-spin" aria-hidden="true" />
                                         Göndərilir...
                                     </>
                                 ) : (
                                     <>
-                                        <Send className="w-4 h-4 mr-2" />
+                                        <Send className="w-4 h-4 mr-2" aria-hidden="true" />
                                         Göndər
                                     </>
                                 )}

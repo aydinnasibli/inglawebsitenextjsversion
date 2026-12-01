@@ -32,6 +32,11 @@ export type TrainingListItem = Omit<Training, 'content'>
 
 export type Country = Row<typeof s.countries>
 export type University = Row<typeof s.universities>
+/** A university page's data: the university and the country it belongs to. */
+export interface UniversityWithCountry {
+    university: University
+    country: Country
+}
 
 export type Fair = Row<typeof s.fairs>
 export type FairListItem = Omit<Fair, 'fullDescription'>

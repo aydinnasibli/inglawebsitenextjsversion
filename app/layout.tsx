@@ -5,7 +5,8 @@ import "./globals.css";
 import { JsonLd } from "@/lib/structured-data";
 
 const lexend = Lexend({
-  subsets: ["latin"],
+  // latin-ext carries the Azerbaijani letters ə, ğ, ş, ı and İ.
+  subsets: ["latin", "latin-ext"],
   variable: '--font-lexend',
 });
 

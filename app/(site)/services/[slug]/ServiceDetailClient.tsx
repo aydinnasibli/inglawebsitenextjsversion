@@ -1,16 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import Image from "next/image";
-import Link from "next/link";
-import {
-    ArrowLeft, Star, Info, ZoomIn, X,
-    ChevronLeft, ChevronRight, Clock, CreditCard, Calendar,
-    ArrowRight, Phone,
-} from 'lucide-react';
+import { useState } from "react";
+import { Star, Clock, CreditCard, Calendar } from 'lucide-react';
 import { RichText } from '@/components/rich-text';
 import type { Service } from "@/types/content";
 import RegistrationModal from "@/components/RegistrationModal";
+import ProgramHero, { HeroBackLink, HeroBadge } from "@/components/program/ProgramHero";
+import ProgramLayout from "@/components/program/ProgramLayout";
+import { ProgramIntro, ProgramFeatures } from "@/components/program/ProgramIntro";
+import { ProgramDetailsCard, RegisterButton } from "@/components/program/ProgramFacts";
+import ProgramGallery from "@/components/program/ProgramGallery";
+import ContactCard from "@/components/program/ContactCard";
 
 interface ServiceDetailClientProps {
     // The route already calls notFound() when the service is missing, so this is
@@ -30,249 +30,67 @@ const withDefaults = (item: Service) => ({
 export default function ServiceDetailClient({ initialServiceData }: ServiceDetailClientProps) {
     const service = withDefaults(initialServiceData);
     const [isModalOpen, setIsModalOpen] = useState(false);
-    const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
-
-    const galleryLength = service.gallery.length;
-
-    // Lightbox keyboard controls (Escape to close, arrows to page through).
-    useEffect(() => {
-        if (lightboxIdx === null) return;
-
-        const onKeyDown = (event: KeyboardEvent) => {
-            if (event.key === "Escape") setLightboxIdx(null);
-            if (event.key === "ArrowLeft") setLightboxIdx((i) => (i === null ? i : Math.max(0, i - 1)));
-            if (event.key === "ArrowRight") setLightboxIdx((i) => (i === null ? i : Math.min(galleryLength - 1, i + 1)));
-        };
-
-        window.addEventListener("keydown", onKeyDown);
-        return () => window.removeEventListener("keydown", onKeyDown);
-    }, [lightboxIdx, galleryLength]);
+    const openRegistration = () => setIsModalOpen(true);
 
     return (
         <div className="flex-1 bg-background-light text-slate-900 min-h-screen pb-20">
-            {/* Hero Section */}
-            <div className="relative w-full h-[50vh] md:h-[60vh] bg-slate-900">
-                <Image
-                    src={service.featuredImage}
-                    alt={service.title}
-                    fill
-                    sizes="100vw"
-                    priority
-                    className="object-cover opacity-90 mix-blend-overlay"
-                />
-                <div className="absolute inset-0 bg-linear-to-t from-background-dark via-background-dark/50 to-transparent"></div>
+            <ProgramHero
+                title={service.title}
+                image={service.featuredImage}
+                imageClassName="opacity-90"
+                nav={<HeroBackLink href="/services" label="Bütün Xidmətlər" />}
+                badges={service.isFeatured ? (
+                    <HeroBadge tone="glass" icon={Star} iconClassName="fill-white">Populyar</HeroBadge>
+                ) : undefined}
+            />
 
-                <div className="absolute inset-0 flex items-end">
-                    <div className="container-page pb-16">
-                        <Link
-                            href="/services"
-                            className="inline-flex items-center text-sm font-medium text-slate-300 hover:text-primary transition-colors mb-6 group"
-                        >
-                            <ArrowLeft className="w-4 h-4 mr-2 group-hover:-translate-x-1 transition-transform" />
-                            Bütün Xidmətlər
-                        </Link>
+            <ProgramLayout
+                main={
+                    <>
+                        <ProgramIntro
+                            lead={service.shortDescription}
+                            audience={service.targetAudience}
+                            requirements={service.requirements}
+                        />
 
-                        <div className="flex items-center gap-3 mb-4">
-                            {service.isFeatured && (
-                                <span className="px-3 py-1 bg-white/10 text-white text-xs font-bold rounded-full flex items-center gap-1">
-                                    <Star className="w-3.5 h-3.5 fill-white" /> Populyar
-                                </span>
-                            )}
-                        </div>
+                        {/* On phones and tablets the sidebar comes after the whole page,
+                            so the register button is repeated here, early. */}
+                        <RegisterButton onClick={openRegistration} textClassName="text-background-dark" className="lg:hidden" />
 
-                        <h1 className="text-4xl md:text-5xl lg:text-6xl font-black text-white leading-tight tracking-tight max-w-4xl">
-                            {service.title}
-                        </h1>
-                    </div>
-                </div>
-            </div>
+                        <ProgramFeatures items={service.keyFeatures} />
 
-            {/* Content Section */}
-            <div className="container-page mt-12 grid grid-cols-1 lg:grid-cols-3 gap-12 items-start">
-
-                {/* Main Content */}
-                <div className="lg:col-span-2">
-                    <div className="bg-white border border-slate-200 rounded-2xl p-8 md:p-10 shadow-sm mb-10">
-                        <h2 className="text-2xl font-bold mb-6 flex items-center gap-2">
-                            <Info className="w-6 h-6 text-primary" />
-                            Xidmət Haqqında
-                        </h2>
-                        <p className="text-lg text-slate-600 leading-relaxed mb-8 font-medium">
-                            {service.shortDescription}
-                        </p>
-
-                        <div className="w-full h-px bg-slate-100 my-8"></div>
-
-                        <div className="prose prose-lg prose-slate max-w-none prose-headings:font-bold prose-a:text-primary hover:prose-a:text-yellow-600 prose-img:rounded-xl">
-                            {service.fullDescription ? (
-                                <RichText html={service.fullDescription} className="not-prose" />
-                            ) : (
-                                <p>Bu xidmət barədə ətraflı məlumat tezliklə əlavə olunacaq.</p>
-                            )}
-                        </div>
-                    </div>
-
-                    {/* Gallery if exists */}
-                    {service.gallery.length > 0 && (
-                        <div className="mb-10">
-                            <h2 className="text-2xl font-bold mb-6">Qalereya</h2>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                {service.gallery.map((img, idx) => (
-                                    <button
-                                        key={idx}
-                                        type="button"
-                                        aria-label={`${img.alt || service.title} — şəkli böyüt`}
-                                        onClick={() => setLightboxIdx(idx)}
-                                        className="relative aspect-video rounded-xl overflow-hidden group border border-slate-200 cursor-zoom-in"
-                                    >
-                                        <Image
-                                            src={img.url}
-                                            alt={img.alt || `Gallery image ${idx}`}
-                                            fill
-                                            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                                            className="object-cover group-hover:scale-105 transition-transform duration-500"
-                                        />
-                                        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">
-                                            <ZoomIn className="w-10 h-10 text-white opacity-0 group-hover:opacity-100 transition-opacity drop-shadow-lg" />
-                                        </div>
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
-                    )}
-
-                    {/* Lightbox */}
-                    {lightboxIdx !== null && service.gallery[lightboxIdx] && (
-                        <div
-                            role="dialog"
-                            aria-modal="true"
-                            aria-label="Qalereya"
-                            className="fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4"
-                            onClick={() => setLightboxIdx(null)}
-                        >
-                            {/* Close */}
-                            <button
-                                type="button"
-                                aria-label="Bağla"
-                                className="absolute top-4 right-4 text-white bg-white/10 hover:bg-white/20 rounded-full p-2 transition-colors"
-                                onClick={() => setLightboxIdx(null)}
-                            >
-                                <X className="w-7 h-7" />
-                            </button>
-
-                            {/* Prev */}
-                            {lightboxIdx > 0 && (
-                                <button
-                                    type="button"
-                                    aria-label="Əvvəlki şəkil"
-                                    className="absolute left-4 text-white bg-white/10 hover:bg-white/20 rounded-full p-3 transition-colors"
-                                    onClick={(e) => { e.stopPropagation(); setLightboxIdx(lightboxIdx - 1); }}
-                                >
-                                    <ChevronLeft className="w-7 h-7" />
-                                </button>
-                            )}
-
-                            {/* Image */}
-                            <div
-                                className="relative max-w-5xl w-full max-h-[85vh] rounded-2xl overflow-hidden"
-                                onClick={(e) => e.stopPropagation()}
-                            >
-                                <Image
-                                    src={service.gallery[lightboxIdx].url}
-                                    alt={service.gallery[lightboxIdx].alt || `Image ${lightboxIdx + 1}`}
-                                    width={1200}
-                                    height={800}
-                                    className="object-contain w-full h-full max-h-[85vh]"
-                                />
-                                {service.gallery[lightboxIdx].caption && (
-                                    <p className="absolute bottom-0 left-0 right-0 bg-black/60 text-white text-sm text-center py-2 px-4">
-                                        {service.gallery[lightboxIdx].caption}
-                                    </p>
+                        <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 md:p-10 shadow-sm">
+                            <div className="prose prose-lg prose-slate max-w-measure prose-headings:font-bold prose-a:text-primary hover:prose-a:text-yellow-600 prose-img:rounded-xl">
+                                {service.fullDescription ? (
+                                    <RichText html={service.fullDescription} className="not-prose" />
+                                ) : (
+                                    <p>Bu xidmət barədə ətraflı məlumat tezliklə əlavə olunacaq.</p>
                                 )}
-                                <div className="absolute top-3 right-3 bg-black/50 text-white text-xs px-2 py-1 rounded-full">
-                                    {lightboxIdx + 1} / {service.gallery.length}
-                                </div>
                             </div>
-
-                            {/* Next */}
-                            {lightboxIdx < service.gallery.length - 1 && (
-                                <button
-                                    type="button"
-                                    aria-label="Növbəti şəkil"
-                                    className="absolute right-4 text-white bg-white/10 hover:bg-white/20 rounded-full p-3 transition-colors"
-                                    onClick={(e) => { e.stopPropagation(); setLightboxIdx(lightboxIdx + 1); }}
-                                >
-                                    <ChevronRight className="w-7 h-7" />
-                                </button>
-                            )}
                         </div>
-                    )}
-                </div>
 
-                {/* Sidebar */}
-                <div className="lg:col-span-1 lg:sticky lg:top-28 space-y-6">
-                    <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
-                        <h3 className="text-xl font-bold mb-6">Xidmət Detalları</h3>
-
-                        <ul className="space-y-4 mb-8">
-                            <li className="flex items-start gap-4">
-                                <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary shrink-0">
-                                    <Clock className="w-5 h-5" />
-                                </div>
-                                <div>
-                                    <p className="text-xs text-slate-500 uppercase font-bold tracking-wider mb-1">Müddət</p>
-                                    <p className="font-medium text-slate-900">{service.duration}</p>
-                                </div>
-                            </li>
-                            <li className="flex items-start gap-4">
-                                <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary shrink-0">
-                                    <CreditCard className="w-5 h-5" />
-                                </div>
-                                <div>
-                                    <p className="text-xs text-slate-500 uppercase font-bold tracking-wider mb-1">Qiymət</p>
-                                    <p className="font-medium text-slate-900">{service.priceRange}</p>
-                                </div>
-                            </li>
-                            <li className="flex items-start gap-4">
-                                <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary shrink-0">
-                                    <Calendar className="w-5 h-5" />
-                                </div>
-                                <div>
-                                    <p className="text-xs text-slate-500 uppercase font-bold tracking-wider mb-1">Qrafik</p>
-                                    <p className="font-medium text-slate-900">{service.scheduleInfo}</p>
-                                </div>
-                            </li>
-                        </ul>
-
-                        <button
-                            type="button"
-                            onClick={() => setIsModalOpen(true)}
-                            className="w-full bg-primary text-background-dark py-4 rounded-xl font-bold text-lg hover:brightness-105 transition-all shadow-lg shadow-primary/20 flex justify-center items-center gap-2 cursor-pointer"
-                        >
-                            Qeydiyyatdan Keç
-                            <ArrowRight className="w-5 h-5" />
-                        </button>
-                    </div>
-
-                    <div className="bg-slate-900 text-white rounded-2xl p-6 shadow-lg border border-slate-800 relative overflow-hidden">
-                        <div className="absolute -top-6 -right-6 w-24 h-24 bg-primary/20 rounded-full blur-2xl"></div>
-                        <h3 className="text-lg font-bold mb-2 relative z-10">Sualınız var?</h3>
-                        <p className="text-slate-400 text-sm mb-6 relative z-10">
-                            Proqramlarımızla bağlı hər hansı sualınız varsa, mütəxəssislərimiz sizə kömək etməyə hazırdır.
-                        </p>
-                        <div className="flex flex-col gap-3 relative z-10">
-                            <a href="tel:+994103107117" className="flex items-center gap-3 bg-white/10 hover:bg-white/20 p-3 rounded-lg transition-colors text-sm font-medium">
-                                <Phone className="w-5 h-5 text-primary" />
-                                +994 10 310 71 17
-                            </a>
-                            <a href="https://wa.me/994103107117" className="flex items-center gap-3 bg-[#25D366]/10 hover:bg-[#25D366]/20 text-[#25D366] p-3 rounded-lg transition-colors text-sm font-medium">
-                                <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M16.6 14c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1-.2.2-.6.8-.8 1-.1.2-.3.2-.5.1-.7-.3-1.4-.7-2-1.2-.5-.5-1-1.1-1.4-1.7-.1-.2 0-.4.1-.5.1-.1.2-.3.4-.4.1-.1.2-.3.2-.4.1-.2 0-.4 0-.5C10 9.5 9.4 8 9.3 7.8c-.2-.2-.4-.2-.6-.2h-.5c-.2 0-.5.1-.7.3-.6.6-.9 1.3-.9 2.1.1 1.3.8 2.5 1.6 3.4 1 1.1 2.2 2 3.5 2.7 1.3.7 2.8 1.2 4.2 1.2.9.1 1.9-.2 2.6-.8.4-.3.7-.7.9-1.2.1-.2.1-.4.1-.6 0-.1-.1-.1-.3-.2M12 20.3c-1.5 0-3-.4-4.2-1.1l-.3-.2-3.1.8.8-3-.2-.3c-.8-1.2-1.2-2.7-1.2-4.2 0-4.6 3.7-8.3 8.3-8.3 4.6 0 8.3 3.7 8.3 8.3S16.6 20.3 12 20.3M12 2C6.5 2 2 6.5 2 12c0 1.8.5 3.5 1.3 5L2 22l5.1-1.3C8.6 21.5 10.3 22 12 22c5.5 0 10-4.5 10-10S17.5 2 12 2z"/></svg>
-                                WhatsApp ilə yaz
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
+                        <ProgramGallery images={service.gallery} title={service.title} />
+                    </>
+                }
+                sidebar={
+                    <ProgramDetailsCard
+                        title="Xidmət Detalları"
+                        facts={[
+                            { Icon: Clock, label: "Müddət", value: service.duration },
+                            { Icon: CreditCard, label: "Qiymət", value: service.priceRange },
+                            { Icon: Calendar, label: "Qrafik", value: service.scheduleInfo },
+                        ]}
+                    >
+                        <RegisterButton onClick={openRegistration} textClassName="text-background-dark" />
+                    </ProgramDetailsCard>
+                }
+                after={
+                    <ContactCard
+                        description="Proqramlarımızla bağlı hər hansı sualınız varsa, mütəxəssislərimiz sizə kömək etməyə hazırdır."
+                        phoneLabel="+994 10 310 71 17"
+                    />
+                }
+            />
 
             <RegistrationModal
                 isOpen={isModalOpen}

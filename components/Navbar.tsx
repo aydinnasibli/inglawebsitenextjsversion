@@ -2,7 +2,8 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Menu, X } from 'lucide-react';
+import { usePathname } from 'next/navigation';
+import { Menu, Phone, X } from 'lucide-react';
 import Logo from '@/public/assets/logoingla.png'
 
 const Navbar = () => {
@@ -90,8 +91,16 @@ const Navbar = () => {
                     </nav>
                 </div>
 
-                <div className="flex shrink-0 items-center justify-end gap-4">
-                    <Link href="/contact" className="hidden h-10 items-center justify-center rounded-lg bg-primary px-6 text-sm font-bold text-slate-900 transition-all hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 sm:flex">
+                <div className="flex shrink-0 items-center justify-end gap-2 sm:gap-4">
+                    {/* Phones: the same contact action as an icon, so the bar doesn't crowd. */}
+                    <Link
+                        href="/contact"
+                        aria-label="Bizimlə Əlaqə"
+                        className="flex size-11 items-center justify-center rounded-lg bg-primary text-slate-900 transition-all hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 sm:hidden"
+                    >
+                        <Phone className="size-5" aria-hidden="true" />
+                    </Link>
+                    <Link href="/contact" className="hidden h-11 items-center justify-center rounded-lg bg-primary px-6 text-sm font-bold text-slate-900 transition-all hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 sm:flex">
                         Bizimlə Əlaqə
                     </Link>
 
@@ -123,10 +132,11 @@ const Navbar = () => {
                     <div className="h-full flex flex-col items-center p-6 overflow-y-auto">
                         <h2 id="mobile-menu-heading" className="sr-only">Menyu</h2>
 
-                        <nav className="flex flex-col items-center space-y-8 w-full">
+                        {/* space-y-5 + 44px-tall links keeps the old spacing between the words. */}
+                        <nav className="flex flex-col items-center space-y-5 w-full">
                             <NavLinks isMobile={true} closeMenu={closeMenu} />
 
-                            <div className="w-full h-px bg-slate-200 my-4"></div>
+                            <div className="w-full h-px bg-slate-200 mt-5.5 mb-4"></div>
 
                             <Link href="/contact" onClick={closeMenu} className="flex w-full max-w-sm items-center justify-center rounded-lg h-12 px-6 bg-primary text-slate-900 text-base font-bold hover:brightness-105 transition-all">
                                 Bizimlə Əlaqə
@@ -144,32 +154,48 @@ interface NavLinksProps {
     closeMenu?: () => void;
 }
 
-const NavLinks = ({ isMobile = false, closeMenu = () => { } }: NavLinksProps) => {
-    const linkClasses = `font-medium text-slate-700 underline-offset-[6px] decoration-primary decoration-[3px] transition-colors hover:text-slate-900 hover:underline focus-visible:text-slate-900 focus-visible:underline focus-visible:outline-none ${isMobile ? 'text-2xl font-bold' : 'text-sm'
-        }`;
+const links = [
+    { name: 'Tədris İstiqamətlərimiz', path: '/services' },
+    { name: 'Xaricdə Təhsil', path: '/studyabroad' },
+    { name: 'Tədbirlər', path: '/studyabroad/fairs' },
+    { name: 'Preschool', path: '/preschool' },
+    { name: 'Təlim Mərkəzi', path: '/training-center' },
+    { name: 'Haqqımızda', path: '/about' },
+    { name: 'Blog', path: '/blog' },
+];
 
-    const links = [
-        { name: 'Tədris İstiqamətlərimiz', path: '/services' },
-        { name: 'Xaricdə Təhsil', path: '/studyabroad' },
-        { name: 'Tədbirlər', path: '/studyabroad/fairs' },
-        { name: 'Preschool', path: '/preschool' },
-        { name: 'Təlim Mərkəzi', path: '/training-center' },
-        { name: 'Haqqımızda', path: '/about' },
-        { name: 'Blog', path: '/blog' },
-    ];
+// The current section: the longest link path the URL starts with, so
+// /studyabroad/fairs/x marks "Tədbirlər" and /studyabroad/usa marks "Xaricdə Təhsil".
+const activePath = (pathname: string) =>
+    links
+        .map((link) => link.path)
+        .filter((path) => pathname === path || pathname.startsWith(`${path}/`))
+        .sort((a, b) => b.length - a.length)[0];
+
+const NavLinks = ({ isMobile = false, closeMenu = () => { } }: NavLinksProps) => {
+    const current = activePath(usePathname() ?? '');
+
+    // The current page keeps the hover look (dark text, yellow underline).
+    // Desktop links get a 44px-tall hit area without moving the text.
+    const linkClasses = (isCurrent: boolean) => `font-medium underline-offset-[6px] decoration-primary decoration-[3px] transition-colors hover:text-slate-900 hover:underline focus-visible:text-slate-900 focus-visible:underline focus-visible:outline-none ${isCurrent ? 'text-slate-900 underline' : 'text-slate-700'} ${isMobile ? 'flex min-h-11 items-center text-2xl font-bold' : '-my-3 py-3 text-sm'
+        }`;
 
     return (
         <>
-            {links.map((link) => (
-                <Link
-                    key={link.name}
-                    href={link.path}
-                    className={linkClasses}
-                    onClick={isMobile ? closeMenu : undefined}
-                >
-                    {link.name}
-                </Link>
-            ))}
+            {links.map((link) => {
+                const isCurrent = link.path === current;
+                return (
+                    <Link
+                        key={link.name}
+                        href={link.path}
+                        className={linkClasses(isCurrent)}
+                        aria-current={isCurrent ? 'page' : undefined}
+                        onClick={isMobile ? closeMenu : undefined}
+                    >
+                        {link.name}
+                    </Link>
+                );
+            })}
         </>
     );
 };
