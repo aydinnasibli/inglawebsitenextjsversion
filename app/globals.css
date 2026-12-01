@@ -2,6 +2,20 @@
 @import "tw-animate-css";
 @plugin "@tailwindcss/typography";
 
+@theme {
+  /* Admin (/admin) page width and fluid side padding: the one shared container
+     is the admin-container utility below. */
+  --container-admin: 90rem;
+  --spacing-admin-gutter: clamp(1rem, 3vw, 2.5rem);
+}
+
+@utility admin-container {
+  margin-inline: auto;
+  width: 100%;
+  max-width: var(--container-admin);
+  padding-inline: var(--spacing-admin-gutter);
+}
+
 @theme inline {
   --color-primary: #ffd900;
   --color-background-light: #f8f8f5;
@@ -99,5 +113,55 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* CMS rich text (components/rich-text.tsx). Mirrors the old Portable Text
+   renderer: body headings start at h2 because the page title is the only h1. */
+@layer components {
+  .rich-text {
+    @apply text-lg leading-relaxed text-slate-600;
+  }
+  .rich-text p {
+    @apply mb-6;
+  }
+  .rich-text h2 {
+    @apply mt-12 mb-6 text-3xl font-bold leading-tight text-slate-900 md:text-4xl;
+  }
+  .rich-text h3 {
+    @apply mt-10 mb-5 text-2xl font-bold leading-tight text-slate-900 md:text-3xl;
+  }
+  .rich-text h4 {
+    @apply mt-8 mb-4 text-xl font-bold leading-tight text-slate-900 md:text-2xl;
+  }
+  .rich-text h5 {
+    @apply mt-6 mb-3 text-lg font-bold leading-tight text-slate-900 md:text-xl;
+  }
+  .rich-text > :first-child {
+    @apply mt-0;
+  }
+  .rich-text blockquote {
+    @apply my-8 rounded-r-lg border-l-4 border-primary bg-primary/5 py-4 pr-4 pl-6 italic text-slate-700;
+  }
+  .rich-text blockquote p:last-child {
+    @apply mb-0;
+  }
+  .rich-text ul {
+    @apply mb-6 list-disc space-y-2 pl-6 marker:text-primary;
+  }
+  .rich-text ol {
+    @apply mb-6 list-decimal space-y-2 pl-6 marker:font-bold marker:text-primary;
+  }
+  .rich-text li > p {
+    @apply mb-0;
+  }
+  .rich-text strong {
+    @apply font-bold text-slate-900;
+  }
+  .rich-text a {
+    @apply font-medium text-primary transition-colors hover:underline;
+  }
+  .rich-text img {
+    @apply my-8 h-auto w-full rounded-2xl border border-slate-200 shadow-lg;
   }
 }

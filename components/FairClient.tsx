@@ -1,13 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Calendar, MapPin, ArrowRight, GraduationCap, ChevronRight, ExternalLink } from "lucide-react";
-import { PortableText } from "@portabletext/react";
-import { portableTextComponents } from "@/components/portable-text";
-import { urlFor } from "@/sanity/lib/image";
-import { SanityFair } from "@/types/study-abroad";
+import { RichText } from "@/components/rich-text";
+import type { Fair } from "@/types/content";
 
 interface FairClientProps {
-    fair: SanityFair;
+    fair: Fair;
 }
 
 const STATUS_CONFIG = {
@@ -16,7 +14,7 @@ const STATUS_CONFIG = {
     completed: { label: "Tamamlandı", classes: "bg-slate-100 text-slate-500 border-slate-200" },
 };
 
-function formatDateRange(startDate: string, endDate?: string) {
+function formatDateRange(startDate: string, endDate?: string | null) {
     const start = new Date(startDate);
     const full: Intl.DateTimeFormatOptions = { day: "numeric", month: "long", year: "numeric" };
     if (!endDate) return start.toLocaleDateString("en-US", full);
@@ -32,10 +30,8 @@ function formatDateRange(startDate: string, endDate?: string) {
 }
 
 export default function FairClient({ fair }: FairClientProps) {
-    const status = STATUS_CONFIG[fair.status] ?? STATUS_CONFIG.upcoming;
-    const coverUrl = fair.coverImage
-        ? urlFor(fair.coverImage).width(1400).height(600).url()
-        : "/assets/bg.webp";
+    const status = STATUS_CONFIG[fair.status as keyof typeof STATUS_CONFIG] ?? STATUS_CONFIG.upcoming;
+    const coverUrl = fair.coverImage?.url || "/assets/bg.webp";
 
     return (
         <div className="flex-1 bg-background-light text-slate-900">
@@ -88,7 +84,7 @@ export default function FairClient({ fair }: FairClientProps) {
                                 {(fair.participatingUniversities?.length ?? 0) > 0 && (
                                     <div className="flex items-center gap-2 text-slate-300 text-sm">
                                         <GraduationCap className="w-4 h-4 text-primary shrink-0" />
-                                        {fair.participatingUniversities!.length} Universitet
+                                        {fair.participatingUniversities.length} Universitet
                                     </div>
                                 )}
                             </div>
@@ -123,10 +119,10 @@ export default function FairClient({ fair }: FairClientProps) {
 
                 {/* Left: description + universities */}
                 <div>
-                    {fair.fullDescription && fair.fullDescription.length > 0 && (
+                    {fair.fullDescription && (
                         <div className="mb-12">
                             <h2 className="text-xl font-black text-slate-900 mb-6">Sərgi Haqqında</h2>
-                            <PortableText value={fair.fullDescription} components={portableTextComponents} />
+                            <RichText html={fair.fullDescription} />
                         </div>
                     )}
 
@@ -147,7 +143,7 @@ export default function FairClient({ fair }: FairClientProps) {
                                         {uni.logo ? (
                                             <div className="w-14 h-14 rounded-xl overflow-hidden bg-slate-50 border border-slate-100 flex items-center justify-center">
                                                 <Image
-                                                    src={urlFor(uni.logo).width(112).height(112).url()}
+                                                    src={uni.logo.url}
                                                     alt={uni.universityName}
                                                     width={56}
                                                     height={56}
@@ -201,7 +197,7 @@ export default function FairClient({ fair }: FairClientProps) {
                                     <div>
                                         <p className="text-xs text-slate-400 uppercase tracking-wide font-semibold mb-0.5">Universitetlər</p>
                                         <p className="text-sm font-semibold text-slate-700">
-                                            {fair.participatingUniversities!.length} iştirakçı
+                                            {fair.participatingUniversities.length} iştirakçı
                                         </p>
                                     </div>
                                 </div>

@@ -6,7 +6,7 @@ export default function robots(): MetadataRoute.Robots {
             {
                 userAgent: '*',
                 allow: '/',
-                disallow: ['/studio', '/studio/'],
+                disallow: ['/admin', '/admin/'],
             },
         ],
         sitemap: 'https://inglaschool.az/sitemap.xml',

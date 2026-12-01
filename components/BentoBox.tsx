@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import type { BentoIconName } from "@/lib/bento-icons";
 
-// Keyed by the values in lib/bento-icons.ts, which the Sanity dropdown offers.
+// Keyed by the values in lib/bento-icons.ts, which the admin's icon dropdown offers.
 const ICONS: Record<BentoIconName, LucideIcon> = {
     language: Languages,
     public: Globe,
@@ -32,10 +32,10 @@ function renderIcon(name: string, className: string) {
 }
 
 export interface BentoItem {
-    _id: string;
+    id: string;
     title: string;
     description?: string;
-    /** Fully resolved image URL — Sanity image refs are resolved server-side. */
+    /** Fully resolved image URL. */
     image?: string;
     icon?: string;
     link?: string;
@@ -174,11 +174,11 @@ export default function BentoBox({ items }: BentoBoxProps) {
                 const cls = sizeClass(item.size);
 
                 return item.link ? (
-                    <Link key={item._id} href={item.link} className={`block ${cls}`}>
+                    <Link key={item.id} href={item.link} className={`block ${cls}`}>
                         <CardContent item={item} />
                     </Link>
                 ) : (
-                    <div key={item._id} className={cls}>
+                    <div key={item.id} className={cls}>
                         <CardContent item={item} />
                     </div>
                 );

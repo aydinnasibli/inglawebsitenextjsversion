@@ -12,14 +12,14 @@ import {
 import { FAQItem, TestimonialItem } from "@/types/faq-testimonials";
 import BentoBox, { BentoItem } from "@/components/BentoBox";
 import FeaturedNewsHero from "@/components/FeaturedNewsHero";
-import { HomepageNewsData } from "@/types/news";
+import type { HomepageNews } from "@/types/content";
 import { JsonLd, faqSchema } from "@/lib/structured-data";
 
 interface HomeClientProps {
     bentoItems: BentoItem[];
     faqItems: FAQItem[];
     testimonials: TestimonialItem[];
-    newsData: HomepageNewsData;
+    newsData: HomepageNews;
 }
 
 const STATS = [
@@ -30,10 +30,10 @@ const STATS = [
 ];
 
 const STATIC_BENTO: BentoItem[] = [
-    { _id: "b1", title: "Dil Kursları & IELTS", description: "Başlanğıcdan C1-ə qədər intensiv dil proqramları və sınaq hazırlığı.", icon: "language", link: "/services", linkLabel: "Proqramlara bax", size: "large", variant: "dark", order: 1 },
-    { _id: "b2", title: "Xaricdə Təhsil", description: "50+ aparıcı universitetə qəbul, viza dəstəyi və tam müşayiət.", icon: "public", link: "/studyabroad", linkLabel: "Ölkələrə bax", size: "tall", variant: "dark", order: 2 },
-    { _id: "b3", title: "Preschool", description: "2–6 yaş uşaqlar üçün oyun əsaslı erkən inkişaf proqramları.", icon: "child_care", link: "/preschool", linkLabel: "Ətraflı", size: "small", variant: "primary", order: 3 },
-    { _id: "b4", title: "Təlim Mərkəzi", description: "Peşəkar sertifikat proqramları.", icon: "workspace_premium", link: "/training-center", linkLabel: "Bax", size: "small", variant: "dark", order: 4 },
+    { id: "b1", title: "Dil Kursları & IELTS", description: "Başlanğıcdan C1-ə qədər intensiv dil proqramları və sınaq hazırlığı.", icon: "language", link: "/services", linkLabel: "Proqramlara bax", size: "large", variant: "dark", order: 1 },
+    { id: "b2", title: "Xaricdə Təhsil", description: "50+ aparıcı universitetə qəbul, viza dəstəyi və tam müşayiət.", icon: "public", link: "/studyabroad", linkLabel: "Ölkələrə bax", size: "tall", variant: "dark", order: 2 },
+    { id: "b3", title: "Preschool", description: "2–6 yaş uşaqlar üçün oyun əsaslı erkən inkişaf proqramları.", icon: "child_care", link: "/preschool", linkLabel: "Ətraflı", size: "small", variant: "primary", order: 3 },
+    { id: "b4", title: "Təlim Mərkəzi", description: "Peşəkar sertifikat proqramları.", icon: "workspace_premium", link: "/training-center", linkLabel: "Bax", size: "small", variant: "dark", order: 4 },
 ];
 
 const STATIC_FAQ: FAQItem[] = [

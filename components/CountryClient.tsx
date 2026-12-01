@@ -1,51 +1,21 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ChevronRight, Globe, Star, CheckCircle2, Dot, ArrowRight, GraduationCap, Languages, CreditCard, Building2, CalendarDays } from 'lucide-react';
-import { urlFor } from "@/sanity/lib/image";
-import { PortableText } from "@portabletext/react";
-import { portableTextComponents } from "@/components/portable-text";
-import { SanityCountry, SanityUniversity, Country, University } from "@/types/study-abroad";
+import { RichText } from "@/components/rich-text";
+import type { Country, University } from "@/types/content";
 
 interface CountryClientProps {
-    initialCountryData: SanityCountry;
-    initialUniversitiesData: SanityUniversity[];
+    initialCountryData: Country;
+    initialUniversitiesData: University[];
 }
 
-const transformCountry = (c: SanityCountry): Country => ({
-    id: c._id,
-    name: c.name,
-    nameAz: c.nameAz,
-    slug: c.slug.current,
-    shortDescription: c.shortDescription,
-    fullDescription: c.fullDescription,
-    flagImage: c.flagImage ? urlFor(c.flagImage).width(120).height(90).quality(90).url() : "",
-    coverImage: c.coverImage ? urlFor(c.coverImage).width(1400).height(600).quality(85).url() : "",
-    gallery: c.gallery?.map(img => urlFor(img).width(800).height(600).quality(85).url()),
-    highlights: c.highlights,
-    studyInfo: c.studyInfo,
-    popularPrograms: c.popularPrograms,
-    isFeatured: c.isFeatured,
-});
-
-const transformUniversities = (list: SanityUniversity[]): University[] =>
-    list
-        .filter(u => u && u._id && u.name)
-        .map(u => ({
-            id: u._id,
-            name: u.name,
-            slug: u.slug.current,
-            country: {
-                id: u.country._id,
-                name: u.country.name,
-                nameAz: u.country.nameAz,
-                slug: u.country.slug.current,
-            },
-            logo: u.logo ? urlFor(u.logo).width(400).height(300).quality(90).url() : "",
-        }));
-
 export default function CountryClient({ initialCountryData, initialUniversitiesData }: CountryClientProps) {
-    const country: Country = transformCountry(initialCountryData);
-    const universities: University[] = transformUniversities(initialUniversitiesData);
+    const country = {
+        ...initialCountryData,
+        flagImage: initialCountryData.flagImage?.url ?? "",
+        coverImage: initialCountryData.coverImage?.url ?? "",
+    };
+    const universities = initialUniversitiesData.map((u) => ({ ...u, logo: u.logo?.url ?? "" }));
 
     return (
         <div className="flex-1 bg-background-light text-slate-900">
@@ -129,7 +99,7 @@ export default function CountryClient({ initialCountryData, initialUniversitiesD
 
                         {country.fullDescription && (
                             <div className="prose prose-slate max-w-none text-slate-700 leading-relaxed">
-                                <PortableText value={country.fullDescription} components={portableTextComponents} />
+                                <RichText html={country.fullDescription} className="not-prose" />
                             </div>
                         )}
 

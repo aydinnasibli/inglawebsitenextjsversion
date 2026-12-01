@@ -1,10 +1,10 @@
 /**
  * Icon vocabulary for homepage bento cards.
  *
- * Values are kept as the original Material Symbol names so existing Sanity
+ * Values are kept as the original Material Symbol names so existing CMS
  * documents keep rendering after the switch to lucide icons. This module holds
- * no icon components, so the Sanity schema can import it without pulling
- * lucide-react into the Studio bundle.
+ * no icon components, so the admin's field config can import it without
+ * pulling lucide-react into the admin form bundle.
  */
 export const BENTO_ICONS = [
     { value: 'language', title: 'Dil kursları' },

@@ -1,15 +1,10 @@
 import { MetadataRoute } from 'next'
-import { client } from '@/sanity/lib/client'
-import { SITEMAP_QUERY } from '@/sanity/lib/queries'
+import { getSitemapEntries } from '@/lib/content'
+import type { SitemapEntry } from '@/types/content'
 
 const BASE_URL = 'https://inglaschool.az'
 
 export const revalidate = 3600
-
-interface SitemapEntry {
-    slug: string
-    _updatedAt: string
-}
 
 type SitemapData = Record<
     'posts' | 'news' | 'services' | 'countries' | 'preschool' | 'trainings' | 'fairs',
@@ -27,9 +22,9 @@ function toEntries(
     priority: number,
     changeFrequency: MetadataRoute.Sitemap[number]['changeFrequency'],
 ): MetadataRoute.Sitemap {
-    return (items ?? []).map(({ slug, _updatedAt }) => ({
+    return (items ?? []).map(({ slug, updatedAt }) => ({
         url: `${BASE_URL}/${path}/${slug}`,
-        lastModified: _updatedAt ? new Date(_updatedAt) : new Date(),
+        lastModified: updatedAt ? new Date(updatedAt) : new Date(),
         changeFrequency,
         priority,
     }))
@@ -56,7 +51,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     let data: SitemapData = EMPTY
     try {
-        data = (await client.fetch<SitemapData>(SITEMAP_QUERY)) ?? EMPTY
+        data = await getSitemapEntries()
     } catch (error) {
         // A CMS outage should still leave a valid sitemap of the static routes.
         console.error('Error building sitemap from CMS:', error)

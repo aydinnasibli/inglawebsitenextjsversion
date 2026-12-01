@@ -2,9 +2,6 @@ import React from "react";
 import { Lexend } from "next/font/google";
 import type { Metadata } from "next";
 import "./globals.css";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
-import WhatsAppButton from "@/components/WhatsAppButton";
 import { JsonLd } from "@/lib/structured-data";
 
 const lexend = Lexend({
@@ -115,10 +112,9 @@ export default function RootLayout({
         >
           Əsas məzmuna keç
         </a>
-        <Navbar />
-        <main id="main-content" tabIndex={-1} className="grow flex flex-col">{children}</main>
-        <WhatsAppButton />
-        <Footer />
+        {/* Each section's layout supplies its own chrome and <main id="main-content">:
+            app/(site)/layout.tsx for the public site, app/admin/layout.tsx for the CMS. */}
+        {children}
       </body>
     </html>
   );

@@ -1,11 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Calendar, MapPin, ArrowRight, GraduationCap } from "lucide-react";
-import { urlFor } from "@/sanity/lib/image";
-import { SanityFair } from "@/types/study-abroad";
+import type { FairListItem } from "@/types/content";
 
 interface FairsSectionProps {
-    fairs: SanityFair[];
+    fairs: FairListItem[];
 }
 
 const STATUS_CONFIG = {
@@ -14,7 +13,7 @@ const STATUS_CONFIG = {
     completed:{ label: "Tamamlandı", classes: "bg-slate-100 text-slate-500 border-slate-200" },
 };
 
-function formatDateRange(startDate: string, endDate?: string) {
+function formatDateRange(startDate: string, endDate?: string | null) {
     const start = new Date(startDate);
     const opts: Intl.DateTimeFormatOptions = { day: "numeric", month: "long", year: "numeric" };
     if (!endDate) return start.toLocaleDateString("az-AZ", opts);
@@ -54,16 +53,16 @@ export default function FairsSection({ fairs }: FairsSectionProps) {
                 {/* Cards grid */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                     {fairs.map((fair) => {
-                        const status = STATUS_CONFIG[fair.status] ?? STATUS_CONFIG.upcoming;
+                        const status = STATUS_CONFIG[fair.status as keyof typeof STATUS_CONFIG] ?? STATUS_CONFIG.upcoming;
                         const imageUrl = fair.coverImage
-                            ? urlFor(fair.coverImage).width(800).height(480).url()
+                            ? fair.coverImage.url
                             : "/assets/bg.webp";
                         const uniCount = fair.participatingUniversities?.length ?? 0;
 
                         return (
                             <Link
-                                key={fair._id}
-                                href={`/studyabroad/fairs/${fair.slug.current}`}
+                                key={fair.id}
+                                href={`/studyabroad/fairs/${fair.slug}`}
                                 className="group flex flex-col bg-background-light rounded-2xl overflow-hidden border border-slate-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
                             >
                                 {/* Cover image */}
@@ -124,7 +123,7 @@ export default function FairsSection({ fairs }: FairsSectionProps) {
                                                 uni.logo ? (
                                                     <div key={i} className="w-8 h-8 rounded-lg overflow-hidden bg-white border border-slate-100 shrink-0">
                                                         <Image
-                                                            src={urlFor(uni.logo).width(64).height(64).url()}
+                                                            src={uni.logo.url}
                                                             alt={uni.universityName}
                                                             width={32}
                                                             height={32}

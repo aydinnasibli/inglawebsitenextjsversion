@@ -1,8 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Calendar, ImageIcon } from "lucide-react";
-import { urlFor } from "@/sanity/lib/image";
-import { HomepageNewsData, NewsPost } from "@/types/news";
+import type { HomepageNews, NewsListItem } from "@/types/content";
 
 function formatDate(dateString: string) {
     return new Date(dateString).toLocaleDateString("az-AZ", {
@@ -20,15 +19,15 @@ function CategoryBadge({ title }: { title: string }) {
     );
 }
 
-function BigNewsCard({ post }: { post: NewsPost }) {
+function BigNewsCard({ post }: { post: NewsListItem }) {
     return (
         <Link
-            href={`/news/${post.slug.current}`}
+            href={`/news/${post.slug}`}
             className="group relative overflow-hidden rounded-2xl bg-slate-900 flex flex-col h-full min-h-[420px] shadow-xl hover:shadow-2xl transition-all duration-300"
         >
             {post.mainImage && (
                 <Image
-                    src={urlFor(post.mainImage).width(900).height(600).quality(85).url()}
+                    src={post.mainImage.url}
                     alt={post.title}
                     fill
                     sizes="(max-width: 1024px) 100vw, 60vw"
@@ -41,7 +40,7 @@ function BigNewsCard({ post }: { post: NewsPost }) {
             {/* Top badges */}
             <div className="absolute top-4 left-4 flex flex-wrap gap-1.5">
                 {post.categories?.map((cat) => (
-                    <CategoryBadge key={cat._id} title={cat.title} />
+                    <CategoryBadge key={cat.id} title={cat.title} />
                 ))}
             </div>
 
@@ -69,17 +68,17 @@ function BigNewsCard({ post }: { post: NewsPost }) {
     );
 }
 
-function SmallNewsCard({ post }: { post: NewsPost }) {
+function SmallNewsCard({ post }: { post: NewsListItem }) {
     return (
         <Link
-            href={`/news/${post.slug.current}`}
+            href={`/news/${post.slug}`}
             className="group flex gap-3 p-3 rounded-xl bg-white border border-slate-100 hover:border-primary hover:shadow-md transition-all"
         >
             {/* Thumbnail */}
             <div className="relative w-20 h-16 rounded-lg overflow-hidden shrink-0 bg-slate-100">
                 {post.mainImage ? (
                     <Image
-                        src={urlFor(post.mainImage).width(160).height(128).quality(80).url()}
+                        src={post.mainImage.url}
                         alt={post.title}
                         fill
                         sizes="80px"
@@ -96,7 +95,7 @@ function SmallNewsCard({ post }: { post: NewsPost }) {
             <div className="flex flex-col justify-between min-w-0 flex-1">
                 <div className="flex flex-wrap gap-1 mb-1">
                     {post.categories?.slice(0, 1).map((cat) => (
-                        <span key={cat._id} className="text-[9px] font-bold uppercase tracking-widest text-primary">
+                        <span key={cat.id} className="text-[9px] font-bold uppercase tracking-widest text-primary">
                             {cat.title}
                         </span>
                     ))}
@@ -114,7 +113,7 @@ function SmallNewsCard({ post }: { post: NewsPost }) {
 }
 
 interface FeaturedNewsHeroProps {
-    data: HomepageNewsData;
+    data: HomepageNews;
 }
 
 export default function FeaturedNewsHero({ data }: FeaturedNewsHeroProps) {
@@ -124,7 +123,7 @@ export default function FeaturedNewsHero({ data }: FeaturedNewsHeroProps) {
     if (!heroPost) return null;
 
     const sideItems = latest
-        .filter((p) => p._id !== heroPost._id)
+        .filter((p) => p.id !== heroPost.id)
         .slice(0, 3);
 
     return (
@@ -163,7 +162,7 @@ export default function FeaturedNewsHero({ data }: FeaturedNewsHeroProps) {
                     {sideItems.length > 0 && (
                         <div className="flex flex-col gap-3">
                             {sideItems.map((post) => (
-                                <SmallNewsCard key={post._id} post={post} />
+                                <SmallNewsCard key={post.id} post={post} />
                             ))}
                             {/* Fill remaining space with a CTA if fewer than 3 side items */}
                             {sideItems.length < 3 && (

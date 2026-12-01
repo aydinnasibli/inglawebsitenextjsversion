@@ -1,16 +1,16 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ChevronRight, Globe, GraduationCap, ArrowRight, Calendar, MapPin } from 'lucide-react';
-import { urlFor } from "@/sanity/lib/image";
-import { SanityCountry, SanityFair, Country } from "@/types/study-abroad";
+import type { Country, FairListItem } from "@/types/content";
 
 interface StudyAbroadClientProps {
-    initialCountriesData: SanityCountry[];
-    initialFairsData: SanityFair[];
+    initialCountriesData: Country[];
+    initialFairsData: FairListItem[];
 }
 
 /** What the card actually renders: a Country plus a ready-to-use card image URL. */
-type CountryCard = Pick<Country, "id" | "name" | "nameAz" | "slug" | "shortDescription" | "universitiesCount"> & {
+type CountryCard = Pick<Country, "id" | "name" | "nameAz" | "slug" | "shortDescription"> & {
+    universitiesCount: number;
     image: string;
 };
 
@@ -25,12 +25,12 @@ const FALLBACK_COUNTRIES: CountryCard[] = [
 
 export default function StudyAbroadClient({ initialCountriesData, initialFairsData }: StudyAbroadClientProps) {
     const countries: CountryCard[] = initialCountriesData.map(c => ({
-        id: c._id,
+        id: c.id,
         name: c.name,
-        slug: c.slug.current,
+        slug: c.slug,
         shortDescription: c.shortDescription || "",
         nameAz: c.nameAz || "",
-        image: c.coverImage ? urlFor(c.coverImage).width(800).height(600).url() : '/assets/bg.webp',
+        image: c.coverImage?.url || '/assets/bg.webp',
         universitiesCount: c.universitiesCount ?? 5,
     }));
 
@@ -162,31 +162,29 @@ export default function StudyAbroadClient({ initialCountriesData, initialFairsDa
                                         </div>
                                     ) : (
                                         initialFairsData.map((fair) => {
-                                            const statusStyles = {
+                                            const statusStyles = ({
                                                 upcoming:  "bg-primary/10 text-primary border-primary/20",
                                                 ongoing:   "bg-emerald-50 text-emerald-700 border-emerald-200",
                                                 completed: "bg-slate-100 text-slate-400 border-slate-200",
-                                            }[fair.status] ?? "bg-primary/10 text-primary border-primary/20";
+                                            } as Record<string, string>)[fair.status] ?? "bg-primary/10 text-primary border-primary/20";
 
-                                            const statusLabel = {
+                                            const statusLabel = ({
                                                 upcoming:  "Tezliklə",
                                                 ongoing:   "Davam edir",
                                                 completed: "Tamamlandı",
-                                            }[fair.status] ?? "Tezliklə";
+                                            } as Record<string, string>)[fair.status] ?? "Tezliklə";
 
                                             const dateStr = new Date(fair.startDate).toLocaleDateString("en-US", {
                                                 day: "numeric", month: "long", year: "numeric",
                                             });
 
                                             const uniCount = fair.participatingUniversities?.length ?? 0;
-                                            const thumbUrl = fair.coverImage
-                                                ? urlFor(fair.coverImage).width(600).height(240).url()
-                                                : null;
+                                            const thumbUrl = fair.coverImage?.url ?? null;
 
                                             return (
                                                 <Link
-                                                    key={fair._id}
-                                                    href={`/studyabroad/fairs/${fair.slug.current}`}
+                                                    key={fair.id}
+                                                    href={`/studyabroad/fairs/${fair.slug}`}
                                                     className="flex flex-col group hover:bg-slate-50 transition-colors"
                                                 >
                                                     {/* Thumbnail */}
