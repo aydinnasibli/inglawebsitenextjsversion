@@ -44,3 +44,6 @@ next-env.d.ts
 # local dev logs
 server.log
 *.log
+
+# local tooling (Claude Code worktrees and settings)
+/.claude/
