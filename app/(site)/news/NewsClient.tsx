@@ -49,7 +49,7 @@ export default function NewsClient({ posts, categories }: NewsClientProps) {
 
             {/* Page header */}
             <div className="border-b border-slate-100 bg-white">
-                <div className="max-w-7xl mx-auto px-6 py-10">
+                <div className="container-page py-10">
                     <p className="text-primary font-bold text-sm uppercase tracking-widest mb-2">Ingla School</p>
                     <h1 className="text-3xl md:text-4xl font-black text-slate-900 mb-2">Xəbərlər</h1>
                     <p className="text-slate-500 text-sm max-w-xl">
@@ -58,7 +58,7 @@ export default function NewsClient({ posts, categories }: NewsClientProps) {
                 </div>
             </div>
 
-            <div className="max-w-7xl mx-auto px-6 py-8">
+            <div className="container-page py-8">
 
                 {/* Search + category filter */}
                 <div className="flex flex-col md:flex-row gap-4 mb-8 sticky top-[73px] bg-background-light/90 backdrop-blur-sm py-4 z-40 border-b border-slate-100">

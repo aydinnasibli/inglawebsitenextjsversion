@@ -39,7 +39,7 @@ export default function PreschoolDetailClient({ initialData }: Props) {
                 />
                 <div className="absolute inset-0 bg-linear-to-t from-background-dark via-background-dark/50 to-transparent" />
                 <div className="absolute inset-0 flex items-end">
-                    <div className="max-w-[1200px] mx-auto w-full px-6 md:px-10 pb-16">
+                    <div className="container-page pb-16">
                         {/* Breadcrumb */}
                         <div className="flex items-center gap-2 text-slate-400 text-xs font-medium mb-5">
                             <Link href="/" className="hover:text-primary transition-colors">Ana Səhifə</Link>
@@ -72,7 +72,7 @@ export default function PreschoolDetailClient({ initialData }: Props) {
             </div>
 
             {/* ── CONTENT ── */}
-            <div className="max-w-[1200px] mx-auto px-6 md:px-10 mt-12 grid grid-cols-1 lg:grid-cols-3 gap-12 items-start">
+            <div className="container-page mt-12 grid grid-cols-1 lg:grid-cols-3 gap-12 items-start">
 
                 {/* ── LEFT: main content ── */}
                 <div className="lg:col-span-2 flex flex-col gap-10">

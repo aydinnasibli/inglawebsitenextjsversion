@@ -8,7 +8,7 @@ export default function Footer() {
 
     return (
         <footer className="bg-white border-t border-slate-200 py-16 mt-auto">
-            <div className="max-w-[1200px] mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-12">
+            <div className="container-page grid grid-cols-1 md:grid-cols-4 gap-12">
                 <div className="flex flex-col gap-6">
                     <div className="flex items-center gap-3">
                         <div>
@@ -84,7 +84,7 @@ export default function Footer() {
                 </div>
             </div>
 
-            <div className="max-w-[1200px] mx-auto px-6 mt-16 pt-8 border-t border-slate-100 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-slate-400">
+            <div className="container-page mt-16 pt-8 border-t border-slate-100 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-slate-400">
                 <p>© {currentYear} Ingla School. Bütün hüquqlar qorunur.</p>
                 <div className="flex gap-6">
                     <Link className="hover:text-primary transition-colors" href="/privacy">Məxfilik</Link>

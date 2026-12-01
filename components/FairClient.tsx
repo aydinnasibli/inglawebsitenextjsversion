@@ -38,7 +38,7 @@ export default function FairClient({ fair }: FairClientProps) {
                 </div>
                 <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffd90008_1px,transparent_1px),linear-gradient(to_bottom,#ffd90008_1px,transparent_1px)] bg-size-[40px_40px] pointer-events-none" />
 
-                <div className="relative z-10 max-w-[1200px] mx-auto px-6 md:px-10 py-16 md:py-24">
+                <div className="relative z-10 container-page py-16 md:py-24">
                     {/* Breadcrumb */}
                     <div className="flex items-center gap-2 text-slate-500 text-xs font-medium mb-8 flex-wrap">
                         <Link href="/" className="hover:text-primary transition-colors">Ana Səhifə</Link>
@@ -102,7 +102,7 @@ export default function FairClient({ fair }: FairClientProps) {
             </div>
 
             {/* ── MAIN CONTENT ── */}
-            <div className="max-w-[1200px] mx-auto px-6 md:px-10 py-14 md:py-20 grid lg:grid-cols-[1fr_320px] gap-14">
+            <div className="container-page py-14 md:py-20 grid lg:grid-cols-[1fr_320px] gap-14">
 
                 {/* Left: description + universities */}
                 <div>

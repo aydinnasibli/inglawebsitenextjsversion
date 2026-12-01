@@ -20,7 +20,7 @@ export default function FairsSection({ fairs }: FairsSectionProps) {
 
     return (
         <section className="py-16 md:py-20 bg-white">
-            <div className="max-w-[1200px] mx-auto px-6 md:px-10">
+            <div className="container-page">
 
                 {/* Header */}
                 <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-12">

@@ -37,7 +37,7 @@ export default function TrainingDetailClient({ training }: TrainingDetailClientP
                 <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffd90008_1px,transparent_1px),linear-gradient(to_bottom,#ffd90008_1px,transparent_1px)] bg-size-[40px_40px] pointer-events-none" />
                 <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-primary/5 rounded-full blur-3xl pointer-events-none" />
 
-                <div className="relative z-10 max-w-[1200px] mx-auto px-6 md:px-10 py-14 md:py-20">
+                <div className="relative z-10 container-page py-14 md:py-20">
                     <div className="flex items-center gap-2 text-slate-500 text-xs font-medium mb-6">
                         <Link href="/" className="hover:text-primary transition-colors">Ana Səhifə</Link>
                         <ChevronRight className="w-3 h-3" />
@@ -79,7 +79,7 @@ export default function TrainingDetailClient({ training }: TrainingDetailClientP
             </div>
 
             {/* ── MAIN ── */}
-            <div className="max-w-[1200px] mx-auto px-6 md:px-10 py-16 md:py-20">
+            <div className="container-page py-16 md:py-20">
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-12 items-start">
 
                     {/* Left: content */}
@@ -156,7 +156,7 @@ export default function TrainingDetailClient({ training }: TrainingDetailClientP
 
             {/* ── CTA BANNER ── */}
             <section className="py-16">
-                <div className="max-w-[1200px] mx-auto px-6 md:px-10">
+                <div className="container-page">
                     <div className="relative bg-primary rounded-3xl px-8 md:px-16 py-14 overflow-hidden flex flex-col md:flex-row items-center justify-between gap-8">
                         <div className="absolute inset-0 bg-[linear-gradient(135deg,#ffffff20_0%,transparent_60%)] pointer-events-none" />
                         <div className="relative z-10">

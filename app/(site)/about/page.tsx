@@ -20,9 +20,10 @@ export const metadata: Metadata = {
 
 export default function AboutPage() {
     return (
-        <div className="flex-1 bg-background-light text-slate-900">
+        // overflow-x-clip: the blurred decoration below reaches past the page gutter on phones.
+        <div className="flex-1 overflow-x-clip bg-background-light text-slate-900">
             {/* Hero Section */}
-            <div className="max-w-7xl mx-auto px-6 py-12 md:py-20">
+            <div className="container-page py-12 md:py-20">
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
                     <div className="flex flex-col gap-8">
                         <div className="flex flex-col gap-4">
@@ -46,7 +47,7 @@ export default function AboutPage() {
             </div>
 
             {/* Stats Section */}
-            <div className="max-w-7xl mx-auto px-6 py-8">
+            <div className="container-page py-8">
                 <div className="text-center mb-8">
                     <h2 className="text-3xl font-bold tracking-tight mb-2">Uğur Hekayəmiz</h2>
                     <p className="text-slate-500">Bizimlə birlikdə irəliləyənlər</p>
@@ -77,7 +78,7 @@ export default function AboutPage() {
 
             {/* Values Section */}
             <section className="bg-slate-50 py-20 mt-10">
-                <div className="max-w-7xl mx-auto px-6">
+                <div className="container-page">
                     <div className="flex flex-col gap-4 mb-12">
                         <h2 className="text-primary font-bold text-sm tracking-widest uppercase">Prinsiplərimiz</h2>
                         <h3 className="text-3xl md:text-4xl font-bold leading-tight max-w-2xl">
@@ -162,7 +163,7 @@ export default function AboutPage() {
             </section>
 
             {/* Goals Section */}
-            <section className="max-w-7xl mx-auto px-6 py-20">
+            <section className="container-page py-20">
                 <div className="flex flex-col items-center text-center gap-4 mb-12">
                     <h2 className="text-3xl md:text-4xl font-bold leading-tight">
                         Hədəflərimiz

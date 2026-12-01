@@ -71,20 +71,21 @@ const Navbar = () => {
                     : 'bg-white/80 backdrop-blur-md'
                     }`}
             >
-                {/* Same width as the pages' content column, so the logo lines up with the text below. */}
-                <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-6 whitespace-nowrap px-6 py-4 md:px-10">
-                <div className="flex min-w-0 items-center gap-8">
+                {/* The shared page container, so the logo lines up with the text below. */}
+                <div className="container-page flex items-center justify-between gap-6 whitespace-nowrap py-4">
+                <div className="flex items-center gap-8">
                     <Link
                         href="/"
-                        className="flex shrink-0 items-center rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-slate-900"
+                        className="flex items-center gap-3"
                         onClick={closeMenu}
-                        aria-label="Ingla School — ana səhifə"
                     >
-                        {/* The logo file is yellow; rendered dark it reads clearly on the white bar. */}
-                        <Image className="h-11 w-auto brightness-0" src={Logo} alt="Ingla School Baku" priority />
+                        <div>
+                            <Image className='h-12 w-auto object-contain' src={Logo} alt='Ingla School Logo' />
+                        </div>
+
                     </Link>
 
-                    <nav aria-label="Əsas menyu" className="hidden items-center gap-7 xl:flex">
+                    <nav aria-label="Əsas menyu" className="hidden items-center gap-8 xl:flex">
                         <NavLinks />
                     </nav>
                 </div>

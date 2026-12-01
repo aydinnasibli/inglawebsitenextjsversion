@@ -81,7 +81,7 @@ export default async function NewsPostPage({ params }: Props) {
                     ]),
                 ]}
             />
-        <article className="flex-1 bg-background-light min-h-screen py-16 px-6 lg:px-40">
+        <article className="flex-1 bg-background-light min-h-dvh py-16 px-gutter">
             <div className="max-w-[800px] mx-auto">
                 <Link
                     href="/news"

@@ -125,7 +125,7 @@ export default function FeaturedNewsHero({ data }: FeaturedNewsHeroProps) {
             <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffd90009_1px,transparent_1px),linear-gradient(to_bottom,#ffd90009_1px,transparent_1px)] bg-size-[44px_44px] pointer-events-none" />
             <div className="absolute -top-32 -left-32 w-[400px] h-[400px] bg-primary/5 rounded-full blur-3xl pointer-events-none" />
 
-            <div className="max-w-7xl mx-auto px-6 py-12 md:py-16 relative z-10">
+            <div className="container-page py-12 md:py-16 relative z-10">
 
                 {/* Section label */}
                 <div className="flex items-center justify-between mb-6">

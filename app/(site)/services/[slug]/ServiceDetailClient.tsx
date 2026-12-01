@@ -63,7 +63,7 @@ export default function ServiceDetailClient({ initialServiceData }: ServiceDetai
                 <div className="absolute inset-0 bg-linear-to-t from-background-dark via-background-dark/50 to-transparent"></div>
 
                 <div className="absolute inset-0 flex items-end">
-                    <div className="max-w-[1200px] mx-auto w-full px-6 md:px-10 pb-16">
+                    <div className="container-page pb-16">
                         <Link
                             href="/services"
                             className="inline-flex items-center text-sm font-medium text-slate-300 hover:text-primary transition-colors mb-6 group"
@@ -88,7 +88,7 @@ export default function ServiceDetailClient({ initialServiceData }: ServiceDetai
             </div>
 
             {/* Content Section */}
-            <div className="max-w-[1200px] mx-auto px-6 md:px-10 mt-12 grid grid-cols-1 lg:grid-cols-3 gap-12 items-start">
+            <div className="container-page mt-12 grid grid-cols-1 lg:grid-cols-3 gap-12 items-start">
 
                 {/* Main Content */}
                 <div className="lg:col-span-2">

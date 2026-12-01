@@ -3,10 +3,27 @@
 @plugin "@tailwindcss/typography";
 
 @theme {
+  /* Public site layout. Every page section uses the container-page utility
+     below, never its own max-w/px string:
+     - content: the page width, Tailwind's max-w-7xl (80rem = 1280px incl. padding)
+     - measure: a comfortable reading width for long text
+     - gutter: fluid side padding, 20px on phones up to 40px on wide screens */
+  --container-content: 80rem;
+  --container-measure: 44rem;
+  --spacing-gutter: clamp(1.25rem, 4vw, 2.5rem);
+
   /* Admin (/admin) page width and fluid side padding: the one shared container
      is the admin-container utility below. */
   --container-admin: 90rem;
   --spacing-admin-gutter: clamp(1rem, 3vw, 2.5rem);
+}
+
+/* The public site's one page container: header, footer and every section. */
+@utility container-page {
+  margin-inline: auto;
+  width: 100%;
+  max-width: var(--container-content);
+  padding-inline: var(--spacing-gutter);
 }
 
 @utility admin-container {

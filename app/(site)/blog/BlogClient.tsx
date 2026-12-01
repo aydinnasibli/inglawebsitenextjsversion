@@ -49,8 +49,8 @@ export default function BlogClient({ posts, categories }: BlogClientProps) {
         : filteredPosts;
 
     return (
-        <div className="flex-1 bg-background-light text-slate-900 flex justify-center py-10 px-6 lg:px-40">
-            <div className="layout-content-container flex flex-col max-w-[1200px] flex-1">
+        <div className="flex-1 bg-background-light text-slate-900 py-10">
+            <div className="container-page flex flex-col">
 
                 {/* Page Header */}
                 <div className="flex flex-col gap-4 mb-8">

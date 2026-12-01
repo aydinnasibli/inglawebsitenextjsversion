@@ -61,7 +61,7 @@ export default function HomeClient({ bentoItems, faqItems, testimonials, newsDat
 
             {/* ── ABOUT / WHY INGLA ────────────────────────────────────── */}
             <section className="bg-white border-y border-slate-100">
-                <div className="max-w-7xl mx-auto px-6 py-16 md:py-20">
+                <div className="container-page py-16 md:py-20">
                     <div className="grid grid-cols-1 lg:grid-cols-[1fr_420px] gap-10 xl:gap-16 items-center">
 
                         {/* ── LEFT ── */}
@@ -181,7 +181,7 @@ export default function HomeClient({ bentoItems, faqItems, testimonials, newsDat
 
             {/* ── STATS STRIP ──────────────────────────────────────────── */}
             <section className="bg-background-light border-b border-slate-100">
-                <div className="max-w-7xl mx-auto px-6 py-8">
+                <div className="container-page py-8">
                     <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
                         {STATS.map(({ Icon, label, value }) => (
                             <div key={label} className="flex items-center gap-4">
@@ -200,7 +200,7 @@ export default function HomeClient({ bentoItems, faqItems, testimonials, newsDat
 
             {/* ── BENTO BOX ────────────────────────────────────────────── */}
             <section className="py-20 md:py-28">
-                <div className="max-w-7xl mx-auto px-6">
+                <div className="container-page">
                     <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-10">
                         <div>
                             <p className="text-primary font-bold text-sm uppercase tracking-widest mb-2">Proqramlarımız</p>
@@ -219,7 +219,7 @@ export default function HomeClient({ bentoItems, faqItems, testimonials, newsDat
             {/* ── TESTIMONIALS ─────────────────────────────────────────── */}
             {testimonials.length > 0 && (
                 <section className="py-20 bg-white">
-                    <div className="max-w-7xl mx-auto px-6">
+                    <div className="container-page">
                         <div className="text-center mb-14">
                             <p className="text-primary font-bold text-sm uppercase tracking-widest mb-2">Tələbə Rəyləri</p>
                             <h2 className="text-3xl md:text-4xl font-black text-slate-900">Uğur Hekayələri</h2>
@@ -263,7 +263,7 @@ export default function HomeClient({ bentoItems, faqItems, testimonials, newsDat
 
             {/* ── FAQ ──────────────────────────────────────────────────── */}
             <section className="py-20 bg-white">
-                <div className="max-w-3xl mx-auto px-6">
+                <div className="max-w-3xl mx-auto px-gutter">
                     <div className="text-center mb-12">
                         <p className="text-primary font-bold text-sm uppercase tracking-widest mb-2">Suallar</p>
                         <h2 className="text-3xl font-black text-slate-900">Tez-tez Verilən Suallar</h2>
@@ -309,7 +309,7 @@ export default function HomeClient({ bentoItems, faqItems, testimonials, newsDat
 
             {/* ── BOTTOM CTA BANNER ────────────────────────────────────── */}
             <section className="py-16">
-                <div className="max-w-7xl mx-auto px-6">
+                <div className="container-page">
                     <div className="relative bg-primary rounded-3xl px-8 md:px-16 py-14 overflow-hidden flex flex-col md:flex-row items-center justify-between gap-8">
                         <div className="absolute inset-0 bg-[linear-gradient(135deg,#ffd90040_0%,transparent_60%)] pointer-events-none" />
                         <div className="relative z-10">
