@@ -2,7 +2,7 @@ import 'server-only'
 
 import { z } from 'zod'
 
-import { isAllowedImageSrc, sanitizeRichText } from '@/lib/rich-text'
+import { isAllowedImageSrc, isSitePath, sanitizeRichText } from '@/lib/rich-text'
 
 import { SLUG_PATTERN, type Field } from './fields'
 
@@ -36,7 +36,7 @@ function textSchema(field: Extract<Field, { type: 'text' | 'textarea' | 'url' | 
     if (field.type === 'link') {
         // A site path or a full http(s) URL. Blocks other schemes and "//host".
         base = base.refine(
-            (v) => v === '' || (v.startsWith('/') && !v.startsWith('//')) || isHttpUrl(v),
+            (v) => v === '' || isSitePath(v) || isHttpUrl(v),
             'Saytdaxili yol (məsələn, /services) və ya https:// ilə başlayan tam ünvan daxil edin.',
         )
     }

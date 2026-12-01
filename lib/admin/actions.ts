@@ -22,6 +22,7 @@ export type DeleteResult = { ok: true } | { ok: false; error: string }
 const NOT_ALLOWED = 'Sessiyanın vaxtı bitib və ya idarəetmə panelinə girişiniz artıq yoxdur. Yenidən daxil olun.'
 const NEEDS_ATTENTION = 'Bəzi sahələri düzəltmək lazımdır.'
 const UNKNOWN_ENTRY = 'Qeyd tapılmadı.'
+const SLUG_REQUIRED = 'URL ünvanını (slug) daxil edin.'
 
 /** Postgres error code from a Drizzle/Neon error, if there is one. */
 function pgError(error: unknown): { code?: string; constraint?: string } {
@@ -65,10 +66,15 @@ export async function saveEntry(
 
     const data: Record<string, unknown> = { ...parsed.data }
     const slugField = collection.fields.find((f) => f.type === 'slug')
+    // Only new entries get a slug made up for them. Silently regenerating an
+    // existing entry's slug would change its public URL and break old links.
+    if (slugField?.type === 'slug' && !data[slugField.name] && id !== null) {
+        return { ok: false, error: NEEDS_ATTENTION, fieldErrors: { [slugField.name]: SLUG_REQUIRED } }
+    }
     if (slugField?.type === 'slug' && !data[slugField.name]) {
         const generated = slugify(String(data[slugField.source] ?? ''))
         if (!generated) {
-            return { ok: false, error: NEEDS_ATTENTION, fieldErrors: { [slugField.name]: 'URL ünvanını (slug) daxil edin.' } }
+            return { ok: false, error: NEEDS_ATTENTION, fieldErrors: { [slugField.name]: SLUG_REQUIRED } }
         }
         data[slugField.name] = generated
     }

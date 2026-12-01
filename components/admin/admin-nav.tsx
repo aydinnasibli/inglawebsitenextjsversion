@@ -3,9 +3,9 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ExternalLink, LayoutDashboard, LogOut, Menu, X } from "lucide-react";
+import { ExternalLink, LayoutDashboard, LogOut, Menu, MonitorX, X } from "lucide-react";
 
-import { logout } from "@/lib/admin/session-actions";
+import { logout, logoutEverywhere } from "@/lib/admin/session-actions";
 import { cn } from "@/lib/utils";
 
 interface NavGroup {
@@ -53,26 +53,45 @@ export function AdminNav({ groups }: { groups: NavGroup[] }) {
     );
 
     const footer = (
-        <div className="flex items-center gap-2 border-t border-slate-800 px-3 py-3">
-            <form action={logout} className="min-w-0 flex-1">
+        <div className="border-t border-slate-800 px-3 py-3">
+            <div className="flex items-center gap-2">
+                <form action={logout} className="min-w-0 flex-1">
+                    <button
+                        type="submit"
+                        className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white"
+                    >
+                        <LogOut className="size-4" aria-hidden />
+                        Çıxış
+                    </button>
+                </form>
+                <a
+                    href="/"
+                    target="_blank"
+                    rel="noopener"
+                    className="grid size-11 shrink-0 place-items-center rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white"
+                    aria-label="Saytı yeni vərəqdə aç"
+                    title="Saytı aç"
+                >
+                    <ExternalLink className="size-4" aria-hidden />
+                </a>
+            </div>
+            {/* For when a device is lost or someone should no longer have access. */}
+            <form
+                action={logoutEverywhere}
+                onSubmit={(e) => {
+                    if (!window.confirm("Bütün cihazlarda (o cümlədən bu cihazda) idarəetmə panelindən çıxılsın? Hər kəs yenidən şifrə ilə daxil olmalı olacaq.")) {
+                        e.preventDefault();
+                    }
+                }}
+            >
                 <button
                     type="submit"
-                    className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white"
+                    className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-xs font-medium text-slate-400 hover:bg-slate-800 hover:text-white"
                 >
-                    <LogOut className="size-4" aria-hidden />
-                    Çıxış
+                    <MonitorX className="size-4" aria-hidden />
+                    Bütün cihazlardan çıxış
                 </button>
             </form>
-            <a
-                href="/"
-                target="_blank"
-                rel="noopener"
-                className="grid size-11 shrink-0 place-items-center rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white"
-                aria-label="Saytı yeni vərəqdə aç"
-                title="Saytı aç"
-            >
-                <ExternalLink className="size-4" aria-hidden />
-            </a>
         </div>
     );
 

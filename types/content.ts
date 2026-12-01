@@ -37,8 +37,10 @@ export type Fair = Row<typeof s.fairs>
 export type FairListItem = Omit<Fair, 'fullDescription'>
 
 export type Author = Row<typeof s.authors>
+/** What the public blog needs about an author; email and social links stay private. */
+export type PublicAuthor = Pick<Author, 'id' | 'slug' | 'name' | 'image' | 'bio'>
 export type BlogCategory = Row<typeof s.blogCategories>
-export type Post = Row<typeof s.posts> & { author: Author; categories: BlogCategory[] }
+export type Post = Row<typeof s.posts> & { author: PublicAuthor; categories: BlogCategory[] }
 export type PostListItem = Omit<Post, 'body'>
 
 export type NewsCategory = Row<typeof s.newsCategories>

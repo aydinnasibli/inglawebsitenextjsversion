@@ -1,8 +1,12 @@
 import 'server-only'
 
 import { createHash, createHmac, scryptSync, timingSafeEqual } from 'node:crypto'
+import { eq } from 'drizzle-orm'
 import { cookies } from 'next/headers'
 import { cache } from 'react'
+
+import { db } from '@/lib/db'
+import { adminSettings } from '@/lib/db/schema'
 
 /**
  * /admin is protected by one shared password (ADMIN_PASSWORD). Signing in sets
@@ -11,6 +15,9 @@ import { cache } from 'react'
  * The cookie's signing key is derived from the password with scrypt, so:
  * - changing ADMIN_PASSWORD signs everyone out, and
  * - a stolen cookie can't be used to guess the password quickly offline.
+ *
+ * Tokens also carry their issue time. "Sign out on all devices" stores a
+ * cut-off in admin_settings, and older tokens stop working everywhere at once.
  *
  * Every admin page, query, server action and the upload route calls
  * getAdmin(); there is no other gate.
@@ -48,11 +55,39 @@ function safeEqual(a: string | Buffer, b: string | Buffer): boolean {
     return x.length === y.length && timingSafeEqual(x, y)
 }
 
-function isValidToken(token: string, password: string): boolean {
-    const [version, expires, signature] = token.split('.')
-    if (version !== 'v1' || !expires || !signature || !/^\d+$/.test(expires)) return false
-    if (Number(expires) < Date.now()) return false
-    return safeEqual(signature, sign(`v1.${expires}`, password))
+/** Returns the token's issue time (ms) when it's authentic and unexpired. */
+function verifyToken(token: string, password: string): number | null {
+    const [version, issued, expires, signature] = token.split('.')
+    if (version !== 'v2' || !issued || !expires || !signature) return null
+    if (!/^\d+$/.test(issued) || !/^\d+$/.test(expires)) return null
+    if (Number(expires) < Date.now()) return null
+    return safeEqual(signature, sign(`v2.${issued}.${expires}`, password)) ? Number(issued) : null
+}
+
+/** Sessions issued before this moment are rejected ("sign out on all devices"). */
+async function sessionsValidAfter(): Promise<number> {
+    try {
+        const [row] = await db
+            .select({ at: adminSettings.sessionsValidAfter })
+            .from(adminSettings)
+            .where(eq(adminSettings.id, 1))
+            .limit(1)
+        return row ? row.at.getTime() : 0
+    } catch (error) {
+        // Table missing (migration not run yet) or database hiccup: keep the
+        // signed-cookie check working rather than locking every editor out.
+        console.error('Could not read admin_settings:', error)
+        return 0
+    }
+}
+
+/** Invalidates every existing session, on every device. */
+export async function revokeAllSessions(): Promise<void> {
+    const now = new Date()
+    await db
+        .insert(adminSettings)
+        .values({ id: 1, sessionsValidAfter: now })
+        .onConflictDoUpdate({ target: adminSettings.id, set: { sessionsValidAfter: now } })
 }
 
 /** Constant-time comparison of a login attempt with ADMIN_PASSWORD. */
@@ -67,8 +102,9 @@ export function passwordMatches(input: string): boolean {
 export async function startSession(): Promise<void> {
     const password = configuredPassword()
     if (!password) throw new Error('ADMIN_PASSWORD is not configured')
-    const expires = Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000
-    const payload = `v1.${expires}`
+    const issued = Date.now()
+    const expires = issued + SESSION_DAYS * 24 * 60 * 60 * 1000
+    const payload = `v2.${issued}.${expires}`
     const store = await cookies()
     store.set(SESSION_COOKIE, `${payload}.${sign(payload, password)}`, {
         httpOnly: true,
@@ -98,7 +134,10 @@ export const getAdminStatus = cache(async (): Promise<AdminStatus> => {
     const password = configuredPassword()
     if (!password) return { status: 'signed-out' }
     const token = (await cookies()).get(SESSION_COOKIE)?.value
-    return token && isValidToken(token, password) ? { status: 'admin', admin: { name: 'Admin' } } : { status: 'signed-out' }
+    const issued = token ? verifyToken(token, password) : null
+    if (issued === null) return { status: 'signed-out' }
+    if (issued < (await sessionsValidAfter())) return { status: 'signed-out' }
+    return { status: 'admin', admin: { name: 'Admin' } }
 })
 
 /** For server actions, route handlers and queries: the admin, or null. */

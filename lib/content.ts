@@ -21,7 +21,6 @@ import {
     universities,
 } from '@/lib/db/schema'
 import type {
-    Author,
     BentoRow,
     BlogCategory,
     Country,
@@ -36,6 +35,7 @@ import type {
     Post,
     PostListItem,
     PreschoolService,
+    PublicAuthor,
     Serialized,
     Service,
     ServiceListItem,
@@ -63,6 +63,15 @@ function without<T extends Record<string, unknown>, K extends keyof T>(columns: 
     const copy = { ...columns }
     for (const key of keys) delete copy[key]
     return copy
+}
+
+// Only what the public blog shows. Email and social links never leave the server.
+const publicAuthorColumns = {
+    id: authors.id,
+    slug: authors.slug,
+    name: authors.name,
+    image: authors.image,
+    bio: authors.bio,
 }
 
 function byIds<T extends { id: string }>(rows: T[]) {
@@ -279,7 +288,7 @@ export const getBlogCategories = cache(async (): Promise<BlogCategory[]> => {
 export const getPosts = cache(async (): Promise<PostListItem[]> => {
     const [rows, categories] = await Promise.all([
         db
-            .select({ post: without(getTableColumns(posts), 'body'), author: getTableColumns(authors) })
+            .select({ post: without(getTableColumns(posts), 'body'), author: publicAuthorColumns })
             .from(posts)
             .innerJoin(authors, eq(posts.authorId, authors.id))
             .where(eq(posts.isActive, true))
@@ -289,7 +298,7 @@ export const getPosts = cache(async (): Promise<PostListItem[]> => {
     const resolve = byIds(categories)
     return rows.map(({ post, author }) => ({
         ...serialize(post),
-        author: serialize(author) as Author,
+        author: author as PublicAuthor,
         categories: resolve(post.categoryIds),
     }))
 })
@@ -297,7 +306,7 @@ export const getPosts = cache(async (): Promise<PostListItem[]> => {
 export const getPostBySlug = cache(async (slug: string): Promise<Post | null> => {
     const [[row], categories] = await Promise.all([
         db
-            .select({ post: posts, author: authors })
+            .select({ post: posts, author: publicAuthorColumns })
             .from(posts)
             .innerJoin(authors, eq(posts.authorId, authors.id))
             .where(and(eq(posts.slug, slug), eq(posts.isActive, true)))
@@ -307,7 +316,7 @@ export const getPostBySlug = cache(async (slug: string): Promise<Post | null> =>
     if (!row) return null
     return {
         ...serialize(row.post),
-        author: serialize(row.author),
+        author: row.author as PublicAuthor,
         categories: byIds(categories)(row.post.categoryIds),
     }
 })

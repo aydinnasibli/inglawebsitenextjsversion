@@ -1,9 +1,13 @@
 import type { NextConfig } from "next";
-
 const isDev = process.env.NODE_ENV !== "production";
 
-// Uploaded CMS images live on Vercel Blob (lib/rich-text.ts enforces the same host).
-const BLOB_HOST = "https://*.public.blob.vercel-storage.com";
+import { BLOB_HOST_SUFFIX, ownBlobHost } from "./lib/blob-host";
+
+// Uploaded CMS images live on our own Vercel Blob store (lib/rich-text.ts
+// enforces the same host). Falls back to any Blob host if the token is absent
+// at build time.
+const BLOB_HOSTNAME = ownBlobHost() ?? `*${BLOB_HOST_SUFFIX}`;
+const BLOB_HOST = `https://${BLOB_HOSTNAME}`;
 
 const csp = (directives: Record<string, string[]>) =>
   Object.entries(directives)
@@ -40,7 +44,7 @@ const adminCsp = csp({
   "style-src": ["'self'", "'unsafe-inline'"],
   "font-src": ["'self'"],
   "img-src": ["'self'", "data:", "blob:", BLOB_HOST],
-  "connect-src": ["'self'", "https://vercel.com", BLOB_HOST, "https://*.blob.vercel-storage.com"],
+  "connect-src": ["'self'", "https://vercel.com", BLOB_HOST],
   "frame-src": ["'none'"],
   "media-src": ["'self'"],
 });
@@ -58,7 +62,7 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "*.public.blob.vercel-storage.com",
+        hostname: BLOB_HOSTNAME,
       },
     ],
   },
@@ -90,6 +94,9 @@ const nextConfig: NextConfig = {
     // Default is 7s. Migrated originals are 2–3 MB PNGs; on a slow connection
     // (local dev) several downloading at once can exceed that and show as broken.
     imgOptTimeoutInSeconds: 30,
+    // Rich text bodies can be large; the 1 MB default would make saving a long
+    // post fail. Vercel caps request bodies at 4.5 MB.
+    serverActions: { bodySizeLimit: "4mb" },
   },
   // Strip console.log in production builds
   compiler: {

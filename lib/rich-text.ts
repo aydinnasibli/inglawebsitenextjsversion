@@ -9,15 +9,23 @@ import sanitizeHtml from 'sanitize-html'
  * links, lists, quotes and images hosted on our own Vercel Blob store.
  */
 
-const BLOB_HOST_SUFFIX = '.public.blob.vercel-storage.com'
+import { BLOB_HOST_SUFFIX, ownBlobHost } from './blob-host'
 
-/** Images must live on our Vercel Blob store (or be a site-relative path). */
+/** A path on this site. Browsers treat "\\" like "/", so "/\\evil.com" is off-site. */
+export function isSitePath(value: string): boolean {
+    return value.startsWith('/') && !value.startsWith('//') && !value.includes('\\')
+}
+
+/** Images must live on our own Vercel Blob store (or be a site-relative path). */
 export function isAllowedImageSrc(src: string | undefined): boolean {
     if (!src) return false
-    if (src.startsWith('/') && !src.startsWith('//')) return true
+    if (isSitePath(src)) return true
+    if (src.includes('\\')) return false
     try {
         const url = new URL(src)
-        return url.protocol === 'https:' && url.hostname.endsWith(BLOB_HOST_SUFFIX)
+        if (url.protocol !== 'https:' || url.username || url.password) return false
+        const own = ownBlobHost()
+        return own ? url.hostname === own : url.hostname.endsWith(BLOB_HOST_SUFFIX)
     } catch {
         return false
     }
@@ -41,7 +49,7 @@ const OPTIONS: sanitizeHtml.IOptions = {
         // page can't reach back through window.opener.
         a: (tagName, attribs) => {
             const href = attribs.href ?? ''
-            const internal = href.startsWith('/') && !href.startsWith('//')
+            const internal = isSitePath(href)
             const out: Record<string, string> = internal ? { href } : { href, rel: 'noopener noreferrer' }
             return { tagName, attribs: out }
         },

@@ -3,15 +3,16 @@
 import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronDown, ChevronLeft, ExternalLink, Loader2, Trash2 } from "lucide-react";
+import { ChevronDown, ChevronLeft, ExternalLink, History, Loader2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
-import { deleteEntry, saveEntry } from "@/lib/admin/actions";
+import { deleteEntry, saveEntry, type DeleteResult, type SaveResult } from "@/lib/admin/actions";
 import { getCollection } from "@/lib/admin/collections";
 import { isSideField, slugify, type FormValues, type Option } from "@/lib/admin/fields";
 
 import { FieldInput, fieldId, resolveUpdate, type FieldContext } from "./field-input";
 import { formatDateTime } from "./format";
+import { useDraft } from "./use-draft";
 
 interface Props {
     collectionKey: string;
@@ -22,12 +23,16 @@ interface Props {
     publicUrl?: string;
 }
 
+const SAVE_FAILED =
+    "Yadda saxlamaq alınmadı: internet bağlantısı kəsilib və ya sayt yenilənib. Yazdıqlarınız itməyib — bir az sonra yenidən \u201cYadda saxla\u201d basın. Alınmasa, səhifəni yeniləyin: yazdıqlarınız qaralama kimi bərpa olunacaq.";
+
 export function EntryForm({ collectionKey, id, initialValues, referenceOptions, updatedAt, publicUrl }: Props) {
     const collection = getCollection(collectionKey)!;
     const router = useRouter();
     const [values, setValues] = useState<FormValues>(initialValues);
     const [errors, setErrors] = useState<Record<string, string>>({});
     const [dirty, setDirty] = useState(false);
+    const { draft, clear: clearDraft } = useDraft(`${collectionKey}:${id ?? "new"}`, values, dirty);
     const [saving, startSaving] = useTransition();
     const [deleting, startDeleting] = useTransition();
 
@@ -63,10 +68,20 @@ export function EntryForm({ collectionKey, id, initialValues, referenceOptions, 
     const onSubmit = (e: React.FormEvent) => {
         e.preventDefault();
         startSaving(async () => {
-            const result = await saveEntry(collectionKey, id, values, updatedAt);
+            let result: SaveResult;
+            try {
+                result = await saveEntry(collectionKey, id, values, updatedAt);
+            } catch (error) {
+                // Network drop, a deploy in the middle of editing, or an oversized
+                // request. The form keeps everything and a draft copy exists.
+                console.error("Save failed:", error);
+                toast.error(SAVE_FAILED, { duration: 15000 });
+                return;
+            }
             if (result.ok) {
                 setErrors({});
                 setDirty(false);
+                clearDraft();
                 toast.success("Yadda saxlandı. Saytda artıq bu versiya göstərilir.");
                 if (id === null) router.replace(`/admin/${collectionKey}/${result.id}`);
                 else router.refresh();
@@ -91,7 +106,14 @@ export function EntryForm({ collectionKey, id, initialValues, referenceOptions, 
         if (!id) return;
         if (!window.confirm(`Bu ${collection.singular} silinsin? Bu əməliyyatı geri qaytarmaq mümkün deyil.`)) return;
         startDeleting(async () => {
-            const result = await deleteEntry(collectionKey, id);
+            let result: DeleteResult;
+            try {
+                result = await deleteEntry(collectionKey, id);
+            } catch (error) {
+                console.error("Delete failed:", error);
+                toast.error("Silmək alınmadı: internet bağlantısı kəsilib və ya sayt yenilənib. Səhifəni yeniləyib yenidən cəhd edin.");
+                return;
+            }
             if (!result.ok) {
                 toast.error(result.error);
                 return;
@@ -159,6 +181,35 @@ export function EntryForm({ collectionKey, id, initialValues, referenceOptions, 
                         )}
                     </div>
                 </div>
+
+                {draft && !dirty && (
+                    <div role="status" className="mt-6 flex flex-col gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 sm:flex-row sm:items-center">
+                        <History className="size-5 shrink-0 text-amber-700" aria-hidden />
+                        <p className="min-w-0 flex-1 text-sm text-amber-900">
+                            Bu qeyd üçün yadda saxlanmamış qaralama var ({formatDateTime(new Date(draft.savedAt).toISOString())}).
+                            Bərpa etsəniz, o vaxtkı dəyişiklikləriniz forma qaytarılacaq; sonra &ldquo;Yadda saxla&rdquo; basın.
+                        </p>
+                        <div className="flex shrink-0 gap-2">
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setValues(draft.values);
+                                    setDirty(true);
+                                }}
+                                className="inline-flex min-h-11 items-center rounded-lg bg-amber-600 px-4 text-sm font-semibold text-white hover:bg-amber-700"
+                            >
+                                Bərpa et
+                            </button>
+                            <button
+                                type="button"
+                                onClick={clearDraft}
+                                className="inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-semibold text-amber-900 hover:bg-amber-100"
+                            >
+                                Qaralamanı sil
+                            </button>
+                        </div>
+                    </div>
+                )}
 
                 {/* Locked while saving: the form reloads afterwards, so keystrokes
                     typed during the save would be lost. */}

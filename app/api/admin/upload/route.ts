@@ -14,9 +14,8 @@ const NOT_AUTHORIZED = 'Şəkil yükləmək üçün icazəniz yoxdur. Yenidən d
  * it can carry scripts.
  */
 export async function POST(request: Request) {
-    const body = (await request.json()) as HandleUploadBody
-
     try {
+        const body = (await request.json()) as HandleUploadBody
         const json = await handleUpload({
             body,
             request,

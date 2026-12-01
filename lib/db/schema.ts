@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm'
 import {
     boolean,
+    index,
     integer,
     jsonb,
     numeric,
@@ -324,4 +325,26 @@ export const news = pgTable('news', {
     isActive: isActive(),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
+})
+
+// ─── Admin sign-in ───────────────────────────────────────────────────────────
+
+/** Failed /admin/login attempts, for rate limiting (lib/admin/session-actions.ts). */
+export const adminLoginAttempts = pgTable(
+    'admin_login_attempts',
+    {
+        id: id(),
+        ip: text().notNull(),
+        createdAt: createdAt(),
+    },
+    (t) => [index('admin_login_attempts_created_at_idx').on(t.createdAt)],
+)
+
+/**
+ * Single row (id = 1). Sessions issued before sessionsValidAfter are rejected,
+ * which is how "sign out on all devices" works (lib/admin/auth.ts).
+ */
+export const adminSettings = pgTable('admin_settings', {
+    id: integer().primaryKey().default(1),
+    sessionsValidAfter: timestamp({ withTimezone: true }).notNull().defaultNow(),
 })
