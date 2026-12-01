@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
+import { formatDate } from "@/lib/format-date";
 
 export interface LegalSection {
     heading: string;
@@ -15,14 +16,6 @@ interface LegalPageProps {
     /** ISO date — shown to the reader and used as the <time> value. */
     lastUpdated: string;
     sections: LegalSection[];
-}
-
-function formatDate(iso: string) {
-    return new Date(iso).toLocaleDateString("az-AZ", {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-    });
 }
 
 export default function LegalPage({ title, intro, lastUpdated, sections }: LegalPageProps) {

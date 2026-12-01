@@ -2,14 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Calendar, ImageIcon } from "lucide-react";
 import type { HomepageNews, NewsListItem } from "@/types/content";
-
-function formatDate(dateString: string) {
-    return new Date(dateString).toLocaleDateString("az-AZ", {
-        year: "numeric",
-        month: "short",
-        day: "numeric",
-    });
-}
+import { formatDate } from "@/lib/format-date";
 
 function CategoryBadge({ title }: { title: string }) {
     return (

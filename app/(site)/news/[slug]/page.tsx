@@ -7,6 +7,7 @@ import { RichText } from '@/components/rich-text'
 import { getNewsBySlug, getNewsSlugs } from '@/lib/content'
 import { JsonLd, articleSchema, breadcrumbSchema } from '@/lib/structured-data'
 import { socialImage } from '@/lib/social-image'
+import { formatDate } from '@/lib/format-date'
 
 export const revalidate = 600
 
@@ -106,11 +107,7 @@ export default async function NewsPostPage({ params }: Props) {
                     <div className="flex items-center justify-center gap-2 text-slate-500">
                         <Calendar className="w-4 h-4" />
                         <time dateTime={post.publishedAt} className="font-medium text-sm">
-                            {new Date(post.publishedAt).toLocaleDateString('az-AZ', {
-                                year: 'numeric',
-                                month: 'long',
-                                day: 'numeric',
-                            })}
+                            {formatDate(post.publishedAt)}
                         </time>
                     </div>
                 </header>

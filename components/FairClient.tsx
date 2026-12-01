@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Calendar, MapPin, ArrowRight, GraduationCap, ChevronRight, ExternalLink } from "lucide-react";
 import { RichText } from "@/components/rich-text";
 import type { Fair } from "@/types/content";
+import { formatDateRange } from "@/lib/format-date";
 
 interface FairClientProps {
     fair: Fair;
@@ -14,20 +15,6 @@ const STATUS_CONFIG = {
     completed: { label: "Tamamlandı", classes: "bg-slate-100 text-slate-500 border-slate-200" },
 };
 
-function formatDateRange(startDate: string, endDate?: string | null) {
-    const start = new Date(startDate);
-    const full: Intl.DateTimeFormatOptions = { day: "numeric", month: "long", year: "numeric" };
-    if (!endDate) return start.toLocaleDateString("en-US", full);
-    const end = new Date(endDate);
-    if (start.getMonth() === end.getMonth() && start.getFullYear() === end.getFullYear()) {
-        // e.g. "May 19–21, 2026"
-        const month = start.toLocaleDateString("en-US", { month: "long" });
-        const year = start.getFullYear();
-        return `${month} ${start.getDate()}–${end.getDate()}, ${year}`;
-    }
-    // e.g. "May 19 – June 2, 2026"
-    return `${start.toLocaleDateString("en-US", { day: "numeric", month: "long" })} – ${end.toLocaleDateString("en-US", full)}`;
-}
 
 export default function FairClient({ fair }: FairClientProps) {
     const status = STATUS_CONFIG[fair.status as keyof typeof STATUS_CONFIG] ?? STATUS_CONFIG.upcoming;

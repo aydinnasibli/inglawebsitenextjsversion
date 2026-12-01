@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ChevronRight, Globe, GraduationCap, ArrowRight, Calendar, MapPin } from 'lucide-react';
 import type { Country, FairListItem } from "@/types/content";
+import { formatDate } from "@/lib/format-date";
 
 interface StudyAbroadClientProps {
     initialCountriesData: Country[];
@@ -174,9 +175,7 @@ export default function StudyAbroadClient({ initialCountriesData, initialFairsDa
                                                 completed: "Tamamlandı",
                                             } as Record<string, string>)[fair.status] ?? "Tezliklə";
 
-                                            const dateStr = new Date(fair.startDate).toLocaleDateString("en-US", {
-                                                day: "numeric", month: "long", year: "numeric",
-                                            });
+                                            const dateStr = formatDate(fair.startDate);
 
                                             const uniCount = fair.participatingUniversities?.length ?? 0;
                                             const thumbUrl = fair.coverImage?.url ?? null;

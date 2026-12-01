@@ -8,6 +8,7 @@ import { RichText } from '@/components/rich-text'
 import { getPostBySlug, getPostSlugs } from '@/lib/content'
 import { JsonLd, articleSchema, breadcrumbSchema } from '@/lib/structured-data'
 import { socialImage } from '@/lib/social-image'
+import { formatDate } from '@/lib/format-date'
 
 export const revalidate = 600
 
@@ -142,11 +143,7 @@ export default async function BlogPostPage({ params }: Props) {
                         <div className="flex items-center gap-2">
                             <CalendarDays className="w-5 h-5" aria-hidden="true" />
                             <time dateTime={post.publishedAt} className="font-medium">
-                                {new Date(post.publishedAt).toLocaleDateString('az-AZ', {
-                                    year: 'numeric',
-                                    month: 'long',
-                                    day: 'numeric'
-                                })}
+                                {formatDate(post.publishedAt)}
                             </time>
                         </div>
                     </div>

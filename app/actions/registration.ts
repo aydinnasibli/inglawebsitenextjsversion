@@ -2,6 +2,7 @@
 
 import { z } from 'zod';
 import nodemailer from 'nodemailer';
+import { formatDateTime } from '@/lib/format-date';
 
 // Upper bounds keep a hostile client from posting megabytes into an email body.
 const RegistrationSchema = z.object({
@@ -92,7 +93,7 @@ export async function submitRegistration(formData: RegistrationFormData): Promis
                         </tr>
                         <tr>
                             <td style="padding:8px 0;font-weight:bold;color:#555;">Time:</td>
-                            <td style="padding:8px 0;color:#333;">${new Date().toLocaleString()}</td>
+                            <td style="padding:8px 0;color:#333;">${formatDateTime(new Date())} (Bakı vaxtı)</td>
                         </tr>
                     </table>
                 </div>

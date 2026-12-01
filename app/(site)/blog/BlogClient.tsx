@@ -5,14 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, ImageIcon, Mail, Search, SearchX, Sparkles, User, X } from 'lucide-react';
 import type { BlogCategory, PostListItem } from "@/types/content";
-
-function formatDate(dateString: string) {
-    return new Date(dateString).toLocaleDateString("az-AZ", {
-        year: "numeric",
-        month: "short",
-        day: "numeric",
-    });
-}
+import { formatDate } from "@/lib/format-date";
 
 interface BlogClientProps {
     posts: PostListItem[];

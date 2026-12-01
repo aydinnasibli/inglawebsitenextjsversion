@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Calendar, MapPin, ArrowRight, GraduationCap } from "lucide-react";
 import type { FairListItem } from "@/types/content";
+import { formatDateRange } from "@/lib/format-date";
 
 interface FairsSectionProps {
     fairs: FairListItem[];
@@ -13,16 +14,6 @@ const STATUS_CONFIG = {
     completed:{ label: "Tamamlandı", classes: "bg-slate-100 text-slate-500 border-slate-200" },
 };
 
-function formatDateRange(startDate: string, endDate?: string | null) {
-    const start = new Date(startDate);
-    const opts: Intl.DateTimeFormatOptions = { day: "numeric", month: "long", year: "numeric" };
-    if (!endDate) return start.toLocaleDateString("az-AZ", opts);
-    const end = new Date(endDate);
-    if (start.getMonth() === end.getMonth() && start.getFullYear() === end.getFullYear()) {
-        return `${start.getDate()}–${end.toLocaleDateString("az-AZ", opts)}`;
-    }
-    return `${start.toLocaleDateString("az-AZ", { day: "numeric", month: "long" })} – ${end.toLocaleDateString("az-AZ", opts)}`;
-}
 
 export default function FairsSection({ fairs }: FairsSectionProps) {
     if (!fairs.length) return null;

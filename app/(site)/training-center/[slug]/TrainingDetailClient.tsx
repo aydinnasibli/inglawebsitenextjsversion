@@ -8,6 +8,7 @@ import { RichText } from "@/components/rich-text";
 import type { Training } from "@/types/content";
 import { trainingLevelLabel } from "@/lib/training";
 import RegistrationModal from "@/components/RegistrationModal";
+import { formatDate } from "@/lib/format-date";
 
 interface TrainingDetailClientProps {
     training: Training;
@@ -19,9 +20,6 @@ export default function TrainingDetailClient({ training }: TrainingDetailClientP
     const [isModalOpen, setIsModalOpen] = useState(false);
 
     const coverUrl = training.featuredImage?.url ?? null;
-
-    const formatDate = (d: string) =>
-        new Date(d).toLocaleDateString("az-AZ", { year: "numeric", month: "long", day: "numeric" });
 
     return (
         <div className="flex-1 bg-background-light text-slate-900">
