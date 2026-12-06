@@ -91,6 +91,8 @@ const nextConfig: NextConfig = {
     ];
   },
   experimental: {
+    // Page-change crossfade: <ViewTransition> in app/(site)/layout.tsx.
+    viewTransition: true,
     // Default is 7s. Migrated originals are 2–3 MB PNGs; on a slow connection
     // (local dev) several downloading at once can exceed that and show as broken.
     imgOptTimeoutInSeconds: 30,

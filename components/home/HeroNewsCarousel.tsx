@@ -1,21 +1,20 @@
 "use client";
 
-import { useRef, useState, useSyncExternalStore, type FocusEvent, type PointerEvent } from "react";
+import { useState, useSyncExternalStore, type FocusEvent, type PointerEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { AnimatePresence, motion, type PanInfo, type Variants } from "framer-motion";
-import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { AnimatePresence, motion, type Variants } from "framer-motion";
+import { ArrowRight, Calendar, ImageIcon } from "lucide-react";
 import {
-    BigNewsCard, HERO_CARD_FRAME, HERO_CARD_SIZES, NewsLabel, SmallNewsCard, type HeadlineBase,
+    BigNewsCard, HERO_CARD_FRAME, HERO_CARD_SIZES, NewsLabel, type HeadlineBase,
 } from "@/components/FeaturedNewsHero";
+import { formatDate } from "@/lib/format-date";
 import type { NewsListItem } from "@/types/content";
 
-/** How long each story stays up before the next one slides in. */
+/** How long each story stays big before the next one takes its place. */
 const SLIDE_MS = 6000;
 /** ease-out-quint: fast start, long soft landing. */
 const EASE = [0.22, 1, 0.36, 1] as const;
-/** How far a swipe must travel (px) to change the story. */
-const SWIPE_PX = 50;
 
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 
@@ -33,7 +32,7 @@ function subscribeVisibility(onChange: () => void) {
 /**
  * The server assumes reduced motion, so nothing moves before hydration and
  * the global reduced-motion CSS (which shortens every animation to 0.01ms)
- * can never fire the slide timer in a loop.
+ * can never fire the timer in a loop.
  */
 function usePrefersReducedMotion() {
     return useSyncExternalStore(subscribeReducedMotion, () => window.matchMedia(REDUCED_MOTION).matches, () => true);
@@ -43,27 +42,26 @@ function usePageHidden() {
     return useSyncExternalStore(subscribeVisibility, () => document.hidden, () => false);
 }
 
-/** The incoming story pushes in from the side; the outgoing one drifts back and fades under it. */
-const slideVariants: Variants = {
-    enter: ({ dir, reduce }: { dir: number; reduce: boolean }) =>
-        reduce ? { opacity: 0, zIndex: 1 } : { x: `${dir * 100}%`, opacity: 1, zIndex: 1 },
-    center: { x: 0, opacity: 1, zIndex: 1 },
-    exit: ({ dir, reduce }: { dir: number; reduce: boolean }) =>
-        reduce ? { opacity: 0, zIndex: 0 } : { x: `${dir * -30}%`, opacity: 0.3, zIndex: 0 },
+/** The story coming up from the list grows into the big card; the old one fades out under it. */
+const bigVariants: Variants = {
+    enter: (reduce: boolean) => (reduce ? { opacity: 0, zIndex: 1 } : { opacity: 0, y: 48, scale: 0.94, zIndex: 1 }),
+    center: { opacity: 1, y: 0, scale: 1, zIndex: 1 },
+    exit: (reduce: boolean) => (reduce ? { opacity: 0, zIndex: 0 } : { opacity: 0, scale: 1.03, zIndex: 0 }),
 };
 
-/** The next-up cards: the top one leaves the queue, the rest move up, a new one joins at the bottom. */
-const queueVariants: Variants = {
-    enter: ({ dir, reduce }: { dir: number; reduce: boolean }) => ({ opacity: 0, y: reduce ? 0 : dir * 24 }),
+/** The list: the top card rises out (into the big card), the rest move up, the old big story joins at the bottom. */
+const listVariants: Variants = {
+    enter: (reduce: boolean) => ({ opacity: 0, y: reduce ? 0 : 24 }),
     center: { opacity: 1, y: 0 },
-    exit: ({ dir, reduce }: { dir: number; reduce: boolean }) => ({ opacity: 0, y: reduce ? 0 : dir * -24 }),
+    exit: (reduce: boolean) => ({ opacity: 0, y: reduce ? 0 : -24, scale: reduce ? 1 : 0.96 }),
 };
 
 /**
- * The hero manşet as a carousel: the newest stories (by Dərc tarixi) take
- * turns in the big card, and the two small cards below show what comes next.
- * Advances every 6s; pauses on mouse hover, keyboard focus, and a hidden tab;
- * never moves on its own for visitors who ask for reduced motion.
+ * The hero manşet: the five newest stories (by Dərc tarixi), one big and the
+ * other four listed under it. Every 6s the first story in the list moves up
+ * into the big card and the big one goes to the end of the list. Pauses on
+ * mouse hover, keyboard focus and a hidden tab; stays still for visitors who
+ * ask for reduced motion.
  */
 export default function HeroNewsCarousel({ items, basePath, className = "" }: {
     items: NewsListItem[];
@@ -71,41 +69,26 @@ export default function HeroNewsCarousel({ items, basePath, className = "" }: {
     className?: string;
 }) {
     const count = items.length;
-    const [{ index, dir }, setSlide] = useState({ index: 0, dir: 1 });
+    const [index, setIndex] = useState(0);
     const [hovered, setHovered] = useState(false);
     const [focused, setFocused] = useState(false);
     const reduce = usePrefersReducedMotion();
     const pageHidden = usePageHidden();
-    /** Set when a swipe moved far enough that the click after it must not open the story. */
-    const swiped = useRef(false);
-
-    const go = (to: number, direction: number) => setSlide({ index: (to + count) % count, dir: direction });
-    const next = () => go(index + 1, 1);
-    const prev = () => go(index - 1, -1);
 
     const multiple = count > 1;
     const autoplay = multiple && !reduce;
     const paused = hovered || focused || pageHidden;
     const current = items[index];
-    const upNext = [1, 2].slice(0, Math.min(2, count - 1)).map((offset) => items[(index + offset) % count]);
+    const queue = Array.from({ length: count - 1 }, (_, i) => items[(index + 1 + i) % count]);
+    const next = () => setIndex((i) => (i + 1) % count);
 
     // Touch taps fire pointerenter with no pointerleave, so only a mouse pauses on hover.
     const onPointerEnter = (e: PointerEvent) => e.pointerType === "mouse" && setHovered(true);
     const onPointerLeave = (e: PointerEvent) => e.pointerType === "mouse" && setHovered(false);
-    // Pause for keyboard focus only: a mouse click on a dot would otherwise stop it for good.
+    // Keyboard focus only: a mouse click would otherwise leave it paused for good.
     const onFocus = (e: FocusEvent) => setFocused((e.target as HTMLElement).matches(":focus-visible"));
     const onBlur = (e: FocusEvent) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false);
-    };
-
-    const onPan = (_: unknown, info: PanInfo) => {
-        if (Math.abs(info.offset.x) > 10) swiped.current = true;
-    };
-    const onPanEnd = (_: unknown, info: PanInfo) => {
-        const { offset, velocity } = info;
-        if (Math.abs(offset.x) < Math.abs(offset.y)) return;
-        if (offset.x < -SWIPE_PX || velocity.x < -400) next();
-        else if (offset.x > SWIPE_PX || velocity.x > 400) prev();
     };
 
     if (!current) return null;
@@ -128,41 +111,43 @@ export default function HeroNewsCarousel({ items, basePath, className = "" }: {
                 </Link>
             </div>
 
-            {/* The big card's frame: slides stack inside it, so its size never jumps */}
-            <motion.div
+            {/* The big card's frame: stories stack inside it, so its size never jumps */}
+            <div
                 className={`relative overflow-hidden rounded-2xl bg-slate-900 shadow-xl ${HERO_CARD_FRAME}`}
-                style={{ touchAction: "pan-y" }}
                 aria-live={autoplay && !paused ? "off" : "polite"}
-                onPointerDown={() => { swiped.current = false; }}
-                onPan={multiple ? onPan : undefined}
-                onPanEnd={multiple ? onPanEnd : undefined}
-                onClickCapture={(e) => {
-                    if (!swiped.current) return;
-                    e.preventDefault();
-                    e.stopPropagation();
-                    swiped.current = false;
-                }}
             >
-                <AnimatePresence initial={false} custom={{ dir, reduce }}>
+                <AnimatePresence initial={false} custom={reduce}>
                     <motion.div
                         key={current.id}
-                        role="group"
-                        aria-roledescription="slide"
-                        aria-label={`${index + 1} / ${count}`}
-                        className="absolute inset-0"
-                        custom={{ dir, reduce }}
-                        variants={slideVariants}
+                        className="absolute inset-0 origin-bottom"
+                        custom={reduce}
+                        variants={bigVariants}
                         initial="enter"
                         animate="center"
                         exit="exit"
-                        transition={{ duration: reduce ? 0.3 : 0.75, ease: EASE }}
+                        transition={{ duration: reduce ? 0.3 : 0.7, ease: EASE }}
                     >
                         {/* The first story is the hero's LCP image */}
                         <BigNewsCard post={current} variant="slide" basePath={basePath} preload={index === 0} />
                     </motion.div>
                 </AnimatePresence>
 
-                {/* Loads the other stories' images (lazily, after the first one) so a slide never comes in blank */}
+                {/* A thin bar along the bottom edge shows when the next story comes up; it is also the timer */}
+                {autoplay && (
+                    <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-1 bg-white/15">
+                        <span
+                            key={index}
+                            className="absolute inset-0 origin-left bg-primary"
+                            style={{
+                                animation: `news-progress ${SLIDE_MS}ms linear forwards`,
+                                animationPlayState: paused ? "paused" : "running",
+                            }}
+                            onAnimationEnd={(e) => e.target === e.currentTarget && next()}
+                        />
+                    </span>
+                )}
+
+                {/* Loads the other stories' big images (lazily, after the first one) so none comes in blank */}
                 {multiple && (
                     <div aria-hidden="true" className="invisible absolute inset-0 -z-10">
                         {items.slice(1).map((post) =>
@@ -172,81 +157,68 @@ export default function HeroNewsCarousel({ items, basePath, className = "" }: {
                         )}
                     </div>
                 )}
-            </motion.div>
+            </div>
 
-            {multiple && (
-                <div className="flex items-center gap-2">
-                    <div className="flex flex-1 items-center gap-1.5">
-                        {items.map((post, i) => (
-                            <button
-                                key={post.id}
-                                type="button"
-                                onClick={() => i !== index && go(i, i > index ? 1 : -1)}
-                                aria-label={`Xəbər ${i + 1} / ${count}`}
-                                aria-current={i === index ? "true" : undefined}
-                                className="group flex h-11 flex-1 items-center"
-                            >
-                                <span className="relative h-1 w-full overflow-hidden rounded-full bg-slate-200 transition-colors group-hover:bg-slate-300">
-                                    {i === index && (
-                                        <span
-                                            // Restart the bar for every new slide; it is also the slide timer.
-                                            key={`${index}-${autoplay}`}
-                                            className="absolute inset-0 origin-left rounded-full bg-primary"
-                                            style={
-                                                autoplay
-                                                    ? {
-                                                        animation: `news-progress ${SLIDE_MS}ms linear forwards`,
-                                                        animationPlayState: paused ? "paused" : "running",
-                                                    }
-                                                    : undefined
-                                            }
-                                            onAnimationEnd={autoplay ? (e) => e.target === e.currentTarget && next() : undefined}
-                                        />
-                                    )}
-                                </span>
-                            </button>
-                        ))}
-                    </div>
-                    <button
-                        type="button"
-                        onClick={prev}
-                        aria-label="Əvvəlki xəbər"
-                        className="flex size-11 shrink-0 items-center justify-center rounded-full border border-slate-200 text-slate-700 transition-colors hover:border-primary hover:text-primary"
-                    >
-                        <ChevronLeft aria-hidden="true" className="w-5 h-5" />
-                    </button>
-                    <button
-                        type="button"
-                        onClick={next}
-                        aria-label="Növbəti xəbər"
-                        className="flex size-11 shrink-0 items-center justify-center rounded-full border border-slate-200 text-slate-700 transition-colors hover:border-primary hover:text-primary"
-                    >
-                        <ChevronRight aria-hidden="true" className="w-5 h-5" />
-                    </button>
-                </div>
-            )}
-
-            {/* What comes next: as the carousel moves on, the top card leaves and the queue moves up */}
-            {upNext.length > 0 && (
-                <div className="relative flex flex-col gap-3">
-                    <AnimatePresence initial={false} mode="popLayout" custom={{ dir, reduce }}>
-                        {upNext.map((post) => (
+            {/* The other stories, in the order they will come up: compact rows in one
+                panel, so four of them don't outweigh the hero text beside them */}
+            {queue.length > 0 && (
+                <div className="relative flex flex-col gap-1 rounded-2xl border border-slate-100 bg-white p-1.5">
+                    <AnimatePresence initial={false} mode="popLayout" custom={reduce}>
+                        {queue.map((post) => (
                             <motion.div
                                 key={post.id}
-                                layout={!reduce}
-                                custom={{ dir, reduce }}
-                                variants={queueVariants}
+                                layout={reduce ? false : "position"}
+                                custom={reduce}
+                                variants={listVariants}
                                 initial="enter"
                                 animate="center"
                                 exit="exit"
                                 transition={{ duration: reduce ? 0.2 : 0.6, ease: EASE }}
                             >
-                                <SmallNewsCard post={post} basePath={basePath} />
+                                <NewsRow post={post} basePath={basePath} />
                             </motion.div>
                         ))}
                     </AnimatePresence>
                 </div>
             )}
         </div>
+    );
+}
+
+/** One story in the list under the big card: thumbnail, title, date. Every row is the same height (a
+ * two-line title fits), so the column never changes height as stories rotate. */
+function NewsRow({ post, basePath }: { post: NewsListItem; basePath: HeadlineBase }) {
+    return (
+        <Link
+            href={`${basePath}/${post.slug}`}
+            draggable={false}
+            className="group flex h-[4.5rem] items-center gap-3 rounded-xl px-2 transition-colors hover:bg-background-light"
+        >
+            <span className="relative h-12 w-16 shrink-0 overflow-hidden rounded-lg bg-slate-100">
+                {post.mainImage ? (
+                    <Image
+                        src={post.mainImage.url}
+                        alt=""
+                        fill
+                        sizes="64px"
+                        draggable={false}
+                        className="object-cover transition-transform duration-300 group-hover:scale-105"
+                    />
+                ) : (
+                    <span className="flex h-full w-full items-center justify-center">
+                        <ImageIcon className="h-5 w-5 text-slate-300" aria-hidden="true" />
+                    </span>
+                )}
+            </span>
+            <span className="min-w-0 flex-1">
+                <span className="text-sm font-bold leading-snug text-slate-900 line-clamp-2 transition-colors group-hover:text-primary">
+                    {post.title}
+                </span>
+                <span className="mt-1 flex items-center gap-1 text-xs text-slate-400">
+                    <Calendar className="h-3 w-3" aria-hidden="true" />
+                    <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
+                </span>
+            </span>
+        </Link>
     );
 }

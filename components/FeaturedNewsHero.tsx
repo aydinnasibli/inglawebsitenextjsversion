@@ -13,7 +13,8 @@ function CategoryBadge({ title }: { title: string }) {
 }
 
 /** Outer size of the hero manşet card; the carousel's frame (HeroNewsCarousel) uses it too. */
-export const HERO_CARD_FRAME = "w-full min-h-[340px] lg:min-h-0 lg:aspect-[4/3]";
+/** 3:2 from lg, so the news column (big card + list) stays close to the hero text in height. */
+export const HERO_CARD_FRAME = "w-full min-h-[320px] lg:min-h-0 lg:aspect-[3/2]";
 
 /**
  * The headline story card. "section" fills the news section's left column;
@@ -57,12 +58,12 @@ export function BigNewsCard({ post, variant = "section", basePath = "/news", pre
             </div>
 
             {/* Bottom content */}
-            <div className="relative mt-auto p-6 flex flex-col gap-3">
-                <h3 className={`font-black text-white leading-snug group-hover:text-primary transition-colors line-clamp-3 ${hero ? "text-xl xl:text-2xl" : "text-xl md:text-2xl"}`}>
+            <div className={`relative mt-auto flex flex-col ${hero ? "p-5 xl:p-6 gap-2.5" : "p-6 gap-3"}`}>
+                <h3 className={`font-black text-white leading-snug group-hover:text-primary transition-colors ${hero ? "text-xl xl:text-2xl line-clamp-3 lg:line-clamp-2" : "text-xl md:text-2xl line-clamp-3"}`}>
                     {post.title}
                 </h3>
                 {post.excerpt && (
-                    <p className={`text-sm text-slate-300 leading-relaxed ${hero ? "line-clamp-2 lg:line-clamp-1 xl:line-clamp-2" : "line-clamp-2"}`}>
+                    <p className={`text-sm text-slate-300 leading-relaxed ${hero ? "line-clamp-2 lg:line-clamp-1" : "line-clamp-2"}`}>
                         {post.excerpt}
                     </p>
                 )}

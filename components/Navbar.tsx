@@ -9,6 +9,10 @@ import Logo from '@/public/assets/logoingla.png'
 const Navbar = () => {
     const [isScrolled, setIsScrolled] = useState<boolean>(false);
     const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
+    // Where the menu overlay starts: under the header, which sits lower while
+    // the contact stripe above it is still on screen.
+    const [menuTop, setMenuTop] = useState<number>(80);
+    const headerRef = useRef<HTMLElement>(null);
     const menuRef = useRef<HTMLDivElement>(null);
     const toggleRef = useRef<HTMLButtonElement>(null);
 
@@ -39,7 +43,10 @@ const Navbar = () => {
         };
     }, [mobileMenuOpen]);
 
-    const toggleMobileMenu = () => setMobileMenuOpen(!mobileMenuOpen);
+    const toggleMobileMenu = () => {
+        if (!mobileMenuOpen && headerRef.current) setMenuTop(headerRef.current.getBoundingClientRect().bottom);
+        setMobileMenuOpen(!mobileMenuOpen);
+    };
     const closeMenu = () => setMobileMenuOpen(false);
 
     useEffect(() => {
@@ -67,6 +74,9 @@ const Navbar = () => {
     return (
         <>
             <header
+                ref={headerRef}
+                // Stays put while the page below it crossfades (globals.css).
+                style={{ viewTransitionName: 'site-header' }}
                 className={`sticky top-0 z-50 border-b border-slate-200 transition-all duration-300 ${isScrolled
                     ? 'bg-white/90 backdrop-blur-md shadow-md'
                     : 'bg-white/80 backdrop-blur-md'
@@ -124,7 +134,8 @@ const Navbar = () => {
                     id="mobile-menu"
                     ref={menuRef}
                     tabIndex={-1}
-                    className="fixed inset-0 bg-white/95 backdrop-blur-sm z-40 transition-all duration-300 xl:hidden pt-20"
+                    style={{ paddingTop: menuTop }}
+                    className="fixed inset-0 bg-white/95 backdrop-blur-sm z-40 transition-all duration-300 xl:hidden"
                     role="dialog"
                     aria-modal="true"
                     aria-labelledby="mobile-menu-heading"
@@ -175,10 +186,13 @@ const activePath = (pathname: string) =>
 const NavLinks = ({ isMobile = false, closeMenu = () => { } }: NavLinksProps) => {
     const current = activePath(usePathname() ?? '');
 
-    // The current page keeps the hover look (dark text, yellow underline).
-    // Desktop links get a 44px-tall hit area without moving the text.
-    const linkClasses = (isCurrent: boolean) => `font-medium underline-offset-[6px] decoration-primary decoration-[3px] transition-colors hover:text-slate-900 hover:underline focus-visible:text-slate-900 focus-visible:underline focus-visible:outline-none ${isCurrent ? 'text-slate-900 underline' : 'text-slate-700'} ${isMobile ? 'flex min-h-11 items-center text-2xl font-bold' : '-my-3 py-3 text-sm'
-        }`;
+    // Desktop: a thin yellow line slides in from the left under the hovered
+    // link and stays under the current page's link. The link is 44px tall
+    // (py-3) without moving the text, and the line sits just under the word.
+    // Mobile keeps the big menu's underline.
+    const desktopClasses = (isCurrent: boolean) => `relative -my-3 py-3 text-sm font-medium transition-colors duration-200 hover:text-slate-900 focus-visible:text-slate-900 focus-visible:outline-none after:pointer-events-none after:absolute after:inset-x-0 after:bottom-1.5 after:h-0.5 after:origin-left after:rounded-full after:bg-primary after:transition-transform after:duration-300 after:ease-out hover:after:scale-x-100 focus-visible:after:scale-x-100 ${isCurrent ? 'text-slate-900 after:scale-x-100' : 'text-slate-600 after:scale-x-0'}`;
+    const mobileClasses = (isCurrent: boolean) => `flex min-h-11 items-center text-2xl font-bold underline-offset-[6px] decoration-primary decoration-[3px] transition-colors hover:text-slate-900 hover:underline focus-visible:text-slate-900 focus-visible:underline focus-visible:outline-none ${isCurrent ? 'text-slate-900 underline' : 'text-slate-700'}`;
+    const linkClasses = isMobile ? mobileClasses : desktopClasses;
 
     return (
         <>

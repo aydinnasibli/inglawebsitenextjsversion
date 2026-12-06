@@ -40,6 +40,8 @@ const WhatsAppButton = () => {
         footerInView ? "invisible pointer-events-none translate-y-4 opacity-0" : ""
       }`}
       aria-label="Bizimlə əlaqə"
+      // Stays above the page while it crossfades (globals.css).
+      style={{ viewTransitionName: "whatsapp-button" }}
     >
       <div className="absolute bottom-full right-0 mb-2 w-max px-3 py-1 bg-black/80 text-white text-xs rounded opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-300 pointer-events-none">
         Bizimlə əlaqə
