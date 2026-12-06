@@ -77,40 +77,34 @@ const Navbar = () => {
                 ref={headerRef}
                 // Stays put while the page below it crossfades (globals.css).
                 style={{ viewTransitionName: 'site-header' }}
-                className={`sticky top-0 z-50 border-b border-slate-200 transition-all duration-300 ${isScrolled
-                    ? 'bg-white/90 backdrop-blur-md shadow-md'
-                    : 'bg-white/80 backdrop-blur-md'
-                    }`}
+                // Solid white, 64px tall, hairline border; a soft shadow once the page scrolls.
+                className={`sticky top-0 z-50 h-16 border-b border-slate-200 bg-white transition-shadow duration-300 ${isScrolled ? 'shadow-[0_1px_12px_rgba(15,23,42,0.06)]' : ''}`}
             >
-                {/* The shared page container, so the logo lines up with the text below. */}
-                <div className="container-page flex items-center justify-between gap-6 whitespace-nowrap py-4">
-                <div className="flex items-center gap-8">
+                {/* The shared page container, so the logo lines up with the text below.
+                    Logo left, the menu centred between it and the actions on the right. */}
+                <div className="container-page flex h-full items-center justify-between gap-6 whitespace-nowrap">
                     <Link
                         href="/"
-                        className="flex items-center gap-3"
+                        className="flex shrink-0 items-center"
                         onClick={closeMenu}
                     >
-                        <div>
-                            <Image className='h-12 w-auto object-contain' src={Logo} alt='Ingla School Logo' />
-                        </div>
-
+                        <Image className='h-11 w-auto object-contain' src={Logo} alt='Ingla School Logo' />
                     </Link>
 
-                    <nav aria-label="Əsas menyu" className="hidden items-center gap-8 xl:flex">
+                    <nav aria-label="Əsas menyu" className="hidden flex-1 items-center justify-center gap-0.5 xl:flex">
                         <NavLinks />
                     </nav>
-                </div>
 
                 <div className="flex shrink-0 items-center justify-end gap-2 sm:gap-4">
                     {/* Phones: the same contact action as an icon, so the bar doesn't crowd. */}
                     <Link
                         href="/contact"
                         aria-label="Bizimlə Əlaqə"
-                        className="flex size-11 items-center justify-center rounded-lg bg-primary text-slate-900 transition-all hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 sm:hidden"
+                        className="flex size-11 items-center justify-center rounded-xl bg-primary text-slate-900 transition-all hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 sm:hidden"
                     >
                         <Phone className="size-5" aria-hidden="true" />
                     </Link>
-                    <Link href="/contact" className="hidden h-11 items-center justify-center rounded-lg bg-primary px-6 text-sm font-bold text-slate-900 transition-all hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 sm:flex">
+                    <Link href="/contact" className="hidden h-11 items-center justify-center rounded-xl bg-primary px-5 text-[13px] font-semibold tracking-[0.02em] text-slate-900 transition-[filter,box-shadow] hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 sm:flex">
                         Bizimlə Əlaqə
                     </Link>
 
@@ -186,11 +180,10 @@ const activePath = (pathname: string) =>
 const NavLinks = ({ isMobile = false, closeMenu = () => { } }: NavLinksProps) => {
     const current = activePath(usePathname() ?? '');
 
-    // Desktop: a thin yellow line slides in from the left under the hovered
-    // link and stays under the current page's link. The link is 44px tall
-    // (py-3) without moving the text, and the line sits just under the word.
-    // Mobile keeps the big menu's underline.
-    const desktopClasses = (isCurrent: boolean) => `relative -my-3 py-3 text-sm font-medium transition-colors duration-200 hover:text-slate-900 focus-visible:text-slate-900 focus-visible:outline-none after:pointer-events-none after:absolute after:inset-x-0 after:bottom-1.5 after:h-0.5 after:origin-left after:rounded-full after:bg-primary after:transition-transform after:duration-300 after:ease-out hover:after:scale-x-100 focus-visible:after:scale-x-100 ${isCurrent ? 'text-slate-900 after:scale-x-100' : 'text-slate-600 after:scale-x-0'}`;
+    // Desktop: a soft pill. The link is 44px tall for the hit area; the pill
+    // itself (::before) is 36px. Faint tint on hover, a little more for the
+    // current page.
+    const desktopClasses = (isCurrent: boolean) => `relative isolate flex h-11 items-center px-3 text-[13px] font-medium tracking-[0.01em] transition-colors duration-200 before:absolute before:inset-x-0 before:inset-y-1 before:-z-10 before:rounded-xl before:transition-colors before:duration-200 hover:text-slate-900 hover:before:bg-slate-900/[0.04] focus-visible:text-slate-900 focus-visible:outline-none focus-visible:before:bg-slate-900/[0.06] ${isCurrent ? 'text-slate-900 before:bg-slate-900/[0.05]' : 'text-slate-600'}`;
     const mobileClasses = (isCurrent: boolean) => `flex min-h-11 items-center text-2xl font-bold underline-offset-[6px] decoration-primary decoration-[3px] transition-colors hover:text-slate-900 hover:underline focus-visible:text-slate-900 focus-visible:underline focus-visible:outline-none ${isCurrent ? 'text-slate-900 underline' : 'text-slate-700'}`;
     const linkClasses = isMobile ? mobileClasses : desktopClasses;
 

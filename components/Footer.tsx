@@ -41,9 +41,9 @@ export default function Footer() {
                     </p>
                     {/* p-3 makes each icon a 44px target; -m-1 keeps the row in place. */}
                     <div className="flex gap-4">
-                        <a className="text-slate-400 hover:text-primary transition-colors group flex items-center justify-center p-3 -m-1 rounded-full hover:bg-primary/10" href="https://facebook.com" aria-label="Facebook"><FacebookIcon /></a>
-                        <a className="text-slate-400 hover:text-primary transition-colors group flex items-center justify-center p-3 -m-1 rounded-full hover:bg-primary/10" href="https://instagram.com" aria-label="Instagram"><InstagramIcon /></a>
-                        <a className="text-slate-400 hover:text-primary transition-colors group flex items-center justify-center p-3 -m-1 rounded-full hover:bg-primary/10" href="https://wa.me/994103107117" aria-label="WhatsApp"><WhatsAppIcon /></a>
+                        <a className="text-slate-500 hover:text-slate-900 transition-colors duration-200 group flex items-center justify-center p-3 -m-1 rounded-full hover:bg-primary" href="https://facebook.com" aria-label="Facebook"><FacebookIcon /></a>
+                        <a className="text-slate-500 hover:text-slate-900 transition-colors duration-200 group flex items-center justify-center p-3 -m-1 rounded-full hover:bg-primary" href="https://instagram.com" aria-label="Instagram"><InstagramIcon /></a>
+                        <a className="text-slate-500 hover:text-slate-900 transition-colors duration-200 group flex items-center justify-center p-3 -m-1 rounded-full hover:bg-primary" href="https://wa.me/994103107117" aria-label="WhatsApp"><WhatsAppIcon /></a>
                     </div>
                 </div>
 
@@ -53,7 +53,7 @@ export default function Footer() {
                     <ul className="-my-3 flex flex-col text-sm text-slate-500">
                         {pageLinks.map(({ href, label }) => (
                             <li key={href}>
-                                <Link className="inline-flex min-h-11 min-w-11 items-center hover:text-primary transition-colors" href={href}>{label}</Link>
+                                <Link className="inline-flex min-h-11 min-w-11 items-center transition-colors hover:text-slate-900 title-accent" href={href}>{label}</Link>
                             </li>
                         ))}
                     </ul>
@@ -75,13 +75,13 @@ export default function Footer() {
                                 bottom, so the last one's tap area stays clear of the e-mail link's. */}
                             <div className="-mt-3 flex flex-col">
                                 {phones.map(({ display, tel }) => (
-                                    <a key={tel} href={`tel:${tel}`} className="inline-flex min-h-11 items-center hover:text-primary transition-colors">{display}</a>
+                                    <a key={tel} href={`tel:${tel}`} className="inline-flex min-h-11 items-center transition-colors hover:text-slate-900 title-accent">{display}</a>
                                 ))}
                             </div>
                         </li>
                         <li className="flex items-center gap-3">
                             <Mail className="w-4 h-4 text-primary" />
-                            <a href="mailto:info@inglaschool.com" className="-my-3 inline-flex min-h-11 items-center hover:text-primary transition-colors">info@inglaschool.com</a>
+                            <a href="mailto:info@inglaschool.com" className="-my-3 inline-flex min-h-11 items-center transition-colors hover:text-slate-900 title-accent">info@inglaschool.com</a>
                         </li>
                     </ul>
                 </div>
@@ -95,7 +95,7 @@ export default function Footer() {
                         </li>
                         <li className="flex justify-between items-center p-2 rounded bg-slate-50">
                             <span>Həftəiçi:</span>
-                            <span className="text-primary font-medium">09:00 - 21:00</span>
+                            <span className="text-slate-900 font-semibold">09:00 - 21:00</span>
                         </li>
                         <li className="flex justify-between items-center p-2 rounded bg-slate-50">
                             <span>Bazar:</span>
@@ -109,9 +109,9 @@ export default function Footer() {
                 <p>© {currentYear} Ingla School. Bütün hüquqlar qorunur.</p>
                 {/* -my-3.5/-mx-2 grow each link's tap area to 44px without moving it. */}
                 <div className="flex gap-6">
-                    <Link className="-my-3.5 -mx-2 inline-flex min-h-11 items-center px-2 hover:text-primary transition-colors" href="/privacy">Məxfilik</Link>
-                    <Link className="-my-3.5 -mx-2 inline-flex min-h-11 items-center px-2 hover:text-primary transition-colors" href="/terms">İstifadə şərtləri</Link>
-                    <Link className="-my-3.5 -mx-2 inline-flex min-h-11 items-center px-2 hover:text-primary transition-colors" href="/cookies">Cookie</Link>
+                    <Link className="-my-3.5 -mx-2 inline-flex min-h-11 items-center px-2 transition-colors hover:text-slate-900 title-accent" href="/privacy">Məxfilik</Link>
+                    <Link className="-my-3.5 -mx-2 inline-flex min-h-11 items-center px-2 transition-colors hover:text-slate-900 title-accent" href="/terms">İstifadə şərtləri</Link>
+                    <Link className="-my-3.5 -mx-2 inline-flex min-h-11 items-center px-2 transition-colors hover:text-slate-900 title-accent" href="/cookies">Cookie</Link>
                 </div>
             </div>
         </footer>

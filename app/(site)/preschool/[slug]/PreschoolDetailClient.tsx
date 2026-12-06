@@ -71,7 +71,7 @@ export default function PreschoolDetailClient({ initialData }: Props) {
 
                         {service.fullDescription && (
                             <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 md:p-10 shadow-sm">
-                                <div className="prose prose-lg prose-slate max-w-measure prose-headings:font-bold prose-a:text-primary">
+                                <div className="prose prose-lg prose-slate max-w-measure prose-headings:font-bold prose-a:text-slate-900 prose-a:decoration-primary prose-a:decoration-2 prose-a:underline-offset-4">
                                     <RichText html={service.fullDescription} className="not-prose" />
                                 </div>
                             </div>

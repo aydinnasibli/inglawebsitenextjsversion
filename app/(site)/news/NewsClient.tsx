@@ -67,7 +67,7 @@ export default function NewsClient({ posts, categories }: NewsClientProps) {
             {/* Page header */}
             <div className="border-b border-slate-100 bg-white">
                 <div className="container-page py-10">
-                    <p className="text-primary font-bold text-sm uppercase tracking-widest mb-2">Ingla School</p>
+                    <p className="eyebrow mb-2">Ingla School</p>
                     <h1 className="text-3xl md:text-4xl font-black text-slate-900 mb-2">Xəbərlər</h1>
                     <p className="text-slate-500 text-sm max-w-xl">
                         Məktəbimizin son xəbərləri, tədbirlər, nailiyyətlər və elanlar.
@@ -148,7 +148,7 @@ export default function NewsClient({ posts, categories }: NewsClientProps) {
                     <div className="flex items-center gap-2 mb-6 flex-wrap">
                         <span className="text-sm text-slate-500">Filtr:</span>
                         {activeCategory && (
-                            <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-primary/10 text-primary text-sm font-semibold rounded-full">
+                            <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-primary/15 text-slate-900 text-sm font-semibold rounded-full">
                                 {activeCategory.title}
                                 <button type="button" onClick={() => setSelectedCategory(null)} aria-label="Kateqoriya filtrini sil" className={TAP_AREA}>
                                     <X className="w-3.5 h-3.5" aria-hidden="true" />
@@ -223,7 +223,7 @@ export default function NewsClient({ posts, categories }: NewsClientProps) {
                                                 {formatDate(featuredPost.publishedAt)}
                                             </span>
                                         </div>
-                                        <h2 className="text-xl md:text-2xl font-bold mb-3 leading-tight group-hover:text-primary transition-colors line-clamp-3">
+                                        <h2 className="text-xl md:text-2xl font-bold mb-3 leading-tight title-accent line-clamp-3">
                                             {featuredPost.title}
                                         </h2>
                                         {featuredPost.excerpt && (
@@ -231,7 +231,7 @@ export default function NewsClient({ posts, categories }: NewsClientProps) {
                                                 {featuredPost.excerpt}
                                             </p>
                                         )}
-                                        <span className="inline-flex items-center gap-1.5 text-sm font-bold text-primary group-hover:gap-2.5 transition-all">
+                                        <span className="inline-flex items-center gap-1.5 text-sm font-bold text-slate-900 title-accent group-hover:gap-2.5">
                                             Ətraflı oxu <ArrowRight className="w-4 h-4" aria-hidden="true" />
                                         </span>
                                     </div>
@@ -276,7 +276,7 @@ export default function NewsClient({ posts, categories }: NewsClientProps) {
                                                     <div className="flex gap-1 flex-wrap">
                                                         {post.categories && post.categories.length > 0 ? (
                                                             post.categories.map((cat) => (
-                                                                <span key={cat.id} className="text-xs font-bold text-primary uppercase tracking-widest bg-primary/10 px-2 py-0.5 rounded-full">
+                                                                <span key={cat.id} className="text-xs font-bold text-slate-900 uppercase tracking-widest bg-primary/15 px-2 py-0.5 rounded-full">
                                                                     {cat.title}
                                                                 </span>
                                                             ))
@@ -289,7 +289,7 @@ export default function NewsClient({ posts, categories }: NewsClientProps) {
                                                         {formatDate(post.publishedAt)}
                                                     </span>
                                                 </div>
-                                                <h3 className="text-base font-bold mb-2 group-hover:text-primary transition-colors line-clamp-2 leading-snug">
+                                                <h3 className="text-base font-bold mb-2 title-accent line-clamp-2 leading-snug">
                                                     {post.title}
                                                 </h3>
                                                 {post.excerpt && (

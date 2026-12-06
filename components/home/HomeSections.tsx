@@ -12,12 +12,12 @@ export function ProgramsSection({ items }: { items: BentoItem[] }) {
             <div className="container-page">
                 <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-10">
                     <div>
-                        <p className="text-primary font-bold text-sm uppercase tracking-widest mb-2">Proqramlarımız</p>
+                        <p className="eyebrow mb-2">Proqramlarımız</p>
                         <h2 className="text-section-title font-black text-slate-900">
                             Hər ehtiyac üçün <span className="text-primary">doğru proqram</span>
                         </h2>
                     </div>
-                    <Link href="/services" className="self-start md:self-auto inline-flex items-center gap-2 min-h-11 text-sm font-bold text-primary hover:underline">
+                    <Link href="/services" className="self-start md:self-auto inline-flex items-center gap-2 min-h-11 text-sm font-bold link-accent hover:gap-3">
                         Bütün proqramlara bax <ArrowRight aria-hidden="true" className="w-4 h-4" />
                     </Link>
                 </div>
@@ -38,10 +38,10 @@ export function DestinationsSection({ countries }: { countries: CountryCardData[
             <div className="container-page">
                 <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-10">
                     <div>
-                        <p className="text-primary font-bold text-sm uppercase tracking-widest mb-2">Ölkələr</p>
+                        <p className="eyebrow mb-2">Ölkələr</p>
                         <h2 className="text-section-title font-black text-slate-900">Populyar Təhsil Mərkəzləri</h2>
                     </div>
-                    <Link href="/studyabroad" className="self-start md:self-auto inline-flex items-center gap-2 min-h-11 text-sm font-bold text-primary hover:underline">
+                    <Link href="/studyabroad" className="self-start md:self-auto inline-flex items-center gap-2 min-h-11 text-sm font-bold link-accent hover:gap-3">
                         Hamısına bax <ArrowRight aria-hidden="true" className="w-4 h-4" />
                     </Link>
                 </div>
@@ -66,7 +66,7 @@ export function TestimonialsSection({ testimonials }: { testimonials: Testimonia
         <section className="py-20 bg-white">
             <div className="container-page">
                 <div className="text-center mb-14">
-                    <p className="text-primary font-bold text-sm uppercase tracking-widest mb-2">Tələbə Rəyləri</p>
+                    <p className="eyebrow mb-2">Tələbə Rəyləri</p>
                     <h2 className="text-3xl md:text-4xl font-black text-slate-900">Uğur Hekayələri</h2>
                     <p className="text-slate-500 mt-3 max-w-xl mx-auto">Ingla School məzunları öz təcrübələrini paylaşır.</p>
                 </div>
@@ -113,7 +113,7 @@ export function FaqSection({ items }: { items: FAQItem[] }) {
             <div className="container-page">
                 <div className="max-w-measure mx-auto">
                     <div className="text-center mb-12">
-                        <p className="text-primary font-bold text-sm uppercase tracking-widest mb-2">Suallar</p>
+                        <p className="eyebrow mb-2">Suallar</p>
                         <h2 className="text-section-title font-black text-slate-900">Tez-tez Verilən Suallar</h2>
                         <p className="text-slate-500 mt-3 text-base">Ən çox soruşulan suallara burada cavab tapacaqsınız.</p>
                     </div>

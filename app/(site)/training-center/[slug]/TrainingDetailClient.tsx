@@ -93,7 +93,7 @@ export default function TrainingDetailClient({ training }: TrainingDetailClientP
                         {/* Contact fallback */}
                         <Link
                             href="/contact"
-                            className="w-full min-h-12 py-3.5 border border-slate-200 text-slate-700 rounded-xl font-bold text-sm hover:border-primary hover:text-primary transition-colors flex items-center justify-center gap-2"
+                            className="w-full min-h-12 py-3.5 border border-slate-200 text-slate-700 rounded-xl font-bold text-sm hover:border-slate-900 hover:text-slate-900 transition-colors flex items-center justify-center gap-2"
                         >
                             <Headphones aria-hidden="true" className="w-4 h-4" />
                             Sual vermək istəyirəm

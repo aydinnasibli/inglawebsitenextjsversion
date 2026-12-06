@@ -59,7 +59,7 @@ export default function HomeHero({ news, basePath = "/news" }: { news?: Homepage
                     <div className={`grid grid-cols-1 ${ASIDE_COLUMNS} gap-x-10 xl:gap-x-16 gap-y-6`}>
 
                         <div className="lg:col-start-1 lg:row-start-1 self-end">
-                            <p className="text-primary font-bold text-sm uppercase tracking-widest mb-3">Niyə Ingla School?</p>
+                            <p className="eyebrow mb-3">Niyə Ingla School?</p>
                             <h1 className="text-[length:clamp(1.875rem,1rem+2.6vw,5.5rem)] font-black leading-[1.08] tracking-tight text-slate-900">
                                 Bakıda{" "}
                                 <span className="relative whitespace-nowrap">
@@ -112,7 +112,7 @@ export default function HomeHero({ news, basePath = "/news" }: { news?: Homepage
                                                 <span className="block text-sm font-bold text-slate-900 leading-tight">{label}</span>
                                                 <span className="block text-xs text-slate-500 mt-0.5">{sub}</span>
                                             </span>
-                                            <ChevronRight aria-hidden="true" className="w-5 h-5 text-slate-300 ml-auto shrink-0 group-hover:text-primary group-hover:translate-x-0.5 transition ease-out" />
+                                            <ChevronRight aria-hidden="true" className="w-5 h-5 text-slate-300 ml-auto shrink-0 group-hover:text-slate-900 group-hover:translate-x-0.5 transition ease-out" />
                                         </Link>
                                     ))}
                                 </div>
@@ -127,7 +127,7 @@ export default function HomeHero({ news, basePath = "/news" }: { news?: Homepage
                                 </Link>
                                 <Link
                                     href="/about"
-                                    className="px-7 py-3 border-2 border-slate-200 text-slate-900 rounded-xl font-bold text-sm hover:border-primary hover:text-primary transition-all ease-out"
+                                    className="px-7 py-3 border-2 border-slate-200 text-slate-900 rounded-xl font-bold text-sm hover:border-slate-900 transition-all ease-out"
                                 >
                                     Haqqımızda
                                 </Link>
@@ -144,7 +144,7 @@ export default function HomeHero({ news, basePath = "/news" }: { news?: Homepage
                         {STATS.map(({ Icon, label, value }) => (
                             <div key={label} className="flex items-center gap-4">
                                 <div className="size-12 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
-                                    <Icon aria-hidden="true" className="w-5 h-5 text-primary" />
+                                    <Icon aria-hidden="true" className="w-5 h-5 text-slate-900" />
                                 </div>
                                 <div>
                                     <p className="text-2xl font-extrabold text-slate-900 leading-none">{value}</p>

@@ -33,7 +33,7 @@ export function ProgramDetailsCard({
         return (
             <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
                 <div className="px-6 py-4 border-b border-slate-100">
-                    {kicker && <p className="text-primary font-bold text-xs uppercase tracking-widest">{kicker}</p>}
+                    {kicker && <p className="eyebrow">{kicker}</p>}
                     <h2 className="font-black text-slate-900">{title}</h2>
                 </div>
                 {facts.length > 0 && (
@@ -61,7 +61,7 @@ export function ProgramDetailsCard({
                 <dl className="space-y-4 mb-8">
                     {facts.map(({ Icon, label, value }) => (
                         <div key={label} className="flex items-start gap-4">
-                            <div className="size-10 rounded-full bg-primary/10 flex items-center justify-center text-primary shrink-0">
+                            <div className="size-10 rounded-full bg-primary/10 flex items-center justify-center text-slate-900 shrink-0">
                                 <Icon aria-hidden="true" className="w-5 h-5" />
                             </div>
                             <div className="min-w-0">

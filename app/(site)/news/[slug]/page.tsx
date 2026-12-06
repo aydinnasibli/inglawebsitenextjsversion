@@ -100,7 +100,7 @@ export default async function NewsPostPage({ params }: Props) {
                     <div className="max-w-5xl mx-auto">
                         <Link
                             href="/news"
-                            className="inline-flex items-center min-h-11 -mt-3 text-sm font-medium text-slate-500 hover:text-primary transition-colors mb-7 group"
+                            className="inline-flex items-center min-h-11 -mt-3 text-sm font-medium text-slate-500 hover:text-slate-900 transition-colors mb-7 group"
                         >
                             <ArrowLeft className="w-4 h-4 mr-2 group-hover:-translate-x-1 transition-transform" aria-hidden="true" />
                             Xəbərlərə Qayıt
@@ -110,7 +110,7 @@ export default async function NewsPostPage({ params }: Props) {
                             {post.categories.length > 0 && (
                                 <div className="flex flex-wrap justify-center gap-2 mb-6">
                                     {post.categories.map((cat) => (
-                                        <span key={cat.id} className="px-4 py-1.5 rounded-full text-sm font-bold bg-primary/10 text-primary uppercase tracking-wider">
+                                        <span key={cat.id} className="px-4 py-1.5 rounded-full text-sm font-bold bg-primary/15 text-slate-900 uppercase tracking-wider">
                                             {cat.title}
                                         </span>
                                     ))}
@@ -148,7 +148,7 @@ export default async function NewsPostPage({ params }: Props) {
                     {/* The reading column: about 70 characters a line. */}
                     <div className="max-w-measure mx-auto">
                         {(leadBlocks.length > 0 || post.body) && (
-                            <div className="prose prose-lg prose-slate max-w-none prose-headings:font-bold prose-a:text-primary hover:prose-a:text-yellow-600 prose-img:rounded-xl">
+                            <div className="prose prose-lg prose-slate max-w-none prose-headings:font-bold prose-a:text-slate-900 prose-a:decoration-primary prose-a:decoration-2 prose-a:underline-offset-4 hover:prose-a:decoration-slate-900 prose-img:rounded-xl">
                                 {leadBlocks.length > 0 && (
                                     <div className="rich-text not-prose">
                                         {leadBlocks.map((block, i) =>

@@ -58,7 +58,7 @@ export default function StudyAbroadClient({ initialCountriesData, initialFairsDa
                         {/* Left: Countries */}
                         <div>
                             <div className="mb-8">
-                                <p className="text-primary font-bold text-sm uppercase tracking-widest mb-2">Ölkələr</p>
+                                <p className="eyebrow mb-2">Ölkələr</p>
                                 <h2 className="text-section-title font-black text-slate-900">Populyar Təhsil Mərkəzləri</h2>
                             </div>
 
@@ -80,12 +80,12 @@ export default function StudyAbroadClient({ initialCountriesData, initialFairsDa
                                 {/* Panel header */}
                                 <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
                                     <div>
-                                        <p className="text-primary font-bold text-xs uppercase tracking-widest mb-0.5">Tədbirlər</p>
+                                        <p className="eyebrow mb-0.5">Tədbirlər</p>
                                         <h3 className="font-black text-slate-900 text-base leading-none">Sərgilər</h3>
                                     </div>
                                     <Link
                                         href="/studyabroad/fairs"
-                                        className="flex items-center gap-1 min-h-11 -my-2 text-xs font-bold text-primary hover:gap-2 transition-all shrink-0"
+                                        className="flex items-center gap-1 min-h-11 -my-2 text-xs font-bold link-accent hover:gap-2 shrink-0"
                                     >
                                         Hamısı <ArrowRight className="w-3.5 h-3.5" />
                                     </Link>
@@ -100,10 +100,10 @@ export default function StudyAbroadClient({ initialCountriesData, initialFairsDa
                                     ) : (
                                         initialFairsData.map((fair) => {
                                             const statusStyles = ({
-                                                upcoming:  "bg-primary/10 text-primary border-primary/20",
+                                                upcoming:  "bg-primary/15 text-slate-900 border-primary/30",
                                                 ongoing:   "bg-emerald-50 text-emerald-700 border-emerald-200",
                                                 completed: "bg-slate-100 text-slate-400 border-slate-200",
-                                            } as Record<string, string>)[fair.status] ?? "bg-primary/10 text-primary border-primary/20";
+                                            } as Record<string, string>)[fair.status] ?? "bg-primary/15 text-slate-900 border-primary/30";
 
                                             const statusLabel = ({
                                                 upcoming:  "Tezliklə",
@@ -141,12 +141,12 @@ export default function StudyAbroadClient({ initialCountriesData, initialFairsDa
                                                         <span className={`absolute top-2.5 left-2.5 inline-flex items-center px-2 py-0.5 rounded-full border text-xs font-bold uppercase tracking-wide ${statusStyles}`}>
                                                             {statusLabel}
                                                         </span>
-                                                        <ArrowRight className="absolute top-2.5 right-2.5 w-3.5 h-3.5 text-white/60 group-hover:text-primary transition-colors" />
+                                                        <ArrowRight className="absolute top-2.5 right-2.5 w-3.5 h-3.5 text-white/60 group-hover:text-slate-900 transition-colors" />
                                                     </div>
 
                                                     {/* Card body */}
                                                     <div className="flex flex-col gap-2 px-4 py-3">
-                                                        <p className="text-sm font-black text-slate-900 group-hover:text-primary transition-colors leading-snug line-clamp-2">
+                                                        <p className="text-sm font-black text-slate-900 title-accent leading-snug line-clamp-2">
                                                             {fair.name}
                                                         </p>
 
@@ -203,7 +203,7 @@ export default function StudyAbroadClient({ initialCountriesData, initialFairsDa
                 <div className="container-page">
                     <div className="grid lg:grid-cols-2 gap-16 items-center">
                         <div>
-                            <p className="text-primary font-bold text-sm uppercase tracking-widest mb-2">Necə İşləyir</p>
+                            <p className="eyebrow mb-2">Necə İşləyir</p>
                             <h2 className="text-section-title font-black text-slate-900 mb-8">Müraciət Prosesi</h2>
                             <div className="flex flex-col gap-6">
                                 {[
@@ -213,7 +213,7 @@ export default function StudyAbroadClient({ initialCountriesData, initialFairsDa
                                     { n: "4", title: "Viza & Yola Hazırlıq", desc: "Viza prosesindən adaptasiyaya qədər tam dəstək alın." },
                                 ].map(({ n, title, desc }) => (
                                     <div key={n} className="flex gap-4">
-                                        <div className="size-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0 font-black text-primary text-sm">{n}</div>
+                                        <div className="size-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0 font-black text-slate-900 text-sm">{n}</div>
                                         <div>
                                             <h3 className="font-bold text-slate-900 mb-1">{title}</h3>
                                             <p className="text-sm text-slate-500 leading-relaxed">{desc}</p>
@@ -242,7 +242,7 @@ export default function StudyAbroadClient({ initialCountriesData, initialFairsDa
                 <section aria-labelledby="studyabroad-faq-title" className="bg-white py-16 md:py-20">
                     <div className="container-page grid lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-8 lg:gap-16 items-start">
                         <div>
-                            <p className="text-primary font-bold text-sm uppercase tracking-widest mb-2">Suallar</p>
+                            <p className="eyebrow mb-2">Suallar</p>
                             <h2 id="studyabroad-faq-title" className="text-section-title font-black text-slate-900">Tez-tez Verilən Suallar</h2>
                         </div>
                         <FaqList items={faqs} idPrefix="studyabroad-faq" />

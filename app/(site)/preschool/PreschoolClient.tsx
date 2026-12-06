@@ -108,7 +108,7 @@ export default function PreschoolClient({ initialData, faqs = [] }: Props) {
 
                                 {/* Body */}
                                 <div className="flex flex-col gap-3 p-6 grow">
-                                    <h2 className="text-lg font-black text-slate-900 group-hover:text-primary transition-colors leading-snug">
+                                    <h2 className="text-lg font-black text-slate-900 title-accent leading-snug">
                                         {program.title}
                                     </h2>
                                     <p className="text-sm text-slate-600 line-clamp-2 leading-relaxed">
@@ -133,7 +133,7 @@ export default function PreschoolClient({ initialData, faqs = [] }: Props) {
                                                 {program.duration}
                                             </span>
                                         )}
-                                        <span className="ml-auto flex items-center gap-1 text-xs font-bold text-primary group-hover:gap-2 transition-all">
+                                        <span className="ml-auto flex items-center gap-1 text-xs font-bold text-slate-900 title-accent group-hover:gap-2">
                                             Ətraflı <ArrowRight className="w-3.5 h-3.5" />
                                         </span>
                                     </div>

@@ -24,6 +24,11 @@
      is the admin-container utility below. */
   --container-admin: 90rem;
   --spacing-admin-gutter: clamp(1rem, 3vw, 2.5rem);
+
+  /* Hovers ease in instead of snapping: every transition-* utility without
+     its own duration takes 250ms on a soft ease-out. */
+  --default-transition-duration: 250ms;
+  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* The public site's one page container: header, footer and every section. */
@@ -109,6 +114,76 @@
   }
   body {
     @apply bg-background text-foreground font-display;
+  }
+  /* Tailwind v4 dropped the pointer cursor on buttons; every clickable button
+     gets it back. In the base layer, so cursor-* utilities still win. */
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* Yellow (#ffd900) is ~1.4:1 on white, too faint for text. On light
+   backgrounds text stays dark and yellow is the accent: a bar, an underline,
+   a fill. (Yellow text is fine on dark backgrounds.) */
+
+/* Small section label above a heading: dark text after a short yellow bar. */
+@utility eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  font-weight: 700;
+  letter-spacing: var(--tracking-widest);
+  text-transform: uppercase;
+  color: var(--color-slate-600);
+  &::before {
+    content: "";
+    width: 1.5rem;
+    height: 3px;
+    border-radius: 9999px;
+    background-color: var(--color-primary);
+  }
+}
+
+/* Text link on a light background: dark, and on hover a yellow underline
+   fades in while gliding up into place. */
+@utility link-accent {
+  color: var(--color-slate-900);
+  text-decoration-line: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 10px;
+  text-decoration-color: transparent;
+  transition:
+    text-decoration-color 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    text-underline-offset 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    gap 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  &:hover,
+  &:focus-visible {
+    text-decoration-color: var(--color-primary);
+    text-underline-offset: 5px;
+  }
+}
+
+/* A card's title or "Ətraflı" line (or a quiet text link): keeps its colour;
+   when it or its card (.group) is hovered, the same gliding yellow underline
+   appears under it. */
+@utility title-accent {
+  text-decoration-line: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 9px;
+  text-decoration-color: transparent;
+  transition:
+    text-decoration-color 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    text-underline-offset 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    gap 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  &:hover,
+  &:focus-visible,
+  :where(.group):hover &,
+  :where(.group):focus-visible & {
+    text-decoration-color: var(--color-primary);
+    text-underline-offset: 4px;
   }
 }
 
@@ -225,7 +300,7 @@
     @apply font-bold text-slate-900;
   }
   .rich-text a {
-    @apply font-medium text-primary transition-colors hover:underline;
+    @apply font-medium text-slate-900 underline decoration-primary decoration-2 underline-offset-4 transition-colors hover:decoration-slate-900;
   }
   .rich-text img {
     @apply my-8 h-auto w-full rounded-2xl border border-slate-200 shadow-lg;

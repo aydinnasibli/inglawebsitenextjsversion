@@ -52,7 +52,7 @@ export default function TrainingClient({ initialTrainings }: TrainingClientProps
             {/* Programs Section */}
             <section className="mb-16" id="programs" aria-labelledby="programs-heading">
                 <div className="mb-10">
-                    <p className="text-primary font-bold text-sm uppercase tracking-widest mb-2">Proqramlar</p>
+                    <p className="eyebrow mb-2">Proqramlar</p>
                     <h2 id="programs-heading" className="text-section-title font-black text-slate-900">Təlim Proqramları</h2>
                 </div>
 
@@ -79,7 +79,7 @@ export default function TrainingClient({ initialTrainings }: TrainingClientProps
                                     )}
                                 </div>
                                 <div className="flex flex-col gap-3 p-6 grow">
-                                    <h3 className={`text-lg font-black text-slate-900 leading-snug line-clamp-2${hasSlug ? " group-hover:text-primary transition-colors" : ""}`}>
+                                    <h3 className={`text-lg font-black text-slate-900 leading-snug line-clamp-2${hasSlug ? " title-accent" : ""}`}>
                                         {t.title}
                                     </h3>
                                     <p className="text-sm text-slate-600 line-clamp-2 leading-relaxed flex-1">
@@ -93,7 +93,7 @@ export default function TrainingClient({ initialTrainings }: TrainingClientProps
                                             </span>
                                         )}
                                         {hasSlug && (
-                                            <span className="ml-auto flex items-center gap-1 text-xs font-bold text-primary group-hover:gap-2 transition-all">
+                                            <span className="ml-auto flex items-center gap-1 text-xs font-bold text-slate-900 title-accent group-hover:gap-2">
                                                 Ətraflı <ArrowRight className="w-3.5 h-3.5" />
                                             </span>
                                         )}

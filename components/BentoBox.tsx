@@ -118,16 +118,23 @@ function CardContent({ item }: CardProps) {
                         alt={item.title}
                         fill
                         sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                        className="object-cover opacity-50 group-hover:opacity-60 group-hover:scale-105 transition-all duration-500"
+                        className="object-cover opacity-40 group-hover:opacity-50 group-hover:scale-105 transition-all duration-500"
                     />
-                    {/* Gradient overlay for readability */}
-                    <div className="absolute inset-0 bg-linear-to-t from-black/75 via-black/30 to-black/10" />
+                    {/* Overlay for readability. Several photos are promo posters with their own
+                        printed text, so the top is darkened too and that text recedes behind
+                        the card's icon and title instead of competing with them. */}
+                    <div className="absolute inset-0 bg-linear-to-t from-slate-950/90 via-slate-950/55 to-slate-950/45" />
                 </>
             )}
 
             <div className={`relative z-10 flex flex-col h-full ${textColor(item.variant, hasImage)}`}>
                 {/* Icon at top */}
-                {item.icon && renderIcon(item.icon, `w-9 h-9 mb-auto ${iconColor(item.variant, hasImage)}`)}
+                {item.icon && (hasImage ? (
+                    // On a photo the icon sits on a dark glass tile, so it reads over any image.
+                    <span className="mb-auto inline-flex size-12 items-center justify-center self-start rounded-xl bg-slate-950/50 ring-1 ring-white/10 backdrop-blur-sm">
+                        {renderIcon(item.icon, `w-6 h-6 ${iconColor(item.variant, hasImage)}`)}
+                    </span>
+                ) : renderIcon(item.icon, `w-9 h-9 mb-auto ${iconColor(item.variant, hasImage)}`))}
 
                 {/* Content at bottom */}
                 <div className="flex flex-col gap-2 mt-auto">

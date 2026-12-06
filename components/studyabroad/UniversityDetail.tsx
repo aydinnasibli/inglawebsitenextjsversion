@@ -64,7 +64,7 @@ export default function UniversityDetail({ university: uni, country, others }: U
     const infoCard = (facts.length > 0 || hasContact) && (
         <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
             <div className="px-6 py-4 border-b border-slate-100">
-                <p className="text-primary font-bold text-xs uppercase tracking-widest">Məlumatlar</p>
+                <p className="eyebrow">Məlumatlar</p>
                 <h2 className="font-black text-slate-900">Universitet Məlumatları</h2>
             </div>
             {facts.length > 0 && (
@@ -90,7 +90,7 @@ export default function UniversityDetail({ university: uni, country, others }: U
                                     href={website.href}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="flex items-center gap-2 min-h-11 text-sm font-semibold text-slate-800 hover:text-primary transition-colors break-all"
+                                    className="flex items-center gap-2 min-h-11 text-sm font-semibold text-slate-800 hover:text-slate-900 transition-colors break-all"
                                 >
                                     <ExternalLink aria-hidden="true" className="w-4 h-4 text-primary shrink-0" />
                                     {website.label}
@@ -101,7 +101,7 @@ export default function UniversityDetail({ university: uni, country, others }: U
                             <li>
                                 <a
                                     href={`mailto:${email}`}
-                                    className="flex items-center gap-2 min-h-11 text-sm font-semibold text-slate-800 hover:text-primary transition-colors break-all"
+                                    className="flex items-center gap-2 min-h-11 text-sm font-semibold text-slate-800 hover:text-slate-900 transition-colors break-all"
                                 >
                                     <Mail aria-hidden="true" className="w-4 h-4 text-primary shrink-0" />
                                     {email}
@@ -112,7 +112,7 @@ export default function UniversityDetail({ university: uni, country, others }: U
                             <li>
                                 <a
                                     href={`tel:${phone.replace(/[^\d+]/g, "")}`}
-                                    className="flex items-center gap-2 min-h-11 text-sm font-semibold text-slate-800 hover:text-primary transition-colors"
+                                    className="flex items-center gap-2 min-h-11 text-sm font-semibold text-slate-800 hover:text-slate-900 transition-colors"
                                 >
                                     <Phone aria-hidden="true" className="w-4 h-4 text-primary shrink-0" />
                                     {phone}
@@ -154,7 +154,7 @@ export default function UniversityDetail({ university: uni, country, others }: U
     const backLink = (
         <Link
             href={countryHref}
-            className="flex items-center gap-2 min-h-11 min-w-11 w-fit text-sm text-slate-400 hover:text-primary transition-colors"
+            className="flex items-center gap-2 min-h-11 min-w-11 w-fit text-sm text-slate-400 hover:text-slate-900 transition-colors"
         >
             <ChevronRight aria-hidden="true" className="w-4 h-4 rotate-180" />
             {countryName}
@@ -205,7 +205,7 @@ export default function UniversityDetail({ university: uni, country, others }: U
                                     <h2 className="text-2xl font-black text-slate-900 mb-4">Proqramlar</h2>
                                     <ul className="flex flex-wrap gap-2">
                                         {programs.map((prog, i) => (
-                                            <li key={i} className="px-3 py-1.5 bg-primary/10 border border-primary/20 text-primary text-xs font-bold rounded-full">
+                                            <li key={i} className="px-3 py-1.5 bg-primary/15 border border-primary/30 text-slate-900 text-xs font-bold rounded-full">
                                                 {prog}
                                             </li>
                                         ))}
@@ -286,7 +286,7 @@ export default function UniversityDetail({ university: uni, country, others }: U
                 {others.length > 0 && (
                     <section className="mt-20">
                         <div className="mb-10">
-                            <p className="text-primary font-bold text-sm uppercase tracking-widest mb-2">Tərəfdaşlar</p>
+                            <p className="eyebrow mb-2">Tərəfdaşlar</p>
                             <h2 className="text-section-title font-black text-slate-900">Tərəfdaş Universitetlər</h2>
                         </div>
                         <UniversityGrid countrySlug={country.slug} universities={others} />

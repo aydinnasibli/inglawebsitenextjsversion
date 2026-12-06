@@ -11,7 +11,7 @@ interface FairClientProps {
 }
 
 const STATUS_CONFIG = {
-    upcoming:  { label: "Tezliklə",   classes: "bg-primary/10 text-primary border-primary/20" },
+    upcoming:  { label: "Tezliklə",   classes: "bg-primary/15 text-slate-900 border-primary/30" },
     ongoing:   { label: "Davam edir", classes: "bg-emerald-50 text-emerald-700 border-emerald-200" },
     completed: { label: "Tamamlandı", classes: "bg-slate-100 text-slate-500 border-slate-200" },
 };
@@ -204,7 +204,7 @@ export default function FairClient({ fair }: FairClientProps) {
 
                     <Link
                         href="/studyabroad"
-                        className="flex items-center gap-2 min-h-11 w-fit text-sm text-slate-400 hover:text-primary transition-colors"
+                        className="flex items-center gap-2 min-h-11 w-fit text-sm text-slate-400 hover:text-slate-900 transition-colors"
                     >
                         <ChevronRight aria-hidden="true" className="w-4 h-4 rotate-180" />
                         Xaricdə Təhsilə qayıt

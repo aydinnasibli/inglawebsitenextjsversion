@@ -82,7 +82,7 @@ export default function CountryClient({ initialCountryData, initialUniversitiesD
 
                         {country.highlights && country.highlights.length > 0 && (
                             <section>
-                                <p className="text-primary font-bold text-sm uppercase tracking-widest mb-2">Niyə {country.nameAz}?</p>
+                                <p className="eyebrow mb-2">Niyə {country.nameAz}?</p>
                                 <h2 className="text-2xl font-black text-slate-900 mb-6">Üstünlüklər</h2>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     {country.highlights.map((h, i) => (
@@ -105,11 +105,11 @@ export default function CountryClient({ initialCountryData, initialUniversitiesD
                         {/* Popular Programs */}
                         {country.popularPrograms && country.popularPrograms.length > 0 && (
                             <section>
-                                <p className="text-primary font-bold text-sm uppercase tracking-widest mb-2">Proqramlar</p>
+                                <p className="eyebrow mb-2">Proqramlar</p>
                                 <h2 className="text-2xl font-black text-slate-900 mb-4">Populyar İxtisaslar</h2>
                                 <div className="flex flex-wrap gap-2">
                                     {country.popularPrograms.map((prog, i) => (
-                                        <span key={i} className="px-3 py-1.5 bg-primary/10 border border-primary/20 text-primary text-xs font-bold rounded-full">
+                                        <span key={i} className="px-3 py-1.5 bg-primary/15 border border-primary/30 text-slate-900 text-xs font-bold rounded-full">
                                             {prog}
                                         </span>
                                     ))}
@@ -123,7 +123,7 @@ export default function CountryClient({ initialCountryData, initialUniversitiesD
                         {country.studyInfo && (
                             <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
                                 <div className="px-6 py-4 border-b border-slate-100">
-                                    <p className="text-primary font-bold text-xs uppercase tracking-widest">Məlumatlar</p>
+                                    <p className="eyebrow">Məlumatlar</p>
                                     <h2 className="font-black text-slate-900">Təhsil Məlumatları</h2>
                                 </div>
                                 <div className="px-6 py-5 flex flex-col gap-4">
@@ -173,7 +173,7 @@ export default function CountryClient({ initialCountryData, initialUniversitiesD
                 <section className="mt-20">
                     <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-10">
                         <div>
-                            <p className="text-primary font-bold text-sm uppercase tracking-widest mb-2">Tərəfdaşlar</p>
+                            <p className="eyebrow mb-2">Tərəfdaşlar</p>
                             <h2 className="text-section-title font-black text-slate-900">Tərəfdaş Universitetlər</h2>
                         </div>
                     </div>

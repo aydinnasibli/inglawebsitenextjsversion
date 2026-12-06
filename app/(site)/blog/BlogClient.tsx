@@ -171,7 +171,7 @@ export default function BlogClient({ posts, categories }: BlogClientProps) {
                     <div className="flex items-center gap-2 mb-6 flex-wrap">
                         <span className="text-sm text-slate-500">Filtr:</span>
                         {activeCategory && (
-                            <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-primary/10 text-primary text-sm font-semibold rounded-full">
+                            <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-primary/15 text-slate-900 text-sm font-semibold rounded-full">
                                 {activeCategory.title}
                                 <button type="button" onClick={() => setSelectedCategory(null)} aria-label="Kateqoriya filtrini sil" className={TAP_AREA}>
                                     <X className="w-3.5 h-3.5" aria-hidden="true" />
@@ -250,7 +250,7 @@ export default function BlogClient({ posts, categories }: BlogClientProps) {
                                                 {formatDate(featuredPost.publishedAt)}
                                             </span>
                                         </div>
-                                        <h3 className="text-2xl md:text-3xl font-bold mb-4 leading-tight group-hover:text-primary transition-colors">
+                                        <h3 className="text-2xl md:text-3xl font-bold mb-4 leading-tight title-accent">
                                             {featuredPost.title}
                                         </h3>
                                         {featuredPost.excerpt && (
@@ -327,7 +327,7 @@ export default function BlogClient({ posts, categories }: BlogClientProps) {
                                                             post.categories.map((cat) => (
                                                                 <span
                                                                     key={cat.id}
-                                                                    className="text-xs font-bold text-primary uppercase tracking-widest bg-primary/10 px-2 py-0.5 rounded-full"
+                                                                    className="text-xs font-bold text-slate-900 uppercase tracking-widest bg-primary/15 px-2 py-0.5 rounded-full"
                                                                 >
                                                                     {cat.title}
                                                                 </span>
@@ -344,7 +344,7 @@ export default function BlogClient({ posts, categories }: BlogClientProps) {
                                                 </div>
 
                                                 {/* Title */}
-                                                <h3 className="text-base font-bold mb-2 group-hover:text-primary transition-colors line-clamp-2 leading-snug">
+                                                <h3 className="text-base font-bold mb-2 title-accent line-clamp-2 leading-snug">
                                                     {post.title}
                                                 </h3>
 
@@ -408,7 +408,7 @@ export default function BlogClient({ posts, categories }: BlogClientProps) {
                                         )}
                                     </div>
                                     <div className="p-5">
-                                        <h3 className="text-base font-bold mb-2 group-hover:text-primary transition-colors">
+                                        <h3 className="text-base font-bold mb-2 title-accent">
                                             {filteredPosts[0].title}
                                         </h3>
                                         {filteredPosts[0].excerpt && (

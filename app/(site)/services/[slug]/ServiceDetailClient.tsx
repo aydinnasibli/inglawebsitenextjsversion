@@ -60,7 +60,7 @@ export default function ServiceDetailClient({ initialServiceData }: ServiceDetai
                         <ProgramFeatures items={service.keyFeatures} />
 
                         <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 md:p-10 shadow-sm">
-                            <div className="prose prose-lg prose-slate max-w-measure prose-headings:font-bold prose-a:text-primary hover:prose-a:text-yellow-600 prose-img:rounded-xl">
+                            <div className="prose prose-lg prose-slate max-w-measure prose-headings:font-bold prose-a:text-slate-900 prose-a:decoration-primary prose-a:decoration-2 prose-a:underline-offset-4 hover:prose-a:decoration-slate-900 prose-img:rounded-xl">
                                 {service.fullDescription ? (
                                     <RichText html={service.fullDescription} className="not-prose" />
                                 ) : (

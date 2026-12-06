@@ -59,7 +59,7 @@ export function BigNewsCard({ post, variant = "section", basePath = "/news", pre
 
             {/* Bottom content */}
             <div className={`relative mt-auto flex flex-col ${hero ? "p-5 xl:p-6 gap-2.5" : "p-6 gap-3"}`}>
-                <h3 className={`font-black text-white leading-snug group-hover:text-primary transition-colors ${hero ? "text-xl xl:text-2xl line-clamp-3 lg:line-clamp-2" : "text-xl md:text-2xl line-clamp-3"}`}>
+                <h3 className={`font-black text-white leading-snug title-accent ${hero ? "text-xl xl:text-2xl line-clamp-3 lg:line-clamp-2" : "text-xl md:text-2xl line-clamp-3"}`}>
                     {post.title}
                 </h3>
                 {post.excerpt && (
@@ -109,12 +109,12 @@ export function SmallNewsCard({ post, basePath = "/news" }: { post: NewsListItem
             <div className="flex flex-col justify-between min-w-0 flex-1">
                 <div className="flex flex-wrap gap-1 mb-1">
                     {post.categories?.slice(0, 1).map((cat) => (
-                        <span key={cat.id} className="text-xs font-bold uppercase tracking-widest text-primary">
+                        <span key={cat.id} className="text-xs font-bold uppercase tracking-widest text-slate-500">
                             {cat.title}
                         </span>
                     ))}
                 </div>
-                <p className="text-sm font-bold text-slate-900 line-clamp-2 leading-snug group-hover:text-primary transition-colors">
+                <p className="text-sm font-bold text-slate-900 line-clamp-2 leading-snug title-accent">
                     {post.title}
                 </p>
                 <div className="flex items-center gap-1 text-slate-400 text-xs mt-1">
@@ -178,7 +178,7 @@ export default function FeaturedNewsHero({ data }: FeaturedNewsHeroProps) {
                     </div>
                     <Link
                         href="/news"
-                        className="inline-flex items-center gap-1.5 min-h-11 text-sm font-bold text-primary hover:underline"
+                        className="inline-flex items-center gap-1.5 min-h-11 text-sm font-bold link-accent hover:gap-2.5"
                     >
                         Bütün xəbərlər <ArrowRight className="w-4 h-4" />
                     </Link>
@@ -199,7 +199,7 @@ export default function FeaturedNewsHero({ data }: FeaturedNewsHeroProps) {
                             {sideItems.length < 3 && (
                                 <Link
                                     href="/news"
-                                    className="flex-1 flex items-center justify-center rounded-xl border-2 border-dashed border-slate-200 hover:border-primary transition-colors text-sm font-semibold text-slate-400 hover:text-primary py-6"
+                                    className="flex-1 flex items-center justify-center rounded-xl border-2 border-dashed border-slate-200 hover:border-primary transition-colors text-sm font-semibold text-slate-400 hover:text-slate-900 py-6"
                                 >
                                     Bütün xəbərləri gör →
                                 </Link>

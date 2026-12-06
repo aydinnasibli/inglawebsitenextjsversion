@@ -67,22 +67,22 @@ export default function AboutPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <div className="flex flex-col gap-2 rounded-xl p-8 bg-white border border-slate-200 shadow-sm text-center">
                         <Award className="w-8 h-8 text-primary mb-2 mx-auto" aria-hidden="true" />
-                        <p className="text-3xl font-extrabold text-primary">13+</p>
+                        <p className="text-3xl font-extrabold text-slate-900">13+</p>
                         <p className="text-slate-500 text-sm font-medium uppercase tracking-wider mt-1">İllik Təcrübə</p>
                     </div>
                     <div className="flex flex-col gap-2 rounded-xl p-8 bg-white border border-slate-200 shadow-sm text-center">
                         <GraduationCap className="w-8 h-8 text-primary mb-2 mx-auto" aria-hidden="true" />
-                        <p className="text-3xl font-extrabold text-primary">500+</p>
+                        <p className="text-3xl font-extrabold text-slate-900">500+</p>
                         <p className="text-slate-500 text-sm font-medium uppercase tracking-wider mt-1">Məzun Tələbə</p>
                     </div>
                     <div className="flex flex-col gap-2 rounded-xl p-8 bg-white border border-slate-200 shadow-sm text-center">
                         <Users className="w-8 h-8 text-primary mb-2 mx-auto" aria-hidden="true" />
-                        <p className="text-3xl font-extrabold text-primary">50+</p>
+                        <p className="text-3xl font-extrabold text-slate-900">50+</p>
                         <p className="text-slate-500 text-sm font-medium uppercase tracking-wider mt-1">Təcrübəli Müəllim</p>
                     </div>
                     <div className="flex flex-col gap-2 rounded-xl p-8 bg-white border border-slate-200 shadow-sm text-center">
                         <Globe className="w-8 h-8 text-primary mb-2 mx-auto" aria-hidden="true" />
-                        <p className="text-3xl font-extrabold text-primary">15+</p>
+                        <p className="text-3xl font-extrabold text-slate-900">15+</p>
                         <p className="text-slate-500 text-sm font-medium uppercase tracking-wider mt-1">Ölkəyə Məzun</p>
                     </div>
                 </div>
@@ -92,7 +92,7 @@ export default function AboutPage() {
             <section className="bg-slate-50 py-20 mt-10">
                 <div className="container-page">
                     <div className="flex flex-col gap-4 mb-12">
-                        <p className="text-primary font-bold text-sm tracking-widest uppercase">Prinsiplərimiz</p>
+                        <p className="eyebrow">Prinsiplərimiz</p>
                         <h2 className="text-section-title font-bold max-w-2xl">
                             Dəyərlərimiz
                         </h2>
@@ -100,7 +100,7 @@ export default function AboutPage() {
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                         {/* Value 1 */}
                         <div className="group flex flex-col gap-5 rounded-2xl border border-slate-200 bg-white p-8 hover:border-primary transition-all shadow-sm">
-                            <div className="w-14 h-14 rounded-xl bg-primary/10 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-slate-900 transition-colors">
+                            <div className="w-14 h-14 rounded-xl bg-primary/10 flex items-center justify-center text-slate-900 group-hover:bg-primary group-hover:text-slate-900 transition-colors">
                                 <Award className="w-8 h-8" aria-hidden="true" />
                             </div>
                             <div className="flex flex-col gap-2">
@@ -112,7 +112,7 @@ export default function AboutPage() {
                         </div>
                         {/* Value 2 */}
                         <div className="group flex flex-col gap-5 rounded-2xl border border-slate-200 bg-white p-8 hover:border-primary transition-all shadow-sm">
-                            <div className="w-14 h-14 rounded-xl bg-primary/10 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-slate-900 transition-colors">
+                            <div className="w-14 h-14 rounded-xl bg-primary/10 flex items-center justify-center text-slate-900 group-hover:bg-primary group-hover:text-slate-900 transition-colors">
                                 <Lightbulb className="w-8 h-8" aria-hidden="true" />
                             </div>
                             <div className="flex flex-col gap-2">
@@ -124,7 +124,7 @@ export default function AboutPage() {
                         </div>
                         {/* Value 3 */}
                         <div className="group flex flex-col gap-5 rounded-2xl border border-slate-200 bg-white p-8 hover:border-primary transition-all shadow-sm">
-                            <div className="w-14 h-14 rounded-xl bg-primary/10 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-slate-900 transition-colors">
+                            <div className="w-14 h-14 rounded-xl bg-primary/10 flex items-center justify-center text-slate-900 group-hover:bg-primary group-hover:text-slate-900 transition-colors">
                                 <UserCheck className="w-8 h-8" aria-hidden="true" />
                             </div>
                             <div className="flex flex-col gap-2">
@@ -136,7 +136,7 @@ export default function AboutPage() {
                         </div>
                         {/* Value 4 */}
                         <div className="group flex flex-col gap-5 rounded-2xl border border-slate-200 bg-white p-8 hover:border-primary transition-all shadow-sm">
-                            <div className="w-14 h-14 rounded-xl bg-primary/10 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-slate-900 transition-colors">
+                            <div className="w-14 h-14 rounded-xl bg-primary/10 flex items-center justify-center text-slate-900 group-hover:bg-primary group-hover:text-slate-900 transition-colors">
                                 <Handshake className="w-8 h-8" aria-hidden="true" />
                             </div>
                             <div className="flex flex-col gap-2">
@@ -148,7 +148,7 @@ export default function AboutPage() {
                         </div>
                         {/* Value 5 */}
                         <div className="group flex flex-col gap-5 rounded-2xl border border-slate-200 bg-white p-8 hover:border-primary transition-all shadow-sm">
-                            <div className="w-14 h-14 rounded-xl bg-primary/10 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-slate-900 transition-colors">
+                            <div className="w-14 h-14 rounded-xl bg-primary/10 flex items-center justify-center text-slate-900 group-hover:bg-primary group-hover:text-slate-900 transition-colors">
                                 <Heart className="w-8 h-8" aria-hidden="true" />
                             </div>
                             <div className="flex flex-col gap-2">
@@ -160,7 +160,7 @@ export default function AboutPage() {
                         </div>
                         {/* Value 6 */}
                         <div className="group flex flex-col gap-5 rounded-2xl border border-slate-200 bg-white p-8 hover:border-primary transition-all shadow-sm">
-                            <div className="w-14 h-14 rounded-xl bg-primary/10 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-slate-900 transition-colors">
+                            <div className="w-14 h-14 rounded-xl bg-primary/10 flex items-center justify-center text-slate-900 group-hover:bg-primary group-hover:text-slate-900 transition-colors">
                                 <Eye className="w-8 h-8" aria-hidden="true" />
                             </div>
                             <div className="flex flex-col gap-2">
@@ -186,7 +186,7 @@ export default function AboutPage() {
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                     <div className="flex gap-4 p-6 bg-white border border-slate-200 rounded-2xl shadow-sm">
-                        <div className="size-12 rounded-full bg-primary/20 flex items-center justify-center shrink-0 text-primary">
+                        <div className="size-12 rounded-full bg-primary/20 flex items-center justify-center shrink-0 text-slate-900">
                             <TrendingUp className="w-6 h-6" aria-hidden="true" />
                         </div>
                         <div>
@@ -195,7 +195,7 @@ export default function AboutPage() {
                         </div>
                     </div>
                     <div className="flex gap-4 p-6 bg-white border border-slate-200 rounded-2xl shadow-sm">
-                        <div className="size-12 rounded-full bg-primary/20 flex items-center justify-center shrink-0 text-primary">
+                        <div className="size-12 rounded-full bg-primary/20 flex items-center justify-center shrink-0 text-slate-900">
                             <ThumbsUp className="w-6 h-6" aria-hidden="true" />
                         </div>
                         <div>
@@ -204,7 +204,7 @@ export default function AboutPage() {
                         </div>
                     </div>
                     <div className="flex gap-4 p-6 bg-white border border-slate-200 rounded-2xl shadow-sm">
-                        <div className="size-12 rounded-full bg-primary/20 flex items-center justify-center shrink-0 text-primary">
+                        <div className="size-12 rounded-full bg-primary/20 flex items-center justify-center shrink-0 text-slate-900">
                             <Sparkles className="w-6 h-6" aria-hidden="true" />
                         </div>
                         <div>
@@ -213,7 +213,7 @@ export default function AboutPage() {
                         </div>
                     </div>
                     <div className="flex gap-4 p-6 bg-white border border-slate-200 rounded-2xl shadow-sm">
-                        <div className="size-12 rounded-full bg-primary/20 flex items-center justify-center shrink-0 text-primary">
+                        <div className="size-12 rounded-full bg-primary/20 flex items-center justify-center shrink-0 text-slate-900">
                             <BadgeCheck className="w-6 h-6" aria-hidden="true" />
                         </div>
                         <div>

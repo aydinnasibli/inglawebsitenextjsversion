@@ -48,7 +48,7 @@ export default async function FairsPage() {
                     <p className="text-slate-400 text-lg">Hal-hazırda planlaşdırılmış sərgi yoxdur.</p>
                     <Link
                         href="/studyabroad"
-                        className="mt-6 inline-flex items-center gap-2 min-h-11 text-sm font-bold text-primary hover:gap-3 transition-all"
+                        className="mt-6 inline-flex items-center gap-2 min-h-11 text-sm font-bold link-accent hover:gap-3"
                     >
                         Xaricdə Təhsilə qayıt <ChevronRight className="w-4 h-4" />
                     </Link>

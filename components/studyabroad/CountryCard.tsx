@@ -55,7 +55,7 @@ export default function CountryCard({
                 )}
             </div>
             <div className="flex flex-col gap-2 p-5 grow">
-                <h3 className="text-base font-black text-slate-900 group-hover:text-primary transition-colors leading-snug">
+                <h3 className="text-base font-black text-slate-900 title-accent leading-snug">
                     {country.nameAz || country.name}
                 </h3>
                 {country.shortDescription && (
@@ -68,7 +68,7 @@ export default function CountryCard({
                         <GraduationCap aria-hidden="true" className="w-3.5 h-3.5 text-primary" />
                         {country.universitiesCount}+ tərəfdaş
                     </span>
-                    <span className="flex items-center gap-1 text-xs font-bold text-primary group-hover:gap-2 transition-all">
+                    <span className="flex items-center gap-1 text-xs font-bold text-slate-900 title-accent group-hover:gap-2 transition-all">
                         Universitetlər <ArrowRight aria-hidden="true" className="w-3.5 h-3.5" />
                     </span>
                 </div>

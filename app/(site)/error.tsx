@@ -18,7 +18,7 @@ export default function Error({
 
     return (
         <div className="flex-1 flex flex-col items-center justify-center text-center px-6 py-24 bg-background-light">
-            <p className="text-primary font-bold text-sm uppercase tracking-widest mb-3">Xəta</p>
+            <p className="eyebrow mb-3">Xəta</p>
             <h1 className="text-3xl md:text-4xl font-black text-slate-900 mb-4">
                 Nəsə səhv getdi
             </h1>
@@ -35,7 +35,7 @@ export default function Error({
                 </button>
                 <Link
                     href="/"
-                    className="px-7 py-3 border-2 border-slate-200 text-slate-900 rounded-xl font-bold text-sm hover:border-primary hover:text-primary transition-all"
+                    className="px-7 py-3 border-2 border-slate-200 text-slate-900 rounded-xl font-bold text-sm hover:border-slate-900 hover:text-slate-900 transition-all"
                 >
                     Ana Səhifə
                 </Link>

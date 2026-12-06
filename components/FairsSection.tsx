@@ -16,7 +16,7 @@ interface FairsSectionProps {
 }
 
 const STATUS_CONFIG = {
-    upcoming: { label: "Tezliklə", classes: "bg-primary/10 text-primary border-primary/20" },
+    upcoming: { label: "Tezliklə", classes: "bg-primary/15 text-slate-900 border-primary/30" },
     ongoing:  { label: "Davam edir", classes: "bg-emerald-50 text-emerald-700 border-emerald-200" },
     completed:{ label: "Tamamlandı", classes: "bg-slate-100 text-slate-500 border-slate-200" },
 };
@@ -36,7 +36,7 @@ export default function FairsSection({ fairs, showHeader = true, className = "bg
                 {showHeader && (
                     <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-12">
                         <div>
-                            <p className="text-primary font-bold text-sm uppercase tracking-widest mb-2">Tədbirlər</p>
+                            <p className="eyebrow mb-2">Tədbirlər</p>
                             <h2 className="text-section-title font-black text-slate-900">
                                 Universitetlər Sərgiləri
                             </h2>
@@ -46,7 +46,7 @@ export default function FairsSection({ fairs, showHeader = true, className = "bg
                         </div>
                         <Link
                             href="/studyabroad/fairs"
-                            className="shrink-0 flex items-center gap-1.5 min-h-11 text-sm font-bold text-primary hover:gap-3 transition-all"
+                            className="shrink-0 flex items-center gap-1.5 min-h-11 text-sm font-bold link-accent hover:gap-3"
                         >
                             Hamısına bax <ArrowRight className="w-4 h-4" />
                         </Link>
@@ -97,13 +97,13 @@ export default function FairsSection({ fairs, showHeader = true, className = "bg
                                 <div className="flex flex-col gap-3 p-5 grow">
                                     {/* Date pill */}
                                     <div className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-primary/10 border border-primary/20 rounded-full w-fit">
-                                        <Calendar className="w-3.5 h-3.5 text-primary shrink-0" />
-                                        <span className="text-xs font-bold text-primary leading-none">
+                                        <Calendar className="w-3.5 h-3.5 text-slate-700 shrink-0" />
+                                        <span className="text-xs font-bold text-slate-800 leading-none">
                                             {formatDateRange(fair.startDate, fair.endDate)}
                                         </span>
                                     </div>
 
-                                    <CardTitle className="text-base font-black text-slate-900 group-hover:text-primary transition-colors leading-snug">
+                                    <CardTitle className="text-base font-black text-slate-900 title-accent leading-snug">
                                         {fair.name}
                                     </CardTitle>
 
@@ -144,7 +144,7 @@ export default function FairsSection({ fairs, showHeader = true, className = "bg
                                                     +{fair.participatingUniversities.length - 4}
                                                 </span>
                                             )}
-                                            <span className="ml-auto flex items-center gap-1 text-xs font-bold text-primary group-hover:gap-2 transition-all">
+                                            <span className="ml-auto flex items-center gap-1 text-xs font-bold text-slate-900 title-accent group-hover:gap-2 transition-all">
                                                 Ətraflı <ArrowRight className="w-3.5 h-3.5" />
                                             </span>
                                         </div>
@@ -152,7 +152,7 @@ export default function FairsSection({ fairs, showHeader = true, className = "bg
 
                                     {!fair.participatingUniversities?.length && (
                                         <div className="mt-auto pt-3 border-t border-slate-100 flex justify-end">
-                                            <span className="flex items-center gap-1 text-xs font-bold text-primary group-hover:gap-2 transition-all">
+                                            <span className="flex items-center gap-1 text-xs font-bold text-slate-900 title-accent group-hover:gap-2 transition-all">
                                                 Ətraflı <ArrowRight className="w-3.5 h-3.5" />
                                             </span>
                                         </div>

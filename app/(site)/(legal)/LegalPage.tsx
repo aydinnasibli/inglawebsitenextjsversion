@@ -64,11 +64,11 @@ export default function LegalPage({ title, intro, lastUpdated, sections }: Legal
                     <div className="mt-14 pt-8 border-t border-slate-200">
                         <p className="text-slate-600 md:text-lg leading-relaxed">
                             Bu sənədlə bağlı sualınız varsa,{" "}
-                            <a href="mailto:info@inglaschool.com" className="text-primary font-semibold hover:underline">
+                            <a href="mailto:info@inglaschool.com" className="link-accent font-semibold">
                                 info@inglaschool.com
                             </a>{" "}
                             ünvanına yazın və ya{" "}
-                            <Link href="/contact" className="text-primary font-semibold hover:underline">
+                            <Link href="/contact" className="link-accent font-semibold">
                                 əlaqə səhifəsindən
                             </Link>{" "}
                             bizimlə əlaqə saxlayın.

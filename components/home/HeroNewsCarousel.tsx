@@ -106,7 +106,7 @@ export default function HeroNewsCarousel({ items, basePath, className = "" }: {
         >
             <div className="flex items-center justify-between gap-4">
                 <NewsLabel />
-                <Link href={basePath} className="inline-flex items-center gap-1.5 min-h-11 text-sm font-bold text-primary hover:underline">
+                <Link href={basePath} className="inline-flex items-center gap-1.5 min-h-11 text-sm font-bold link-accent hover:gap-2.5">
                     Bütün xəbərlər <ArrowRight aria-hidden="true" className="w-4 h-4" />
                 </Link>
             </div>
@@ -211,7 +211,7 @@ function NewsRow({ post, basePath }: { post: NewsListItem; basePath: HeadlineBas
                 )}
             </span>
             <span className="min-w-0 flex-1">
-                <span className="text-sm font-bold leading-snug text-slate-900 line-clamp-2 transition-colors group-hover:text-primary">
+                <span className="text-sm font-bold leading-snug text-slate-900 line-clamp-2 title-accent">
                     {post.title}
                 </span>
                 <span className="mt-1 flex items-center gap-1 text-xs text-slate-400">

@@ -59,7 +59,7 @@ export default function ContactPage() {
                     {/* ── LEFT: Offices ── */}
                     <div className="flex flex-col gap-8">
                         <div>
-                            <p className="text-primary font-bold text-sm uppercase tracking-widest mb-2">Ofislərimiz</p>
+                            <p className="eyebrow mb-2">Ofislərimiz</p>
                             <h2 className="text-2xl md:text-3xl font-black text-slate-900">Ünvanlarımız</h2>
                         </div>
 
@@ -70,7 +70,7 @@ export default function ContactPage() {
                                         <location.Icon className="w-5 h-5 text-primary" aria-hidden="true" />
                                     </div>
                                     <div>
-                                        <span className="text-xs font-bold text-primary uppercase tracking-widest">{location.badge}</span>
+                                        <span className="text-xs font-bold text-slate-500 uppercase tracking-widest">{location.badge}</span>
                                         <p className="font-black text-slate-900 text-sm leading-tight">{location.name}</p>
                                     </div>
                                 </div>
@@ -81,7 +81,7 @@ export default function ContactPage() {
                                             <p className="text-xs text-slate-500 uppercase tracking-wide font-bold mb-0.5">Ünvan</p>
                                             <p className="text-sm text-slate-700">{location.address}</p>
                                             <a href={`https://maps.google.com/?q=${location.mapQuery}`} target="_blank" rel="noreferrer"
-                                                className="text-xs text-primary font-bold inline-flex min-h-11 items-center gap-1 hover:underline">
+                                                className="text-xs link-accent font-bold inline-flex min-h-11 items-center gap-1">
                                                 Xəritədə bax <ExternalLink className="w-3 h-3" aria-hidden="true" />
                                             </a>
                                         </div>
@@ -94,7 +94,7 @@ export default function ContactPage() {
                                                 {location.schools.map(s => (
                                                     <li key={s.phone} className="flex items-center justify-between gap-4">
                                                         <span className="text-xs text-slate-500">{s.name}</span>
-                                                        <a href={`tel:${s.phone.replace(/\s/g, "")}`} className="inline-flex min-h-11 shrink-0 items-center text-sm font-bold text-slate-700 hover:text-primary transition-colors">{s.phone}</a>
+                                                        <a href={`tel:${s.phone.replace(/\s/g, "")}`} className="inline-flex min-h-11 shrink-0 items-center text-sm font-bold text-slate-700 hover:text-slate-900 transition-colors">{s.phone}</a>
                                                     </li>
                                                 ))}
                                             </ul>
@@ -105,14 +105,14 @@ export default function ContactPage() {
                                             <Mail className="w-4 h-4 text-primary shrink-0 mt-0.5" aria-hidden="true" />
                                             <div className="min-w-0">
                                                 <p className="text-xs text-slate-500 uppercase tracking-wide font-bold mb-0.5">E-poçt</p>
-                                                <a href={`mailto:${location.email}`} className="inline-flex min-h-11 items-center text-sm text-slate-700 hover:text-primary transition-colors break-all">{location.email}</a>
+                                                <a href={`mailto:${location.email}`} className="inline-flex min-h-11 items-center text-sm text-slate-700 hover:text-slate-900 transition-colors break-all">{location.email}</a>
                                             </div>
                                         </div>
                                         <div className="flex gap-3">
                                             <Clock className="w-4 h-4 text-primary shrink-0 mt-0.5" aria-hidden="true" />
                                             <div>
                                                 <p className="text-xs text-slate-500 uppercase tracking-wide font-bold mb-0.5">İş Saatı</p>
-                                                <p className="text-sm font-bold text-primary">{location.hours}</p>
+                                                <p className="text-sm font-bold text-slate-900">{location.hours}</p>
                                             </div>
                                         </div>
                                     </div>
@@ -149,7 +149,7 @@ export default function ContactPage() {
                         show the whole form (a 768px laptop's browser window isn't). */}
                     <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 sm:p-8 lg:top-28 lg:[@media(min-height:50rem)]:sticky">
                         <div className="mb-8">
-                            <p className="text-primary font-bold text-sm uppercase tracking-widest mb-2">Yazın</p>
+                            <p className="eyebrow mb-2">Yazın</p>
                             <h2 className="text-2xl font-black text-slate-900">Müraciət Formu</h2>
                             <p className="text-slate-500 text-sm mt-1">Formu doldurun, ən qısa müddətdə cavab verəcəyik.</p>
                         </div>
