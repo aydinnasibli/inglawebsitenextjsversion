@@ -432,7 +432,7 @@ export const collections: Collection[] = [
             { name: 'publishedAt', label: 'Dərc tarixi', type: 'datetime', required: true, defaultNow: true },
             { name: 'excerpt', label: 'Qısa məzmun', type: 'textarea', rows: 3 },
             { name: 'body', label: 'Mətn', type: 'richText' },
-            { name: 'featured', label: 'Seçilmiş', type: 'boolean', help: 'Xəbər ana səhifənin yuxarı hissəsində göstərilir.' },
+            { name: 'featured', label: 'Seçilmiş', type: 'boolean', help: 'Xəbərlər səhifəsinin yuxarısında böyük kartda göstərilir. Ana səhifədə ən son 5 xəbər dərc tarixinə görə göstərilir.' },
             { ...active, label: 'Dərc olunub', help: 'Dərc olunmamış xəbərlər saytda göstərilmir.' },
             seoObject,
         ],

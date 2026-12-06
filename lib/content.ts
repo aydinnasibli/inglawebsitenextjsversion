@@ -417,6 +417,9 @@ export const getPostSlugs = cache(async (): Promise<string[]> => {
 
 // ─── News ────────────────────────────────────────────────────────────────────
 
+/** How many stories the homepage news carousel cycles through. */
+export const HOMEPAGE_NEWS_COUNT = 5
+
 export const getNewsCategories = cache(async (): Promise<NewsCategory[]> => {
     const rows = await db.select().from(newsCategories).orderBy(asc(newsCategories.title))
     return rows.map(serialize)
@@ -453,13 +456,14 @@ export const getNewsSlugs = cache(async (): Promise<string[]> => {
     return rows.map((r) => r.slug)
 })
 
-/** Featured story plus the four latest, for the homepage news block. */
+/**
+ * The five newest stories by Dərc tarixi (publishedAt), for the homepage
+ * carousel. The "Seçilmiş" flag does not jump the queue here: it only picks
+ * the big card on the /news page.
+ */
 export const getHomepageNews = cache(async (): Promise<HomepageNews> => {
     const all = await getNews()
-    return {
-        featured: all.find((item) => item.featured) ?? null,
-        latest: all.slice(0, 4),
-    }
+    return { latest: all.slice(0, HOMEPAGE_NEWS_COUNT) }
 })
 
 // ─── Sitemap ─────────────────────────────────────────────────────────────────

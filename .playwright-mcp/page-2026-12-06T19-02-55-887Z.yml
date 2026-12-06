@@ -1,0 +1,354 @@
+- generic [active] [ref=e1]:
+  - link "Əsas məzmuna keç" [ref=e2] [cursor=pointer]:
+    - /url: "#main-content"
+  - banner [ref=e3]:
+    - generic [ref=e4]:
+      - generic [ref=e5]:
+        - link [ref=e6] [cursor=pointer]:
+          - /url: /
+          - img "Ingla School Logo" [ref=e8]
+        - navigation "Əsas menyu" [ref=e9]:
+          - link "Tədris İstiqamətlərimiz" [ref=e10] [cursor=pointer]:
+            - /url: /services
+          - link "Xaricdə Təhsil" [ref=e11] [cursor=pointer]:
+            - /url: /studyabroad
+          - link "Tədbirlər" [ref=e12] [cursor=pointer]:
+            - /url: /studyabroad/fairs
+          - link "Preschool" [ref=e13] [cursor=pointer]:
+            - /url: /preschool
+          - link "Təlim Mərkəzi" [ref=e14] [cursor=pointer]:
+            - /url: /training-center
+          - link "Haqqımızda" [ref=e15] [cursor=pointer]:
+            - /url: /about
+          - link "Blog" [ref=e16] [cursor=pointer]:
+            - /url: /blog
+      - link "Bizimlə Əlaqə" [ref=e18] [cursor=pointer]:
+        - /url: /contact
+  - main [ref=e19]:
+    - generic [ref=e20]:
+      - generic [ref=e23]:
+        - generic [ref=e24]:
+          - paragraph [ref=e25]: Niyə Ingla School?
+          - heading [level=1] [ref=e26]:
+            - text: Bakıda
+            - generic [ref=e27]: Beynəlxalq
+            - text: Standartlarda Təhsil
+          - paragraph [ref=e30]: Dil kurslarından xaricdə təhsilə, preschooldan peşəkar sertifikat proqramlarına qədər — hər ehtiyacınız üçün doğru proqram burada.
+        - region "Son xəbərlər" [ref=e31]:
+          - generic [ref=e32]:
+            - heading "Son Xəbərlər" [level=2] [ref=e33]
+            - link "Bütün xəbərlər" [ref=e37] [cursor=pointer]:
+              - /url: /news
+          - group "1 / 5" [ref=e41]:
+            - link [ref=e42] [cursor=pointer]:
+              - /url: /news/ingla-school-da-heyder-eliyevin-103-illiyine-hesr-olunmus-riyaziyyat-olimpiadasi-kecirildi
+              - img "Ingla School-da Heydər Əliyevin 103 illiyinə həsr olunmuş Riyaziyyat Olimpiadası keçirildi!" [ref=e43]
+              - generic [ref=e45]:
+                - heading "Ingla School-da Heydər Əliyevin 103 illiyinə həsr olunmuş Riyaziyyat Olimpiadası keçirildi!" [level=3] [ref=e46]
+                - paragraph [ref=e47]: Ingla School-da Ümummilli Lider Heydər Əliyevin anadan olmasının 103 illiyinə həsr olunmuş Riyaziyyat Olimpiadası keçirilib
+                - generic [ref=e48]:
+                  - time [ref=e52]: 6 dekabr 2026
+                  - generic [ref=e53]: Ətraflı
+          - generic [ref=e56]:
+            - generic [ref=e57]:
+              - button "Xəbər 1 / 5" [ref=e58]
+              - button "Xəbər 2 / 5" [ref=e61]
+              - button "Xəbər 3 / 5" [ref=e63]
+              - button "Xəbər 4 / 5" [ref=e65]
+              - button "Xəbər 5 / 5" [ref=e67]
+            - button "Əvvəlki xəbər" [ref=e69]
+            - button "Növbəti xəbər" [ref=e72]
+          - generic [ref=e75]:
+            - link [ref=e77] [cursor=pointer]:
+              - /url: /news/ingla-school-ve-crossmedia-young-reporters-layihesini-heyata-kecirdi
+              - img "lngla School-da Young Reporters lahiyəsi uğurla başa çatdı!" [ref=e79]
+              - generic [ref=e80]:
+                - paragraph [ref=e81]: lngla School-da Young Reporters lahiyəsi uğurla başa çatdı!
+                - time [ref=e85]: 28 noyabr 2026
+            - link [ref=e87] [cursor=pointer]:
+              - /url: /news/avropada-tehsil-vebinari
+              - img "Avropada Təhsil Vebinarı" [ref=e89]
+              - generic [ref=e90]:
+                - paragraph [ref=e91]: Avropada Təhsil Vebinarı
+                - time [ref=e95]: 28 noyabr 2026
+        - generic [ref=e96]:
+          - list [ref=e97]:
+            - listitem [ref=e98]:
+              - generic [ref=e102]: Sertifikatlı Müəllimlər
+            - listitem [ref=e103]:
+              - generic [ref=e107]: Beynəlxalq Proqramlar
+            - listitem [ref=e108]:
+              - generic [ref=e112]: Fərdi Yanaşma
+          - generic [ref=e113]:
+            - paragraph [ref=e114]: Əsas İstiqamətlər
+            - generic [ref=e115]:
+              - link "Tədris İstiqamətləri Dil, IELTS, SAT" [ref=e116] [cursor=pointer]:
+                - /url: /services
+                - generic [ref=e120]:
+                  - generic [ref=e121]: Tədris İstiqamətləri
+                  - generic [ref=e122]: Dil, IELTS, SAT
+              - link "Preschool 2-6 yaş proqramları" [ref=e125] [cursor=pointer]:
+                - /url: /preschool
+                - generic [ref=e129]:
+                  - generic [ref=e130]: Preschool
+                  - generic [ref=e131]: 2-6 yaş proqramları
+              - link "Təlim Mərkəzi Korporativ & sertifikat" [ref=e134] [cursor=pointer]:
+                - /url: /training-center
+                - generic [ref=e138]:
+                  - generic [ref=e139]: Təlim Mərkəzi
+                  - generic [ref=e140]: Korporativ & sertifikat
+          - generic [ref=e143]:
+            - link "Xaricdə Təhsil" [ref=e144] [cursor=pointer]:
+              - /url: /studyabroad
+            - link "Haqqımızda" [ref=e148] [cursor=pointer]:
+              - /url: /about
+      - generic [ref=e151]:
+        - generic [ref=e159]:
+          - paragraph [ref=e160]: 750+
+          - paragraph [ref=e161]: Aktiv Tələbələr
+        - generic [ref=e167]:
+          - paragraph [ref=e168]: 98%
+          - paragraph [ref=e169]: Qəbul Faizi
+        - generic [ref=e176]:
+          - paragraph [ref=e177]: 50+
+          - paragraph [ref=e178]: Tərəfdaşlar
+        - generic [ref=e183]:
+          - paragraph [ref=e184]: 4.9/5
+          - paragraph [ref=e185]: Məmnuniyyət
+      - generic [ref=e187]:
+        - generic [ref=e188]:
+          - generic [ref=e189]:
+            - paragraph [ref=e190]: Proqramlarımız
+            - heading "Hər ehtiyac üçün doğru proqram" [level=2] [ref=e191]
+          - link "Bütün proqramlara bax" [ref=e192] [cursor=pointer]:
+            - /url: /services
+        - generic [ref=e195]:
+          - link [ref=e196] [cursor=pointer]:
+            - /url: /services
+            - generic [ref=e197]:
+              - img "Dil Kursları & IELTS" [ref=e198]
+              - generic [ref=e205]:
+                - heading "Dil Kursları & IELTS" [level=3] [ref=e206]
+                - paragraph [ref=e207]: Başlanğıcdan C1-ə qədər intensiv dil proqramları və sınaq hazırlığı.
+                - generic [ref=e208]: Proqramlara bax
+          - link [ref=e211] [cursor=pointer]:
+            - /url: /studyabroad
+            - generic [ref=e212]:
+              - img "Xaricdə Təhsil" [ref=e213]
+              - generic [ref=e219]:
+                - heading "Xaricdə Təhsil" [level=3] [ref=e220]
+                - paragraph [ref=e221]: 50+ aparıcı universitetə qəbul, viza dəstəyi və tam müşayiət.
+                - generic [ref=e222]: Ölkələrə bax
+          - link [ref=e225] [cursor=pointer]:
+            - /url: /preschool
+            - generic [ref=e226]:
+              - img "Preschool" [ref=e227]
+              - generic [ref=e233]:
+                - heading "Preschool" [level=3] [ref=e234]
+                - paragraph [ref=e235]: 2–6 yaş uşaqlar üçün oyun əsaslı erkən inkişaf.
+                - generic [ref=e236]: Ətraflı
+          - link [ref=e239] [cursor=pointer]:
+            - /url: /training-center
+            - generic [ref=e245]:
+              - heading "Təlim Mərkəzi" [level=3] [ref=e246]
+              - paragraph [ref=e247]: Peşəkar sertifikat proqramları.
+              - generic [ref=e248]: Bax
+      - generic [ref=e252]:
+        - generic [ref=e253]:
+          - generic [ref=e254]:
+            - paragraph [ref=e255]: Tədbirlər
+            - heading "Universitetlər Sərgiləri" [level=2] [ref=e256]
+            - paragraph [ref=e257]: Xarici universitetlərin nümayəndələri ilə birbaşa görüşün, suallarınıza cavab alın.
+          - link "Hamısına bax" [ref=e258] [cursor=pointer]:
+            - /url: /studyabroad/fairs
+        - generic [ref=e261]:
+          - link "Özbəkistan universitetlərinin Bakıda III Sərgisi Tamamlandı 23 may 2026 Özbəkistan universitetlərinin Bakıda III Sərgisi AMEA Mərkəzi Elmi Kitabxanası, Bakı Bakıda keçirilən Özbəkistan Universitetlərinin III Sərgisi gənclərə vasitəçisiz qəbul, təqaüd və tanınan diplomlar təklif edib. Bu tədbir Türk dünyasında təhsil əlaqələrini gücləndirir. Ətraflı" [ref=e262] [cursor=pointer]:
+            - /url: /studyabroad/fairs/oezb-kistan-universitetl-rinin-bakida-iii-s-rgisi
+            - generic [ref=e263]:
+              - img "Özbəkistan universitetlərinin Bakıda III Sərgisi" [ref=e264]
+              - generic [ref=e266]: Tamamlandı
+            - generic [ref=e267]:
+              - generic [ref=e268]: 23 may 2026
+              - heading "Özbəkistan universitetlərinin Bakıda III Sərgisi" [level=3] [ref=e272]
+              - generic [ref=e273]: AMEA Mərkəzi Elmi Kitabxanası, Bakı
+              - paragraph [ref=e277]: Bakıda keçirilən Özbəkistan Universitetlərinin III Sərgisi gənclərə vasitəçisiz qəbul, təqaüd və tanınan diplomlar təklif edib. Bu tədbir Türk dünyasında təhsil əlaqələrini gücləndirir.
+              - generic [ref=e278]: Ətraflı
+          - link "Özbəkistan Ali Təhsil Müəssisələrinin Üçüncü Sərgisi Tamamlandı 23 may 2026 Özbəkistan Ali Təhsil Müəssisələrinin Üçüncü Sərgisi AMEA Mərkəzi Elmi Kitabxana Short Description Ətraflı" [ref=e282] [cursor=pointer]:
+            - /url: /studyabroad/fairs/oezb-kistan-ali-t-hsil-mue-ssis-l-rinin-uecuencue-s-rgisi
+            - generic [ref=e283]:
+              - img "Özbəkistan Ali Təhsil Müəssisələrinin Üçüncü Sərgisi" [ref=e284]
+              - generic [ref=e286]: Tamamlandı
+            - generic [ref=e287]:
+              - generic [ref=e288]: 23 may 2026
+              - heading "Özbəkistan Ali Təhsil Müəssisələrinin Üçüncü Sərgisi" [level=3] [ref=e292]
+              - generic [ref=e293]: AMEA Mərkəzi Elmi Kitabxana
+              - paragraph [ref=e297]: Short Description
+              - generic [ref=e298]: Ətraflı
+          - link "Özbəkistan universitetlərinin Bakıda II Sərgisi Tamamlandı 31 yanvar 2026 Özbəkistan universitetlərinin Bakıda II Sərgisi AMEA Mərkəzi Elmi Kitabxanası, Bakı Bakıda keçirilən II Özbəkistan Universitetləri Təhsil Sərgisində 2 mindən çox gənc iştirak edib. \"Ingla International ETC\" tərəfindən təşkil olunan tədbir iki ölkə arasında akademik tərəfdaşlığı yeni zirvəyə qaldırıb. Ətraflı" [ref=e302] [cursor=pointer]:
+            - /url: /studyabroad/fairs/oezb-kistan-universitetl-rinin-bakida-ii-s-rgisi
+            - generic [ref=e303]:
+              - img "Özbəkistan universitetlərinin Bakıda II Sərgisi" [ref=e304]
+              - generic [ref=e306]: Tamamlandı
+            - generic [ref=e307]:
+              - generic [ref=e308]: 31 yanvar 2026
+              - heading "Özbəkistan universitetlərinin Bakıda II Sərgisi" [level=3] [ref=e312]
+              - generic [ref=e313]: AMEA Mərkəzi Elmi Kitabxanası, Bakı
+              - paragraph [ref=e317]: Bakıda keçirilən II Özbəkistan Universitetləri Təhsil Sərgisində 2 mindən çox gənc iştirak edib. "Ingla International ETC" tərəfindən təşkil olunan tədbir iki ölkə arasında akademik tərəfdaşlığı yeni zirvəyə qaldırıb.
+              - generic [ref=e318]: Ətraflı
+      - generic [ref=e323]:
+        - generic [ref=e324]:
+          - generic [ref=e325]:
+            - paragraph [ref=e326]: Ölkələr
+            - heading "Populyar Təhsil Mərkəzləri" [level=2] [ref=e327]
+          - link "Hamısına bax" [ref=e328] [cursor=pointer]:
+            - /url: /studyabroad
+        - generic [ref=e331]:
+          - link "Türkiyə 150+ Universitet Türkiyə Bakalavr, magistr və doktorantura üzrə təhsil 150+ tərəfdaş Universitetlər" [ref=e332] [cursor=pointer]:
+            - /url: /studyabroad/turkiye
+            - generic [ref=e333]:
+              - img "Türkiyə" [ref=e334]
+              - generic [ref=e336]: 150+ Universitet
+            - generic [ref=e337]:
+              - heading "Türkiyə" [level=3] [ref=e338]
+              - paragraph [ref=e339]: Bakalavr, magistr və doktorantura üzrə təhsil
+              - generic [ref=e340]:
+                - generic [ref=e341]: 150+ tərəfdaş
+                - generic [ref=e345]: Universitetlər
+          - link "Uzbekistan 100+ Universitet Özbəkistan Bakalavr, Magistr və Doktorantura pilləsi üzrə təhsil. 100+ tərəfdaş Universitetlər" [ref=e348] [cursor=pointer]:
+            - /url: /studyabroad/uzbekistan
+            - generic [ref=e349]:
+              - img "Uzbekistan" [ref=e350]
+              - generic [ref=e352]: 100+ Universitet
+            - generic [ref=e353]:
+              - heading "Özbəkistan" [level=3] [ref=e354]
+              - paragraph [ref=e355]: Bakalavr, Magistr və Doktorantura pilləsi üzrə təhsil.
+              - generic [ref=e356]:
+                - generic [ref=e357]: 100+ tərəfdaş
+                - generic [ref=e361]: Universitetlər
+          - link "Amerika 7+ Universitet Amerika Bakalavr, magistr və doktorantura üzrə təhsil alın 7+ tərəfdaş Universitetlər" [ref=e364] [cursor=pointer]:
+            - /url: /studyabroad/amerika
+            - generic [ref=e365]:
+              - img "Amerika" [ref=e366]
+              - generic [ref=e368]: 7+ Universitet
+            - generic [ref=e369]:
+              - heading "Amerika" [level=3] [ref=e370]
+              - paragraph [ref=e371]: Bakalavr, magistr və doktorantura üzrə təhsil alın
+              - generic [ref=e372]:
+                - generic [ref=e373]: 7+ tərəfdaş
+                - generic [ref=e377]: Universitetlər
+          - link "Almaniya 10+ Universitet Almaniya Bakalavr və magistr təhsili 10+ tərəfdaş Universitetlər" [ref=e380] [cursor=pointer]:
+            - /url: /studyabroad/almaniya
+            - generic [ref=e381]:
+              - img "Almaniya" [ref=e382]
+              - generic [ref=e384]: 10+ Universitet
+            - generic [ref=e385]:
+              - heading "Almaniya" [level=3] [ref=e386]
+              - paragraph [ref=e387]: Bakalavr və magistr təhsili
+              - generic [ref=e388]:
+                - generic [ref=e389]: 10+ tərəfdaş
+                - generic [ref=e393]: Universitetlər
+      - generic [ref=e398]:
+        - generic [ref=e399]:
+          - paragraph [ref=e400]: Suallar
+          - heading "Tez-tez Verilən Suallar" [level=2] [ref=e401]
+          - paragraph [ref=e402]: Ən çox soruşulan suallara burada cavab tapacaqsınız.
+        - generic [ref=e403]:
+          - heading [level=3] [ref=e405]:
+            - button "İngilis dilini nə qədər müddətə öyrənərəm?" [ref=e406]
+          - heading [level=3] [ref=e411]:
+            - button "İngilis dilində bir leveli tamamlamaq nə qədər vaxt alır?" [ref=e412]
+          - heading [level=3] [ref=e417]:
+            - button "Xaricdə Təhsil almaq üçün ingilis dili vacibdir?" [ref=e418]
+          - heading [level=3] [ref=e423]:
+            - button "Self-study ilə ingilis dilini öyrənə bilərəm?" [ref=e424]
+          - heading [level=3] [ref=e429]:
+            - button "Xaricdə bakalavr təhsili üçün hansı nəticələr olmalıdır?" [ref=e430]
+          - heading [level=3] [ref=e435]:
+            - button "Xaricdə ödənişsiz təhsil ala bilərəmmi?" [ref=e436]
+      - generic [ref=e442]:
+        - generic [ref=e443]:
+          - heading "Bu gün başlayın" [level=2] [ref=e444]
+          - paragraph [ref=e445]: Peşəkar müəllimlər, beynəlxalq proqramlar və sizin uğurunuza həsr olunmuş bir komanda sizi gözləyir.
+        - link "Proqramlara Bax" [ref=e447] [cursor=pointer]:
+          - /url: /services
+  - link "Bizimlə əlaqə" [ref=e450] [cursor=pointer]:
+    - /url: https://wa.me/994103104114
+  - contentinfo [ref=e454]:
+    - generic [ref=e455]:
+      - generic [ref=e456]:
+        - generic [ref=e457]:
+          - img "Ingla School Logo" [ref=e459]
+          - heading "Ingla School" [level=2] [ref=e460]
+        - paragraph [ref=e461]: Uğurlu gələcəyiniz üçün peşəkar təhsil həlləri təqdim edirik. Beynəlxalq standartlarda keyfiyyətli təhsil xidmətləri.
+        - generic [ref=e462]:
+          - link "Facebook" [ref=e463] [cursor=pointer]:
+            - /url: https://facebook.com
+          - link "Instagram" [ref=e466] [cursor=pointer]:
+            - /url: https://instagram.com
+          - link "WhatsApp" [ref=e469] [cursor=pointer]:
+            - /url: https://wa.me/994103107117
+      - generic [ref=e472]:
+        - heading "Əsas Səhifələr" [level=3] [ref=e473]
+        - list [ref=e474]:
+          - listitem [ref=e475]:
+            - link "Tədris İstiqamətləri" [ref=e476] [cursor=pointer]:
+              - /url: /services
+          - listitem [ref=e477]:
+            - link "Xaricdə Təhsil" [ref=e478] [cursor=pointer]:
+              - /url: /studyabroad
+          - listitem [ref=e479]:
+            - link "Preschool" [ref=e480] [cursor=pointer]:
+              - /url: /preschool
+          - listitem [ref=e481]:
+            - link "Təlim Mərkəzi" [ref=e482] [cursor=pointer]:
+              - /url: /training-center
+          - listitem [ref=e483]:
+            - link "Haqqımızda" [ref=e484] [cursor=pointer]:
+              - /url: /about
+          - listitem [ref=e485]:
+            - link "Blog" [ref=e486] [cursor=pointer]:
+              - /url: /blog
+          - listitem [ref=e487]:
+            - link "Tez-tez Verilən Suallar" [ref=e488] [cursor=pointer]:
+              - /url: /faq
+      - generic [ref=e489]:
+        - heading "Əlaqə Məlumatları" [level=3] [ref=e490]
+        - list [ref=e491]:
+          - listitem [ref=e492]:
+            - generic [ref=e496]:
+              - generic [ref=e497]: Zahid Xəlilov
+              - generic [ref=e498]: Baku, Azerbaijan
+          - listitem [ref=e499]:
+            - generic [ref=e502]:
+              - link "010 310 71 17" [ref=e503] [cursor=pointer]:
+                - /url: tel:+994103107117
+              - link "010 310 61 16" [ref=e504] [cursor=pointer]:
+                - /url: tel:+994103106116
+              - link "010 310 41 14" [ref=e505] [cursor=pointer]:
+                - /url: tel:+994103104114
+              - link "010 310 51 15" [ref=e506] [cursor=pointer]:
+                - /url: tel:+994103105115
+          - listitem [ref=e507]:
+            - link "info@inglaschool.com" [ref=e511] [cursor=pointer]:
+              - /url: mailto:info@inglaschool.com
+      - generic [ref=e512]:
+        - heading "İş Saatları" [level=3] [ref=e513]
+        - list [ref=e514]:
+          - listitem [ref=e515]: İş saatı
+          - listitem [ref=e519]:
+            - generic [ref=e520]: "Həftəiçi:"
+            - generic [ref=e521]: 09:00 - 21:00
+          - listitem [ref=e522]:
+            - generic [ref=e523]: "Bazar:"
+            - generic [ref=e524]: Bağlıdır
+    - generic [ref=e525]:
+      - paragraph [ref=e526]: © 2026 Ingla School. Bütün hüquqlar qorunur.
+      - generic [ref=e527]:
+        - link "Məxfilik" [ref=e528] [cursor=pointer]:
+          - /url: /privacy
+        - link "İstifadə şərtləri" [ref=e529] [cursor=pointer]:
+          - /url: /terms
+        - link "Cookie" [ref=e530] [cursor=pointer]:
+          - /url: /cookies
+  - button "Open Next.js Dev Tools" [ref=e536] [cursor=pointer]
+  - alert [ref=e540]

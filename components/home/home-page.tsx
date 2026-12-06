@@ -11,6 +11,7 @@ import {
     getHomepageBento,
     getHomepageNews,
     getPosts,
+    HOMEPAGE_NEWS_COUNT,
     getTestimonials,
 } from "@/lib/content";
 import { JsonLd, faqSchema } from "@/lib/structured-data";
@@ -113,13 +114,14 @@ async function getBentoData(): Promise<BentoItem[]> {
  * section is still empty. The first published news item takes over by itself.
  */
 async function getHeadlines(): Promise<{ newsData: HomepageNews; headlineBase: HeadlineBase }> {
-    const empty: HomepageNews = { featured: null, latest: [] };
+    const empty: HomepageNews = { latest: [] };
     try {
         const news = await getHomepageNews();
-        if (news.featured || news.latest.length > 0) return { newsData: news, headlineBase: "/news" };
+        if (news.latest.length > 0) return { newsData: news, headlineBase: "/news" };
 
+        // getPosts is already newest first by publishedAt.
         const posts = await getPosts();
-        const latest: NewsListItem[] = posts.slice(0, 3).map((p) => ({
+        const latest: NewsListItem[] = posts.slice(0, HOMEPAGE_NEWS_COUNT).map((p) => ({
             id: p.id,
             slug: p.slug,
             title: p.title,
@@ -135,7 +137,7 @@ async function getHeadlines(): Promise<{ newsData: HomepageNews; headlineBase: H
             createdAt: p.createdAt,
             updatedAt: p.updatedAt,
         }));
-        return { newsData: { featured: null, latest }, headlineBase: "/blog" };
+        return { newsData: { latest }, headlineBase: "/blog" };
     } catch (error) {
         console.error('Error fetching homepage headlines:', error);
         return { newsData: empty, headlineBase: "/news" };
@@ -225,7 +227,7 @@ export async function loadHomeData(): Promise<HomeData> {
 
 /** The homepage itself, given its data (app/(site)/page.tsx loads it). */
 export function HomeView({ bentoItems, newsData, headlineBase, faqItems, testimonials, countries, fairs }: HomeData) {
-    const hasNews = Boolean(newsData.featured) || newsData.latest.length > 0;
+    const hasNews = newsData.latest.length > 0;
     const displayBento = bentoItems.length > 0 ? bentoItems : FALLBACK_BENTO;
     const displayFaqs = faqItems.length > 0 ? faqItems.slice(0, 6) : FALLBACK_FAQ;
 

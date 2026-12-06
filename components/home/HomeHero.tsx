@@ -1,10 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import {
-    ArrowRight, Award, Baby, BadgeCheck, Building2, Calendar, ChevronRight, Globe,
+    Award, Baby, BadgeCheck, Building2, Calendar, ChevronRight, Globe,
     GraduationCap, MapPin, Star, Trophy, User, Users,
 } from "lucide-react";
-import { BigNewsCard, NewsLabel, SmallNewsCard, pickNews, type HeadlineBase } from "@/components/FeaturedNewsHero";
+import type { HeadlineBase } from "@/components/FeaturedNewsHero";
+import HeroNewsCarousel from "@/components/home/HeroNewsCarousel";
 import type { HomepageNews } from "@/types/content";
 
 const ADVANTAGES = [
@@ -42,11 +43,12 @@ const heroImageSizes = "(min-width: 2560px) 560px, (min-width: 1920px) 480px, (m
 /**
  * The opening of the homepage: what Ingla School is, its programs, and a few
  * numbers. With headlines (news, or the latest blog posts while there is no
- * news yet), the side column becomes the manşet: the lead story plus the next
- * two, in place of the photo. On phones it sits right under the headline.
+ * news yet), the side column becomes the manşet in place of the photo: a
+ * carousel of the five newest stories by Dərc tarixi. On phones it sits right
+ * under the headline.
  */
 export default function HomeHero({ news, basePath = "/news" }: { news?: HomepageNews; basePath?: HeadlineBase }) {
-    const { lead, rest } = news ? pickNews(news, 2) : { lead: null, rest: [] };
+    const headlines = news?.latest ?? [];
 
     return (
         <>
@@ -73,19 +75,12 @@ export default function HomeHero({ news, basePath = "/news" }: { news?: Homepage
                             </p>
                         </div>
 
-                        {lead ? (
-                            <div className="flex flex-col gap-3 mt-4 lg:mt-0 lg:col-start-2 lg:row-start-1 lg:row-span-2 self-center">
-                                <div className="flex items-center justify-between gap-4">
-                                    <NewsLabel />
-                                    <Link href={basePath} className="inline-flex items-center gap-1.5 min-h-11 text-sm font-bold text-primary hover:underline">
-                                        Bütün xəbərlər <ArrowRight aria-hidden="true" className="w-4 h-4" />
-                                    </Link>
-                                </div>
-                                <BigNewsCard post={lead} variant="hero" basePath={basePath} />
-                                {rest.map((post) => (
-                                    <SmallNewsCard key={post.id} post={post} basePath={basePath} />
-                                ))}
-                            </div>
+                        {headlines.length > 0 ? (
+                            <HeroNewsCarousel
+                                items={headlines}
+                                basePath={basePath}
+                                className="mt-4 lg:mt-0 lg:col-start-2 lg:row-start-1 lg:row-span-2 self-center"
+                            />
                         ) : (
                             <HeroPhoto />
                         )}

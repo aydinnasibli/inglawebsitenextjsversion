@@ -12,16 +12,28 @@ function CategoryBadge({ title }: { title: string }) {
     );
 }
 
+/** Outer size of the hero manşet card; the carousel's frame (HeroNewsCarousel) uses it too. */
+export const HERO_CARD_FRAME = "w-full min-h-[340px] lg:min-h-0 lg:aspect-[4/3]";
+
 /**
  * The headline story card. "section" fills the news section's left column;
- * "hero" is the manşet in the homepage hero, the size of the hero photo it replaces.
+ * "hero" is the manşet in the homepage hero, the size of the hero photo it replaces;
+ * "slide" is the hero card as one slide of the carousel, filling its frame.
  */
-export function BigNewsCard({ post, variant = "section", basePath = "/news" }: { post: NewsListItem; variant?: "section" | "hero"; basePath?: HeadlineBase }) {
-    const hero = variant === "hero";
+export function BigNewsCard({ post, variant = "section", basePath = "/news", preload }: {
+    post: NewsListItem;
+    variant?: "section" | "hero" | "slide";
+    basePath?: HeadlineBase;
+    /** Preload the image (the hero's LCP). Defaults to true for "hero". */
+    preload?: boolean;
+}) {
+    const hero = variant !== "section";
+    const frame = variant === "slide" ? "h-full w-full" : variant === "hero" ? HERO_CARD_FRAME : "h-full min-h-[420px]";
     return (
         <Link
             href={`${basePath}/${post.slug}`}
-            className={`group relative overflow-hidden rounded-2xl bg-slate-900 flex flex-col shadow-xl hover:shadow-2xl transition-all duration-300 ease-out ${hero ? "w-full min-h-[340px] lg:min-h-0 lg:aspect-[4/3]" : "h-full min-h-[420px]"}`}
+            draggable={false}
+            className={`group relative overflow-hidden rounded-2xl bg-slate-900 flex flex-col shadow-xl hover:shadow-2xl transition-all duration-300 ease-out ${frame}`}
         >
             {post.mainImage && (
                 <Image
@@ -30,7 +42,8 @@ export function BigNewsCard({ post, variant = "section", basePath = "/news" }: {
                     fill
                     sizes={hero ? HERO_CARD_SIZES : BIG_CARD_SIZES}
                     // In the hero it is the largest image on the first screen.
-                    preload={hero}
+                    preload={preload ?? variant === "hero"}
+                    draggable={false}
                     className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                 />
             )}
@@ -71,6 +84,7 @@ export function SmallNewsCard({ post, basePath = "/news" }: { post: NewsListItem
     return (
         <Link
             href={`${basePath}/${post.slug}`}
+            draggable={false}
             className="group flex gap-3 p-3 rounded-xl bg-white border border-slate-100 hover:border-primary hover:shadow-md transition-all"
         >
             {/* Thumbnail */}
@@ -115,7 +129,7 @@ export function SmallNewsCard({ post, basePath = "/news" }: { post: NewsListItem
 export type HeadlineBase = "/news" | "/blog";
 
 /** The hero manşet card is as wide as the hero's side column (components/home/HomeHero.tsx). */
-const HERO_CARD_SIZES = "(min-width: 2560px) 560px, (min-width: 1920px) 480px, (min-width: 1024px) 420px, 92vw";
+export const HERO_CARD_SIZES = "(min-width: 2560px) 560px, (min-width: 1920px) 480px, (min-width: 1024px) 420px, 92vw";
 
 /** The "Son Xəbərlər" label: a pill with a dot that pings a few times on load. */
 export function NewsLabel() {
@@ -131,13 +145,6 @@ export function NewsLabel() {
     );
 }
 
-/** The story to lead with (the featured one, else the newest) and the next ones after it. */
-export function pickNews({ featured, latest }: HomepageNews, more: number) {
-    const lead = featured ?? latest[0] ?? null;
-    const rest = lead ? latest.filter((p) => p.id !== lead.id).slice(0, more) : [];
-    return { lead, rest };
-}
-
 /** Side column: 360px from lg, wider once the page container widens (globals.css). */
 const GRID_COLUMNS = "lg:grid-cols-[minmax(0,1fr)_360px] min-[120rem]:grid-cols-[minmax(0,1fr)_420px]";
 
@@ -151,8 +158,9 @@ interface FeaturedNewsHeroProps {
 
 /** Latest news as its own section: one big story plus up to three more. */
 export default function FeaturedNewsHero({ data }: FeaturedNewsHeroProps) {
-    const { lead: heroPost, rest: sideItems } = pickNews(data, 3);
+    const [heroPost, ...rest] = data.latest;
     if (!heroPost) return null;
+    const sideItems = rest.slice(0, 3);
 
     return (
         <section className="relative bg-background-light overflow-hidden">

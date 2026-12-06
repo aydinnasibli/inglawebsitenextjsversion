@@ -112,6 +112,17 @@
   }
 }
 
+/* The homepage news carousel's progress bar, which is also its slide timer
+   (components/home/HeroNewsCarousel.tsx). */
+@keyframes news-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
 /* Users who ask for less motion get none of the hover/scale/marquee effects. */
 @media (prefers-reduced-motion: reduce) {
   *,

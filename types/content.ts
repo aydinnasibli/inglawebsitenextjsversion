@@ -53,7 +53,7 @@ export type NewsPost = Row<typeof s.news> & { categories: NewsCategory[] }
 export type NewsListItem = Omit<NewsPost, 'body'>
 
 export interface HomepageNews {
-    featured: NewsListItem | null
+    /** Newest first, by publishedAt (Dərc tarixi). */
     latest: NewsListItem[]
 }
 
