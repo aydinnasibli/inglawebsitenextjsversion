@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 
 import { uploadImage } from "./image-input";
 
-/** Crop frames offered. 16:9 is the shape of the article page and every list card. */
+/** Crop frames offered. 16:9 is the shape of every list card; the article page shows the image in its own shape. */
 const ASPECTS = [
     { id: "16:9", label: "16:9", hint: "tövsiyə olunur", value: 16 / 9 },
     { id: "3:2", label: "3:2", value: 3 / 2 },
@@ -22,7 +22,8 @@ const ASPECTS = [
 
 /** Every frame the public site shows a blog or news cover in, at its aspect ratio. */
 const PLACEMENTS = [
-    { label: "Məqalə səhifəsi və kartlar", aspect: "16 / 9", wide: true },
+    { label: "Məqalə səhifəsi", aspect: "natural", wide: true },
+    { label: "Kartlar", aspect: "16 / 9", wide: true },
     { label: "Ana səhifə manşeti", aspect: "3 / 2", overlay: true },
     { label: "Seçilmiş kart", aspect: "4 / 3" },
     { label: "Telefonda manşet", aspect: "1 / 1", overlay: true },
@@ -92,6 +93,15 @@ function FramePreview({ image, aspect, alwaysCover, overlay, className }: {
     overlay?: boolean;
     className?: string;
 }) {
+    if (aspect === "natural") {
+        // Mirrors <ArticleCover>: the image in its own shape, tall ones whole at 4:5.
+        const ratio = image.width && image.height ? image.width / image.height : null;
+        if (!ratio) aspect = "16 / 9";
+        else {
+            aspect = String(Math.max(ratio, 4 / 5));
+            image = ratio < 4 / 5 ? { ...image, fit: "contain" } : { ...image, fit: undefined, focus: undefined };
+        }
+    }
     const contain = image.fit === "contain" && !alwaysCover;
     return (
         <div className={cn("relative overflow-hidden rounded-lg bg-slate-200", className)} style={{ aspectRatio: aspect }}>

@@ -43,3 +43,27 @@ export function CmsImage({ image, alwaysCover, className, alt, ...props }: CmsIm
     }
     return <Image {...props} src={image.url} alt={alt} fill className={cn(className, "object-cover")} style={{ objectPosition: focusPosition(image) }} />;
 }
+
+/** Tallest shape an article cover keeps whole before it is letterboxed (portrait 4:5). */
+const MIN_COVER_RATIO = 4 / 5;
+
+/**
+ * An article's cover at the top of its page, in the image's own shape: the
+ * whole picture as the editor uploaded or cropped it, never cut to a fixed
+ * frame. Very tall images are shown whole at 4:5 over a blurred backdrop.
+ * Without stored dimensions it falls back to the 16:9 frame.
+ */
+export function ArticleCover({ image, alt, sizes }: { image: ImageAsset; alt: string; sizes: string }) {
+    const ratio = image.width && image.height ? image.width / image.height : null;
+    const shape = ratio ? Math.max(ratio, MIN_COVER_RATIO) : 16 / 9;
+    const framed: ImageAsset = ratio && ratio < MIN_COVER_RATIO ? { ...image, fit: "contain" } : ratio ? { ...image, focus: undefined } : image;
+    return (
+        <div
+            className="relative mx-auto w-full overflow-hidden rounded-3xl border border-slate-200 shadow-2xl"
+            // Keep tall covers within the screen: narrow the box instead of cropping.
+            style={{ aspectRatio: shape, maxWidth: `min(100%, calc(80svh * ${shape}))` }}
+        >
+            <CmsImage image={framed} alt={alt} sizes={sizes} loading="eager" fetchPriority="high" />
+        </div>
+    );
+}

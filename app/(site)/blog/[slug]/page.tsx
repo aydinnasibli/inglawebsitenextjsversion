@@ -1,7 +1,7 @@
 // app/blog/[slug]/page.tsx
 import { Metadata } from 'next'
 import Image from 'next/image'
-import { CmsImage } from '@/components/CmsImage'
+import { ArticleCover } from '@/components/CmsImage'
 import { notFound } from 'next/navigation'
 import { CalendarDays, User } from 'lucide-react'
 import { RichText } from '@/components/rich-text'
@@ -175,16 +175,8 @@ export default async function BlogPostPage({ params }: Props) {
                         </header>
 
                         {post.mainImage && (
-                            <div className="relative w-full aspect-video mb-12 md:mb-16 rounded-3xl overflow-hidden shadow-2xl border border-slate-200">
-                                <CmsImage
-                                    image={post.mainImage}
-                                    alt={post.mainImage.alt || post.title}
-                                    sizes={HERO_IMAGE_SIZES}
-                                    loading="eager"
-                                    fetchPriority="high"
-                                    className="object-cover"
-                                />
-                                <div className="absolute inset-0 bg-linear-to-t from-black/20 to-transparent"></div>
+                            <div className="mb-12 md:mb-16">
+                                <ArticleCover image={post.mainImage} alt={post.mainImage.alt || post.title} sizes={HERO_IMAGE_SIZES} />
                             </div>
                         )}
                     </div>
