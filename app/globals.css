@@ -364,6 +364,52 @@ html {
   .rich-text img {
     @apply my-8 h-auto w-full rounded-2xl border border-slate-200 shadow-lg;
   }
+  .rich-text hr {
+    @apply my-12 border-0 border-t border-slate-200;
+  }
+  .rich-text s {
+    @apply text-slate-500;
+  }
+  .rich-text u {
+    @apply decoration-slate-400 underline-offset-4;
+  }
+
+  /* Images from the editor (components/admin/rich-text-media.tsx), always
+     shown whole. One image: full width, or 3/4 / 1/2 of the column from sm up. */
+  .rich-text figure {
+    @apply my-10;
+  }
+  .rich-text figure > img {
+    @apply my-0;
+  }
+  .rich-text figure[data-size="medium"],
+  .rich-text figure[data-size="small"] {
+    @apply mx-auto;
+  }
+  .rich-text figure[data-size="medium"] {
+    @apply sm:w-3/4;
+  }
+  .rich-text figure[data-size="small"] {
+    @apply sm:w-1/2;
+  }
+  .rich-text figcaption {
+    @apply mt-3 text-center text-sm leading-snug text-slate-500 text-pretty;
+  }
+  /* Gallery: a masonry of columns, so every photo keeps its own shape. Two
+     columns on phones; three-column galleries get their third from sm up. */
+  .rich-text figure[data-gallery] {
+    @apply columns-2 gap-3 sm:gap-4;
+  }
+  .rich-text figure[data-gallery][data-columns="3"] {
+    @apply sm:columns-3;
+  }
+  .rich-text figure[data-gallery] > img {
+    @apply mb-3 block break-inside-avoid rounded-xl shadow-md sm:mb-4;
+  }
+  .rich-text figure[data-gallery] > figcaption {
+    column-span: all;
+    @apply mt-0;
+  }
 }
 
 /* ── Admin panel (/admin) only ─────────────────────────────────────────────

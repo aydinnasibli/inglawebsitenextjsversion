@@ -5,8 +5,13 @@ import sanitizeHtml from 'sanitize-html'
  * Sanity migration both pass HTML through here; the public site then renders it
  * as-is with <RichText>, so anything this allows ends up on the live site.
  *
- * It keeps only what the editor can produce: paragraphs, h2–h5, bold, italic,
- * links, lists, quotes and images hosted on our own Vercel Blob store.
+ * It keeps only what the editor can produce: paragraphs and h2–h5 (with
+ * left/centre/right alignment), bold, italic, underline, strikethrough, links,
+ * lists, quotes, dividers, and images hosted on our own Vercel Blob store,
+ * alone or in figures and galleries (components/admin/rich-text-media.tsx):
+ *
+ *   <figure data-size="medium"><img …><figcaption>…</figcaption></figure>
+ *   <figure data-gallery data-columns="3"><img …><img …><figcaption>…</figcaption></figure>
  */
 
 import { BLOB_HOST_SUFFIX, ownBlobHost } from './blob-host'
@@ -31,12 +36,21 @@ export function isAllowedImageSrc(src: string | undefined): boolean {
     }
 }
 
+const ALIGNED = ['p', 'h2', 'h3', 'h4', 'h5'] as const
+
 const OPTIONS: sanitizeHtml.IOptions = {
-    allowedTags: ['p', 'br', 'h2', 'h3', 'h4', 'h5', 'strong', 'em', 'a', 'ul', 'ol', 'li', 'blockquote', 'img'],
+    allowedTags: [
+        'p', 'br', 'h2', 'h3', 'h4', 'h5', 'strong', 'em', 'u', 's', 'a', 'ul', 'ol', 'li', 'blockquote', 'hr',
+        'img', 'figure', 'figcaption',
+    ],
     allowedAttributes: {
         a: ['href', 'rel'],
         img: ['src', 'alt', 'width', 'height'],
+        figure: ['data-size', 'data-gallery', 'data-columns'],
+        ...Object.fromEntries(ALIGNED.map((tag) => [tag, ['style']])),
     },
+    // The editor writes alignment as style="text-align: …"; nothing else survives.
+    allowedStyles: Object.fromEntries(ALIGNED.map((tag) => [tag, { 'text-align': [/^(left|center|right)$/] }])),
     allowedSchemes: ['http', 'https', 'mailto', 'tel'],
     allowedSchemesAppliedToAttributes: ['href', 'src'],
     allowProtocolRelative: false,
@@ -45,6 +59,17 @@ const OPTIONS: sanitizeHtml.IOptions = {
         h6: 'h5',
         b: 'strong',
         i: 'em',
+        del: 's',
+        strike: 's',
+        // Only the values the editor writes: a gallery with 2 or 3 columns, or
+        // a single image at medium or small size (full width has no attribute).
+        figure: (tagName, attribs): sanitizeHtml.Tag => {
+            if ('data-gallery' in attribs) {
+                return { tagName, attribs: { 'data-gallery': '', 'data-columns': attribs['data-columns'] === '2' ? '2' : '3' } }
+            }
+            const size = attribs['data-size']
+            return { tagName, attribs: size === 'medium' || size === 'small' ? { 'data-size': size } : {} }
+        },
         // Internal links stay as they are; anything else gets rel so the target
         // page can't reach back through window.opener.
         a: (tagName, attribs) => {
@@ -60,9 +85,12 @@ const OPTIONS: sanitizeHtml.IOptions = {
         (frame.tag === 'p' && !frame.text.trim() && !frame.mediaChildren.length),
 }
 
+/** A figure whose images were all dropped (not from our Blob store) would be an empty box or a lone caption. */
+const FIGURE_WITHOUT_IMAGE = /<figure\b[^>]*>(?:(?!<img\b|<\/figure>)[\s\S])*<\/figure>/g
+
 /** Returns sanitized HTML, or null when nothing meaningful is left. */
 export function sanitizeRichText(html: string | null | undefined): string | null {
     if (!html) return null
-    const clean = sanitizeHtml(html, OPTIONS).trim()
+    const clean = sanitizeHtml(html, OPTIONS).replace(FIGURE_WITHOUT_IMAGE, '').trim()
     return clean.length > 0 ? clean : null
 }
