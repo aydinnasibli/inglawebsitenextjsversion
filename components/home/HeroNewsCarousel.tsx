@@ -213,7 +213,6 @@ function NewsRow({ post, basePath }: { post: NewsListItem; basePath: HeadlineBas
                 {post.mainImage ? (
                     <CmsImage
                         image={post.mainImage}
-                        alwaysCover
                         alt=""
                         sizes="64px"
                         draggable={false}

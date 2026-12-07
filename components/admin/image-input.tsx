@@ -7,7 +7,6 @@ import { ArrowLeft, ArrowRight, Crop, ImagePlus, Loader2, RefreshCw, Trash2, Tri
 import { toast } from "sonner";
 
 import type { ImageAsset } from "@/lib/db/schema";
-import { focusPosition } from "@/components/CmsImage";
 import { cn } from "@/lib/utils";
 
 import { ImageFramingDialog } from "./image-framing";
@@ -259,9 +258,6 @@ export function ImageInput({
     }
 
     const altMissing = !value.alt?.trim();
-    // The site's frames are 16:9 to 1:1; a portrait or very wide photo loses a lot in them.
-    const ratio = value.width && value.height ? value.width / value.height : null;
-    const needsFraming = framing && ratio !== null && (ratio < 1.2 || ratio > 2.2) && !value.focus && !value.fit && !value.crop;
 
     return (
         <div className="flex flex-col gap-3 rounded-xl border border-slate-200 p-3 sm:flex-row">
@@ -271,8 +267,7 @@ export function ImageInput({
                     alt={value.alt ?? ""}
                     fill
                     sizes="(max-width: 640px) 100vw, 192px"
-                    className={framing && value.fit === "contain" ? "object-contain" : "object-cover"}
-                    style={framing && value.fit !== "contain" ? { objectPosition: focusPosition(value) } : undefined}
+                    className={framing ? "object-contain" : "object-cover"}
                 />
                 {uploading && (
                     <div className="absolute inset-0 grid place-items-center bg-white/80 text-sm font-medium text-slate-700">
@@ -304,12 +299,6 @@ export function ImageInput({
                         </label>
                         <input id={`${id}-caption`} value={value.caption ?? ""} onChange={(e) => onChange({ ...value, caption: e.target.value })} className={smallInput} />
                     </>
-                )}
-                {needsFraming && (
-                    <p className="flex items-start gap-1.5 text-xs leading-snug text-amber-800">
-                        <TriangleAlert className="mt-px size-3.5 shrink-0" aria-hidden />
-                        {ratio! < 1.2 ? "Şəkil şaquli və ya kvadratdır" : "Şəkil çox enlidir"}{" — "}saytın çərçivələrində kəsiləcək. &quot;Kəs və yerləşdir&quot; ilə necə görünəcəyini yoxlayın.
-                    </p>
                 )}
                 <div className="mt-auto flex flex-wrap gap-2 pt-1">
                     {framing && (

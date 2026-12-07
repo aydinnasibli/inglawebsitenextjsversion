@@ -92,7 +92,6 @@ export function SmallNewsCard({ post, basePath = "/news" }: { post: NewsListItem
                 {post.mainImage ? (
                     <CmsImage
                         image={post.mainImage}
-                        alwaysCover
                         alt={post.title}
                         sizes="80px"
                         className="object-cover group-hover:scale-105 transition-transform duration-300"

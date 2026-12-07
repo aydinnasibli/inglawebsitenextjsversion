@@ -2,10 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import Cropper, { type Area } from "react-easy-crop";
-import { Crop, Loader2, RotateCcw, Scan, X } from "lucide-react";
+import { Crop, Loader2, RotateCcw, X } from "lucide-react";
 import { toast } from "sonner";
 
-import { focusPosition } from "@/components/CmsImage";
 import type { ImageAsset } from "@/lib/db/schema";
 import { cn } from "@/lib/utils";
 
@@ -86,10 +85,9 @@ function fileName(url: string) {
 }
 
 /** The image in a frame of the given shape, framed the way the public site's <CmsImage> does it. */
-function FramePreview({ image, aspect, alwaysCover, overlay, className }: {
+function FramePreview({ image, aspect, overlay, className }: {
     image: ImageAsset;
     aspect: string;
-    alwaysCover?: boolean;
     overlay?: boolean;
     className?: string;
 }) {
@@ -98,19 +96,15 @@ function FramePreview({ image, aspect, alwaysCover, overlay, className }: {
         const ratio = image.width && image.height ? image.width / image.height : null;
         aspect = ratio ? String(Math.max(ratio, 4 / 5)) : "16 / 9";
     }
-    const contain = !alwaysCover;
     return (
         <div className={cn("relative overflow-hidden rounded-lg bg-slate-200", className)} style={{ aspectRatio: aspect }}>
-            {contain && (
-                // eslint-disable-next-line @next/next/no-img-element -- previews a blob: URL before upload
-                <img src={image.url} alt="" aria-hidden className="absolute inset-0 size-full scale-110 object-cover blur-xl" />
-            )}
+            {/* eslint-disable-next-line @next/next/no-img-element -- previews a blob: URL before upload */}
+            <img src={image.url} alt="" aria-hidden className="absolute inset-0 size-full scale-110 object-cover blur-xl" />
             {/* eslint-disable-next-line @next/next/no-img-element -- previews a blob: URL before upload */}
             <img
                 src={image.url}
                 alt=""
-                className={cn("absolute inset-0 size-full", contain ? "object-contain" : "object-cover")}
-                style={contain ? undefined : { objectPosition: focusPosition(image) }}
+                className="absolute inset-0 size-full object-contain"
             />
             {overlay && (
                 <div className="absolute inset-0 flex flex-col justify-end gap-1.5 bg-linear-to-t from-black/85 via-black/30 to-transparent p-3">
@@ -122,59 +116,8 @@ function FramePreview({ image, aspect, alwaysCover, overlay, className }: {
     );
 }
 
-/** Drag or click the image to set the point every frame keeps in view; arrow keys nudge it. */
-function FocusPicker({ image, onChange }: { image: ImageAsset; onChange: (focus: { x: number; y: number }) => void }) {
-    const imgRef = useRef<HTMLImageElement>(null);
-    const dragging = useRef(false);
-    const { x = 50, y = 50 } = image.focus ?? {};
-
-    const setFrom = (clientX: number, clientY: number) => {
-        const rect = imgRef.current?.getBoundingClientRect();
-        if (!rect?.width || !rect.height) return;
-        const clamp = (v: number) => Math.round(Math.min(100, Math.max(0, v)));
-        onChange({ x: clamp(((clientX - rect.left) / rect.width) * 100), y: clamp(((clientY - rect.top) / rect.height) * 100) });
-    };
-
-    return (
-        <div
-            role="slider"
-            tabIndex={0}
-            aria-label="Fokus nöqtəsi"
-            aria-valuetext={`Soldan ${x}%, yuxarıdan ${y}%`}
-            aria-valuenow={x}
-            className="relative mx-auto w-fit cursor-crosshair touch-none select-none rounded-lg outline-slate-900 focus-visible:outline-2 focus-visible:outline-offset-4"
-            onPointerDown={(e) => {
-                dragging.current = true;
-                e.currentTarget.setPointerCapture(e.pointerId);
-                setFrom(e.clientX, e.clientY);
-            }}
-            onPointerMove={(e) => dragging.current && setFrom(e.clientX, e.clientY)}
-            onPointerUp={() => (dragging.current = false)}
-            onPointerCancel={() => (dragging.current = false)}
-            onKeyDown={(e) => {
-                const step = e.shiftKey ? 10 : 2;
-                const moves: Record<string, [number, number]> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
-                const move = moves[e.key];
-                if (!move) return;
-                e.preventDefault();
-                onChange({ x: Math.min(100, Math.max(0, x + move[0])), y: Math.min(100, Math.max(0, y + move[1])) });
-            }}
-        >
-            {/* eslint-disable-next-line @next/next/no-img-element -- may be a blob: URL before upload */}
-            <img ref={imgRef} src={image.url} alt="" draggable={false} className="block max-h-[min(50dvh,480px)] max-w-full rounded-lg" />
-            <span
-                aria-hidden
-                className="pointer-events-none absolute size-9 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-white shadow-[0_0_0_2px_rgb(15_23_42),0_2px_10px_rgb(0_0_0/0.5)]"
-                style={{ left: `${x}%`, top: `${y}%` }}
-            >
-                <span className="absolute left-1/2 top-1/2 size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white" />
-            </span>
-        </div>
-    );
-}
-
 /**
- * Crop, focus point and fit for a blog or news cover, with a preview of every
+ * Crop for a blog or news cover, with a preview of every
  * frame the public site shows it in. Nothing is uploaded or changed until
  * "Tətbiq et"; the crop is uploaded as its own file and the original is kept,
  * so the crop can be changed or undone later.
@@ -188,7 +131,6 @@ export function ImageFramingDialog({ open, value, folder, onClose, onSave }: {
 }) {
     const dialogRef = useRef<HTMLDialogElement>(null);
     const [draft, setDraft] = useState<Draft>(value);
-    const [tab, setTab] = useState<"crop" | "frame">("frame");
     const [aspectId, setAspectId] = useState<string>(value.crop?.aspect ?? "16:9");
     const [crop, setCrop] = useState({ x: 0, y: 0 });
     const [zoom, setZoom] = useState(1);
@@ -205,7 +147,6 @@ export function ImageFramingDialog({ open, value, folder, onClose, onSave }: {
         if (!dialog) return;
         if (open && !dialog.open) {
             setDraft(value);
-            setTab("frame");
             setAspectId(value.crop?.aspect ?? "16:9");
             setCrop({ x: 0, y: 0 });
             setZoom(1);
@@ -239,7 +180,6 @@ export function ImageFramingDialog({ open, value, folder, onClose, onSave }: {
                 // The old point referred to the uncropped picture.
                 focus: undefined,
             }));
-            setTab("frame");
         } catch (error) {
             toast.error(error instanceof Error ? error.message : "Şəkil kəsilmədi.");
         } finally {
@@ -249,7 +189,6 @@ export function ImageFramingDialog({ open, value, folder, onClose, onSave }: {
 
     const removeCrop = () => {
         setDraft((d) => ({ ...d, url: source.url, width: source.width, height: source.height, source: undefined, crop: undefined, pending: undefined, focus: undefined }));
-        setTab("frame");
     };
 
     const save = async () => {
@@ -301,99 +240,71 @@ export function ImageFramingDialog({ open, value, folder, onClose, onSave }: {
                     <div className="grid min-h-0 flex-1 overflow-y-auto lg:grid-cols-[minmax(0,1fr)_360px] lg:overflow-hidden">
                         {/* Editing */}
                         <section className="flex flex-col gap-4 p-4 sm:p-6 lg:min-h-0 lg:overflow-y-auto">
-                            <div role="tablist" aria-label="Redaktə rejimi" className="flex flex-wrap gap-2">
-                                <button type="button" role="tab" aria-selected={tab === "frame"} onClick={() => setTab("frame")} className={cn(chip, tab === "frame" ? chipOn : chipOff)}>
-                                    <Scan className="size-4" aria-hidden /> Fokus və görünüş
-                                </button>
-                                <button type="button" role="tab" aria-selected={tab === "crop"} onClick={() => setTab("crop")} className={cn(chip, tab === "crop" ? chipOn : chipOff)}>
-                                    <Crop className="size-4" aria-hidden /> Kəs
-                                </button>
-                            </div>
-
-                            {tab === "crop" ? (
-                                <div role="tabpanel" className="flex flex-col gap-4">
-                                    <fieldset className="flex flex-col gap-2">
-                                        <legend className="mb-2 text-sm font-medium text-slate-700">Çərçivə forması</legend>
-                                        <div className="flex flex-wrap gap-2">
-                                            {ASPECTS.map((a) => (
-                                                <button
-                                                    key={a.id}
-                                                    type="button"
-                                                    aria-pressed={aspectId === a.id}
-                                                    onClick={() => {
-                                                        setAspectId(a.id);
-                                                        setCrop({ x: 0, y: 0 });
-                                                        setZoom(1);
-                                                    }}
-                                                    className={cn(chip, aspectId === a.id ? chipOn : chipOff)}
-                                                >
-                                                    {a.label}
-                                                    {"hint" in a && <span className={cn("text-xs font-normal", aspectId === a.id ? "text-white/80" : "text-slate-500")}>{a.hint}</span>}
-                                                </button>
-                                            ))}
-                                        </div>
-                                    </fieldset>
-                                    <div className="relative h-[min(52dvh,460px)] min-h-64 overflow-hidden rounded-xl bg-slate-900">
-                                        <Cropper
-                                            key={`${source.url}-${aspectId}`}
-                                            image={source.url}
-                                            crop={crop}
-                                            zoom={zoom}
-                                            maxZoom={4}
-                                            aspect={aspect.value ?? sourceRatio}
-                                            initialCroppedAreaPercentages={initialArea}
-                                            onCropChange={setCrop}
-                                            onZoomChange={setZoom}
-                                            onCropComplete={(pct) => setArea(pct)}
-                                            keyboardStep={10}
-                                            mediaProps={{ crossOrigin: "anonymous" }}
-                                        />
-                                    </div>
-                                    <label className="flex items-center gap-3 text-sm font-medium text-slate-700">
-                                        Yaxınlaşdır
-                                        <input
-                                            type="range"
-                                            min={1}
-                                            max={4}
-                                            step={0.01}
-                                            value={zoom}
-                                            onChange={(e) => setZoom(Number(e.target.value))}
-                                            className="h-11 flex-1 accent-slate-900"
-                                        />
-                                    </label>
-                                    <p className="text-sm text-slate-500">Şəkli sürüşdürün və ya ox düymələri ilə yerini dəyişin. Kəsim orijinal şəkildən edilir, orijinal itmir.</p>
-                                    <div className="flex flex-wrap gap-2">
+                            <fieldset className="flex flex-col gap-2">
+                                <legend className="mb-2 text-sm font-medium text-slate-700">Çərçivə forması</legend>
+                                <div className="flex flex-wrap gap-2">
+                                    {ASPECTS.map((a) => (
                                         <button
+                                            key={a.id}
                                             type="button"
-                                            onClick={applyCrop}
-                                            disabled={!area || busy !== null}
-                                            className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-slate-900 px-4 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+                                            aria-pressed={aspectId === a.id}
+                                            onClick={() => {
+                                                setAspectId(a.id);
+                                                setCrop({ x: 0, y: 0 });
+                                                setZoom(1);
+                                            }}
+                                            className={cn(chip, aspectId === a.id ? chipOn : chipOff)}
                                         >
-                                            {busy === "crop" ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Crop className="size-4" aria-hidden />} Kəsimi tətbiq et
+                                            {a.label}
+                                            {"hint" in a && <span className={cn("text-xs font-normal", aspectId === a.id ? "text-white/80" : "text-slate-500")}>{a.hint}</span>}
                                         </button>
-                                        {draft.crop && (
-                                            <button type="button" onClick={removeCrop} disabled={busy !== null} className={cn(chip, chipOff)}>
-                                                <RotateCcw className="size-4" aria-hidden /> Orijinal şəklə qayıt
-                                            </button>
-                                        )}
-                                    </div>
+                                    ))}
                                 </div>
-                            ) : (
-                                <div role="tabpanel" className="flex flex-col gap-4">
-                                    <p className="text-sm text-slate-500">
-                                        Şəkil saytda hər yerdə tam göstərilir; boş qalan yer şəklin bulanıq surəti ilə dolur. Fokus nöqtəsi yalnız kiçik şəkillərdə istifadə olunur.
-                                    </p>
-                                    <div className="flex flex-col gap-2">
-                                        <p className="text-sm font-medium text-slate-700">Fokus nöqtəsi — şəklin ən vacib yerinə toxunun</p>
-                                        <FocusPicker image={draft} onChange={(focus) => setDraft((d) => ({ ...d, focus }))} />
-                                        {draft.focus && (
-                                            <button type="button" onClick={() => setDraft((d) => ({ ...d, focus: undefined }))} className={cn(chip, chipOff, "self-start")}>
-                                                <RotateCcw className="size-4" aria-hidden /> Mərkəzə qaytar
-                                            </button>
-                                        )}
-                                    </div>
-                                </div>
-                            )}
+                            </fieldset>
+                            <div className="relative h-[min(52dvh,460px)] min-h-64 overflow-hidden rounded-xl bg-slate-900">
+                                <Cropper
+                                    key={`${source.url}-${aspectId}`}
+                                    image={source.url}
+                                    crop={crop}
+                                    zoom={zoom}
+                                    maxZoom={4}
+                                    aspect={aspect.value ?? sourceRatio}
+                                    initialCroppedAreaPercentages={initialArea}
+                                    onCropChange={setCrop}
+                                    onZoomChange={setZoom}
+                                    onCropComplete={(pct) => setArea(pct)}
+                                    keyboardStep={10}
+                                    mediaProps={{ crossOrigin: "anonymous" }}
+                                />
+                            </div>
+                            <label className="flex items-center gap-3 text-sm font-medium text-slate-700">
+                                Yaxınlaşdır
+                                <input
+                                    type="range"
+                                    min={1}
+                                    max={4}
+                                    step={0.01}
+                                    value={zoom}
+                                    onChange={(e) => setZoom(Number(e.target.value))}
+                                    className="h-11 flex-1 accent-slate-900"
+                                />
+                            </label>
+                            <p className="text-sm text-slate-500">Şəkli sürüşdürün və ya ox düymələri ilə yerini dəyişin. Kəsim orijinal şəkildən edilir, orijinal itmir.</p>
+                            <div className="flex flex-wrap gap-2">
+                                <button
+                                    type="button"
+                                    onClick={applyCrop}
+                                    disabled={!area || busy !== null}
+                                    className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-slate-900 px-4 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+                                >
+                                    {busy === "crop" ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Crop className="size-4" aria-hidden />} Kəsimi tətbiq et
+                                </button>
+                                {draft.crop && (
+                                    <button type="button" onClick={removeCrop} disabled={busy !== null} className={cn(chip, chipOff)}>
+                                        <RotateCcw className="size-4" aria-hidden /> Orijinal şəklə qayıt
+                                    </button>
+                                )}
+                            </div>
                         </section>
 
                         {/* What the public site will show */}
@@ -401,7 +312,7 @@ export function ImageFramingDialog({ open, value, folder, onClose, onSave }: {
                             <h3 id="framing-preview" className="text-sm font-bold">
                                 Saytda necə görünəcək
                             </h3>
-                            {tab === "crop" && <p className="mt-1 text-xs text-slate-500">Kəsim tətbiq olunandan sonra yenilənir.</p>}
+                            <p className="mt-1 text-xs text-slate-500">Kəsim tətbiq olunandan sonra yenilənir.</p>
                             <ul className="mt-3 grid grid-cols-2 gap-x-3 gap-y-4">
                                 {PLACEMENTS.map((p) => (
                                     <li key={p.label} className={cn("flex flex-col gap-1.5", "wide" in p && "col-span-2")}>
@@ -409,8 +320,7 @@ export function ImageFramingDialog({ open, value, folder, onClose, onSave }: {
                                             image={draft}
                                             aspect={p.aspect}
                                             overlay={"overlay" in p}
-                                            alwaysCover={"thumb" in p}
-                                            className={"thumb" in p ? "w-20" : "w-full"}
+                                                                            className={"thumb" in p ? "w-20" : "w-full"}
                                         />
                                         <span className="text-xs text-slate-600">{p.label}</span>
                                     </li>
