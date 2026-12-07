@@ -24,15 +24,18 @@ export default function CountryComparison({ countries }: { countries: Country[] 
         // Not a labelled landmark itself: the table's scroll box below is the
         // region named by the heading (two landmarks with one name confused
         // screen-reader landmark lists).
-        <section className="pb-16 md:pb-20">
+        <section className="bg-white py-16 md:py-20">
             <div className="container-page">
-                <h2 id="country-comparison-title" className="text-section-title font-black text-slate-900 mb-8">
-                    Təhsil Məlumatları
-                </h2>
+                <div className="mb-8">
+                    <p className="eyebrow mb-2">Müqayisə</p>
+                    <h2 id="country-comparison-title" className="text-section-title font-black text-slate-900">
+                        Təhsil Məlumatları
+                    </h2>
+                </div>
 
                 <ul className="lg:hidden grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {rows.map((country) => (
-                        <li key={country.id} className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+                        <li key={country.id} className="bg-background-light rounded-2xl border border-slate-100 overflow-hidden">
                             <Link
                                 href={`/studyabroad/${country.slug}`}
                                 className="flex items-center gap-3 min-h-14 px-5 py-3 border-b border-slate-100 text-sm font-black text-slate-900 title-accent"

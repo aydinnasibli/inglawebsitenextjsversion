@@ -1,8 +1,8 @@
 import { Metadata } from 'next';
 import StudyAbroadClient from '@/components/StudyAbroadClient';
-import { getCountries, getFairs, getFaqs } from '@/lib/content';
+import { getCountries, getFairs, getFaqs, getTestimonials } from '@/lib/content';
 import { JsonLd, faqSchema } from '@/lib/structured-data';
-import type { FAQItem } from '@/types/faq-testimonials';
+import type { FAQItem, TestimonialItem } from '@/types/faq-testimonials';
 import { openGraph } from '@/lib/seo'
 
 export const revalidate = 600;
@@ -42,8 +42,31 @@ async function getStudyAbroadFaqs(): Promise<FAQItem[]> {
     }
 }
 
+/** Active reviews in the admin's "Rəylər" collection with Proqram = "Xaricdə təhsil". */
+async function getStudyAbroadReviews(): Promise<TestimonialItem[]> {
+    try {
+        const items = await getTestimonials();
+        return items
+            .filter((i) => i.program === 'study-abroad' && i.name && i.testimonial)
+            .map((i) => ({
+                id: i.id,
+                name: i.name,
+                position: i.position ?? undefined,
+                company: i.company ?? undefined,
+                testimonial: i.testimonial,
+                image: i.image?.url || undefined,
+                rating: i.rating || 5,
+                program: i.program,
+                featured: i.featured || false,
+            }));
+    } catch (error) {
+        console.error('Error fetching study abroad reviews:', error);
+        throw error;
+    }
+}
+
 export default async function StudyAbroadPage() {
-    const [{ countries, fairs }, faqs] = await Promise.all([getStudyAbroadData(), getStudyAbroadFaqs()]);
+    const [{ countries, fairs }, faqs, reviews] = await Promise.all([getStudyAbroadData(), getStudyAbroadFaqs(), getStudyAbroadReviews()]);
 
     return (
         <>
@@ -52,6 +75,7 @@ export default async function StudyAbroadPage() {
                 initialCountriesData={countries}
                 initialFairsData={fairs}
                 faqs={faqs}
+                reviews={reviews}
             />
         </>
     );

@@ -2,11 +2,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { Globe, GraduationCap, ArrowRight, Calendar, MapPin } from 'lucide-react';
 import type { Country, FairListItem } from "@/types/content";
-import type { FAQItem } from "@/types/faq-testimonials";
+import type { FAQItem, TestimonialItem } from "@/types/faq-testimonials";
 import { formatDate } from "@/lib/format-date";
 import PageHeader from "@/components/PageHeader";
 import FaqList from "@/components/FaqList";
 import CountryComparison from "@/components/studyabroad/CountryComparison";
+import StudentReviews from "@/components/studyabroad/StudentReviews";
 import CountryCard, { toCountryCard, type CountryCardData } from "@/components/studyabroad/CountryCard";
 
 interface StudyAbroadClientProps {
@@ -14,6 +15,8 @@ interface StudyAbroadClientProps {
     initialFairsData: FairListItem[];
     /** Active study-abroad FAQs, already filtered by the page. The block is hidden when empty. */
     faqs?: FAQItem[];
+    /** Active study-abroad reviews, already filtered by the page. The block is hidden when empty. */
+    reviews?: TestimonialItem[];
 }
 
 
@@ -26,10 +29,13 @@ const FALLBACK_COUNTRIES: CountryCardData[] = [
     { id: "f6", name: "Avstriya", nameAz: "Avstriya", slug: "", shortDescription: "Avropa mədəniyyətinin mərkəzi, keyfiyyətli ali təhsil.", image: "/assets/bg.webp", universitiesCount: 6 },
 ];
 
-export default function StudyAbroadClient({ initialCountriesData, initialFairsData, faqs = [] }: StudyAbroadClientProps) {
+export default function StudyAbroadClient({ initialCountriesData, initialFairsData, faqs = [], reviews = [] }: StudyAbroadClientProps) {
     const countries: CountryCardData[] = initialCountriesData.map(toCountryCard);
 
     const display = countries.length > 0 ? countries : FALLBACK_COUNTRIES;
+
+    const isPast = (f: FairListItem) => f.status === "completed";
+    const sidebarFairs = [...initialFairsData.filter((f) => !isPast(f)), ...initialFairsData.filter(isPast)].slice(0, 3);
 
     return (
         <div className="flex-1 bg-background-light text-slate-900">
@@ -53,21 +59,22 @@ export default function StudyAbroadClient({ initialCountriesData, initialFairsDa
             {/* ── COUNTRIES + FAIRS PANEL ── */}
             <section className="py-16 md:py-20">
                 <div className="container-page">
-                    <div className="grid lg:grid-cols-[1fr_300px] gap-8 items-start">
+                    {/* Heading spans both columns so the cards and the fairs panel start on one line. */}
+                    <div className="mb-8">
+                        <p className="eyebrow mb-2">Ölkələr</p>
+                        <h2 className="text-section-title font-black text-slate-900">Populyar Təhsil Mərkəzləri</h2>
+                    </div>
+
+                    <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_300px] gap-8 items-start">
 
                         {/* Left: Countries */}
                         <div>
-                            <div className="mb-8">
-                                <p className="eyebrow mb-2">Ölkələr</p>
-                                <h2 className="text-section-title font-black text-slate-900">Populyar Təhsil Mərkəzləri</h2>
-                            </div>
-
-                            <div className="grid grid-cols-2 min-[120rem]:grid-cols-3 gap-3 sm:gap-5">
+                            <div className="grid grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-5">
                                 {display.map((country, idx) => (
                                     <CountryCard
                                         key={country.id}
                                         country={country}
-                                        sizes="(min-width: 1024px) 440px, 50vw"
+                                        sizes="(min-width: 1280px) 340px, (min-width: 1024px) 440px, 50vw"
                                         priority={idx === 0}
                                         compactOnPhone
                                     />
@@ -94,17 +101,19 @@ export default function StudyAbroadClient({ initialCountriesData, initialFairsDa
                                 </div>
 
                                 {/* Fair cards */}
-                                <div className="max-h-[520px] overflow-y-auto divide-y divide-slate-100">
-                                    {initialFairsData.length === 0 ? (
+                                {/* The three most relevant fairs, no inner scroll box: running and upcoming first,
+                                    then the most recent past ones. "Hamısı" leads to the rest. */}
+                                <div className="divide-y divide-slate-100">
+                                    {sidebarFairs.length === 0 ? (
                                         <div className="px-5 py-10 text-center">
                                             <p className="text-sm text-slate-400">Tezliklə yeni sərgilər elan olunacaq.</p>
                                         </div>
                                     ) : (
-                                        initialFairsData.map((fair) => {
+                                        sidebarFairs.map((fair) => {
                                             const statusStyles = ({
                                                 upcoming:  "bg-primary/15 text-slate-900 border-primary/30",
                                                 ongoing:   "bg-emerald-50 text-emerald-700 border-emerald-200",
-                                                completed: "bg-slate-100 text-slate-400 border-slate-200",
+                                                completed: "bg-slate-100 text-slate-600 border-slate-200",
                                             } as Record<string, string>)[fair.status] ?? "bg-primary/15 text-slate-900 border-primary/30";
 
                                             const statusLabel = ({
@@ -122,58 +131,46 @@ export default function StudyAbroadClient({ initialCountriesData, initialFairsDa
                                                 <Link
                                                     key={fair.id}
                                                     href={`/studyabroad/fairs/${fair.slug}`}
-                                                    className="flex flex-col group hover:bg-slate-50 transition-colors"
+                                                    className="flex gap-3 px-4 py-4 group hover:bg-slate-50 transition-colors"
                                                 >
-                                                    {/* Thumbnail */}
-                                                    <div className="relative h-28 overflow-hidden bg-slate-100">
+                                                    {/* Square thumbnail: the panel stays short enough to sit sticky on a laptop screen. */}
+                                                    <div className="relative size-20 shrink-0 rounded-xl overflow-hidden bg-slate-100">
                                                         {thumbUrl ? (
                                                             <Image
                                                                 src={thumbUrl}
-                                                                alt={fair.name}
+                                                                alt=""
                                                                 fill
-                                                                sizes="(min-width: 1024px) 300px, 100vw"
+                                                                sizes="80px"
                                                                 className="object-cover group-hover:scale-105 transition-transform duration-500"
                                                             />
                                                         ) : (
                                                             <div className="w-full h-full bg-primary/5 flex items-center justify-center">
-                                                                <GraduationCap className="w-8 h-8 text-primary/30" />
+                                                                <GraduationCap className="w-6 h-6 text-primary/30" />
                                                             </div>
                                                         )}
-                                                        <div className="absolute inset-0 bg-linear-to-t from-black/50 to-transparent" />
-                                                        <span className={`absolute top-2.5 left-2.5 inline-flex items-center px-2 py-0.5 rounded-full border text-xs font-bold uppercase tracking-wide ${statusStyles}`}>
-                                                            {statusLabel}
-                                                        </span>
-                                                        <ArrowRight className="absolute top-2.5 right-2.5 w-3.5 h-3.5 text-white/60 group-hover:text-slate-900 transition-colors" />
                                                     </div>
 
-                                                    {/* Card body */}
-                                                    <div className="flex flex-col gap-2 px-4 py-3">
-                                                        <p className="text-sm font-black text-slate-900 title-accent leading-snug line-clamp-2">
+                                                    <div className="min-w-0 flex flex-col gap-1.5">
+                                                        <span className={`self-start inline-flex items-center px-2 py-0.5 rounded-full border text-[0.6875rem] font-bold uppercase tracking-wide ${statusStyles}`}>
+                                                            {statusLabel}
+                                                        </span>
+                                                        <p className="text-sm font-black text-slate-900 title-accent leading-snug line-clamp-3">
                                                             {fair.name}
                                                         </p>
-
-                                                        {fair.shortDescription && (
-                                                            <p className="text-xs text-slate-500 leading-relaxed line-clamp-2">
-                                                                {fair.shortDescription}
-                                                            </p>
+                                                        <span className="flex items-center gap-1.5 text-xs text-slate-500">
+                                                            <Calendar className="w-3 h-3 text-primary shrink-0" />
+                                                            {dateStr}
+                                                        </span>
+                                                        <span className="flex items-center gap-1.5 text-xs text-slate-500 min-w-0">
+                                                            <MapPin className="w-3 h-3 text-primary shrink-0" />
+                                                            <span className="truncate">{fair.location}</span>
+                                                        </span>
+                                                        {uniCount > 0 && (
+                                                            <span className="flex items-center gap-1.5 text-xs text-slate-500">
+                                                                <GraduationCap className="w-3 h-3 text-primary shrink-0" />
+                                                                {uniCount} iştirakçı universitet
+                                                            </span>
                                                         )}
-
-                                                        <div className="flex flex-col gap-1 mt-0.5">
-                                                            <span className="flex items-center gap-1.5 text-xs text-slate-400">
-                                                                <Calendar className="w-3 h-3 text-primary shrink-0" />
-                                                                {dateStr}
-                                                            </span>
-                                                            <span className="flex items-center gap-1.5 text-xs text-slate-400">
-                                                                <MapPin className="w-3 h-3 text-primary shrink-0" />
-                                                                {fair.location}
-                                                            </span>
-                                                            {uniCount > 0 && (
-                                                                <span className="flex items-center gap-1.5 text-xs text-slate-400">
-                                                                    <GraduationCap className="w-3 h-3 text-primary shrink-0" />
-                                                                    {uniCount} iştirakçı universitet
-                                                                </span>
-                                                            )}
-                                                        </div>
                                                     </div>
                                                 </Link>
                                             );
@@ -201,7 +198,7 @@ export default function StudyAbroadClient({ initialCountriesData, initialFairsDa
             <CountryComparison countries={initialCountriesData} />
 
             {/* ── APPLICATION PROCESS ── */}
-            <section className="bg-white py-16 md:py-20">
+            <section className="py-16 md:py-20">
                 <div className="container-page">
                     <div className="grid lg:grid-cols-2 gap-16 items-center">
                         <div>
@@ -239,9 +236,12 @@ export default function StudyAbroadClient({ initialCountriesData, initialFairsDa
                 </div>
             </section>
 
+            {/* ── STUDENT REVIEWS ── */}
+            {reviews.length > 0 && <StudentReviews reviews={reviews} />}
+
             {/* ── FAQ ── */}
             {faqs.length > 0 && (
-                <section aria-labelledby="studyabroad-faq-title" className="bg-white py-16 md:py-20">
+                <section aria-labelledby="studyabroad-faq-title" className="py-16 md:py-20">
                     <div className="container-page grid lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-8 lg:gap-16 items-start">
                         <div>
                             <p className="eyebrow mb-2">Suallar</p>
