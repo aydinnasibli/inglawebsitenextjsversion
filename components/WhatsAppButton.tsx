@@ -46,7 +46,7 @@ const WhatsAppButton = () => {
       <div className="absolute bottom-full right-0 mb-2 w-max px-3 py-1 bg-black/80 text-white text-xs rounded opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-300 pointer-events-none">
         Bizimlə əlaqə
       </div>
-      <div className="bg-[#25D366] text-white p-4 rounded-full shadow-lg hover:shadow-2xl hover:scale-110 hover:bg-[#20bd5a] transition-all duration-300 flex items-center justify-center">
+      <div className="bg-[#25D366] text-white p-4 rounded-full shadow-md hover:bg-[#20bd5a] transition-colors flex items-center justify-center">
         <MessageCircle className="w-7 h-7" strokeWidth={2.5} aria-hidden="true" />
       </div>
     </Link>

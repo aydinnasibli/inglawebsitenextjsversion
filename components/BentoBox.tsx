@@ -108,7 +108,7 @@ function CardContent({ item }: CardProps) {
 
     return (
         <div
-            className={`relative w-full h-full rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 group p-6 flex flex-col justify-between ${baseBg(item.variant, hasImage)}`}
+            className={`relative w-full h-full rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-300 group p-6 flex flex-col justify-between ${baseBg(item.variant, hasImage)}`}
         >
             {/* Background image — shown for ALL cards that have an image */}
             {imageUrl && (
@@ -130,8 +130,8 @@ function CardContent({ item }: CardProps) {
             <div className={`relative z-10 flex flex-col h-full ${textColor(item.variant, hasImage)}`}>
                 {/* Icon at top */}
                 {item.icon && (hasImage ? (
-                    // On a photo the icon sits on a dark glass tile, so it reads over any image.
-                    <span className="mb-auto inline-flex size-12 items-center justify-center self-start rounded-xl bg-slate-950/50 ring-1 ring-white/10 backdrop-blur-sm">
+                    // On a photo the icon sits on a dark tile, so it reads over any image.
+                    <span className="mb-auto inline-flex size-12 items-center justify-center self-start rounded-lg bg-slate-950/70">
                         {renderIcon(item.icon, `w-6 h-6 ${iconColor(item.variant, hasImage)}`)}
                     </span>
                 ) : renderIcon(item.icon, `w-9 h-9 mb-auto ${iconColor(item.variant, hasImage)}`))}

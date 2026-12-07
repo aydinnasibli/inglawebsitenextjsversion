@@ -24,7 +24,7 @@ export default function UniversityGrid({ countrySlug, universities }: University
                 >
                     <Link
                         href={`/studyabroad/${countrySlug}/${uni.slug}`}
-                        className="group flex flex-col h-full bg-white rounded-2xl overflow-hidden border border-slate-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
+                        className="group flex flex-col h-full bg-white rounded-2xl overflow-hidden border border-slate-100 shadow-sm hover:shadow-md hover:border-slate-200 transition-all duration-300"
                     >
                         {/* Logo area. The name below is the link's text, so the logo is decorative. */}
                         <div className="relative h-24 sm:h-36 lg:h-40 bg-slate-50 flex items-center justify-center overflow-hidden">

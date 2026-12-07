@@ -99,7 +99,7 @@ export default function HomeHero({ news, basePath = "/news" }: { news?: Homepage
 
                             {/* Program links: the boxed rows with a chevron are the clickable ones */}
                             <div className="flex flex-col gap-3">
-                                <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Əsas İstiqamətlər</p>
+                                <p className="text-sm font-semibold text-slate-600">Əsas İstiqamətlər</p>
                                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                     {PROGRAMS.map(({ Icon, label, sub, href }) => (
                                         <Link
@@ -121,7 +121,7 @@ export default function HomeHero({ news, basePath = "/news" }: { news?: Homepage
                             <div className="flex flex-wrap gap-3">
                                 <Link
                                     href="/studyabroad"
-                                    className="px-7 py-3 bg-primary text-slate-900 rounded-xl font-bold text-sm hover:shadow-xl hover:shadow-primary/25 hover:-translate-y-0.5 transition-all ease-out flex items-center gap-2"
+                                    className="px-7 py-3 bg-primary text-slate-900 rounded-xl font-bold text-sm hover:brightness-105 transition-[filter] ease-out flex items-center gap-2"
                                 >
                                     Xaricdə Təhsil <Globe aria-hidden="true" className="w-4 h-4" />
                                 </Link>
@@ -142,13 +142,11 @@ export default function HomeHero({ news, basePath = "/news" }: { news?: Homepage
                 <div className="container-page py-8">
                     <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
                         {STATS.map(({ Icon, label, value }) => (
-                            <div key={label} className="flex items-center gap-4">
-                                <div className="size-12 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
-                                    <Icon aria-hidden="true" className="w-5 h-5 text-slate-900" />
-                                </div>
+                            <div key={label} className="flex items-center gap-3">
+                                <Icon aria-hidden="true" className="w-5 h-5 text-slate-400 shrink-0" />
                                 <div>
                                     <p className="text-2xl font-extrabold text-slate-900 leading-none">{value}</p>
-                                    <p className="text-xs text-slate-500 mt-1 uppercase tracking-wide font-medium">{label}</p>
+                                    <p className="text-sm text-slate-500 mt-1">{label}</p>
                                 </div>
                             </div>
                         ))}
@@ -167,8 +165,8 @@ function HeroPhoto() {
                 {/* The LCP image: `preload` is Next 16's name for `priority` */}
                 <Image src="/assets/bg.webp" alt="Ingla School" fill preload sizes={heroImageSizes} className="object-cover" />
                 <div className="absolute inset-0 bg-linear-to-t from-black/40 via-transparent to-transparent" />
-                <div className="absolute top-4 left-4 flex items-center gap-2 bg-white/90 backdrop-blur-sm rounded-xl px-3 py-2">
-                    <MapPin aria-hidden="true" className="w-4 h-4 text-primary" />
+                <div className="absolute top-4 left-4 flex items-center gap-2 bg-white rounded-lg px-3 py-2">
+                    <MapPin aria-hidden="true" className="w-4 h-4 text-slate-900" />
                     <span className="text-xs font-bold text-slate-800">Zahid Xəlilov, Bakı</span>
                 </div>
             </div>
@@ -176,18 +174,14 @@ function HeroPhoto() {
             {/* Flat tiles: no border or shadow, so they don't stack as cards on cards */}
             <div className="grid grid-cols-2 gap-3">
                 <div className="bg-background-light rounded-2xl px-4 py-4 flex items-center gap-3">
-                    <div className="size-10 rounded-xl bg-primary flex items-center justify-center shrink-0">
-                        <Trophy aria-hidden="true" className="w-5 h-5 text-slate-900" />
-                    </div>
+                    <Trophy aria-hidden="true" className="w-5 h-5 text-slate-900 shrink-0" />
                     <div>
                         <p className="text-lg font-black text-slate-900 leading-none">98%</p>
                         <p className="text-xs text-slate-500 mt-0.5 leading-tight">IELTS məzunları<br />hədəf bala çatır</p>
                     </div>
                 </div>
                 <div className="bg-slate-900 rounded-2xl px-4 py-4 flex items-center gap-3">
-                    <div className="size-10 rounded-xl bg-primary/15 flex items-center justify-center shrink-0">
-                        <Calendar aria-hidden="true" className="w-5 h-5 text-primary" />
-                    </div>
+                    <Calendar aria-hidden="true" className="w-5 h-5 text-primary shrink-0" />
                     <div>
                         <p className="text-xs text-slate-400 mb-0.5 leading-tight">Növbəti Başlanğıc</p>
                         <p className="text-sm font-black text-white leading-none">Hər Ay</p>

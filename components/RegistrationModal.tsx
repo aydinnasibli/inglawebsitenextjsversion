@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { X, User, Mail, Phone, MessageSquare, Send, Loader2 } from "lucide-react";
+import { X, User, Mail, Phone, MessageSquare, Send, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
 import { submitRegistration } from "@/app/actions/registration";
@@ -282,8 +282,9 @@ export default function RegistrationModal({ isOpen, onClose, serviceTitle }: Reg
                             role="status"
                             className="bg-green-900/50 border border-green-700 rounded-lg p-4 mb-6 focus:outline-none"
                         >
-                            <p className="text-green-300 text-sm">
-                                ✅ Qeydiyyatınız uğurla göndərildi! Tezliklə sizinlə əlaqə saxlayacağıq.
+                            <p className="flex items-start gap-2 text-green-300 text-sm">
+                                <CheckCircle2 aria-hidden="true" className="w-4 h-4 shrink-0 mt-0.5" />
+                                Qeydiyyatınız uğurla göndərildi! Tezliklə sizinlə əlaqə saxlayacağıq.
                             </p>
                         </motion.div>
                     )}
@@ -296,8 +297,9 @@ export default function RegistrationModal({ isOpen, onClose, serviceTitle }: Reg
                             role="alert"
                             className="bg-red-900/50 border border-red-700 rounded-lg p-4 mb-6"
                         >
-                            <p className="text-red-300 text-sm">
-                                ❌ {errorMessage || "Xəta baş verdi. Zəhmət olmasa yenidən cəhd edin."}
+                            <p className="flex items-start gap-2 text-red-300 text-sm">
+                                <AlertCircle aria-hidden="true" className="w-4 h-4 shrink-0 mt-0.5" />
+                                {errorMessage || "Xəta baş verdi. Zəhmət olmasa yenidən cəhd edin."}
                             </p>
                         </motion.div>
                     )}

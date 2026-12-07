@@ -169,7 +169,6 @@ export default function UniversityDetail({ university: uni, country, others }: U
                 cover={uni.coverImage?.url}
                 coverClassName="opacity-40"
                 overlayClassName="bg-linear-to-r from-slate-900 via-slate-900/90 to-slate-900/70"
-                glow
                 breadcrumbs={[
                     { label: "Ana Səhifə", href: "/" },
                     { label: "Xaricdə Təhsil", href: "/studyabroad" },

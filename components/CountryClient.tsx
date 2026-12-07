@@ -29,7 +29,6 @@ export default function CountryClient({ initialCountryData, initialUniversitiesD
                 cover={country.coverImage}
                 coverClassName="opacity-40"
                 overlayClassName="bg-linear-to-r from-slate-900 via-slate-900/90 to-slate-900/70"
-                glow
                 breadcrumbs={[
                     { label: "Ana Səhifə", href: "/" },
                     { label: "Xaricdə Təhsil", href: "/studyabroad" },
@@ -52,7 +51,7 @@ export default function CountryClient({ initialCountryData, initialUniversitiesD
                         <>
                             {/* PageHeader takes one badge; the second one sits just under the title. */}
                             {country.isFeatured && (
-                                <span className="flex items-center gap-1 px-3 py-1.5 mb-4 rounded-full bg-primary text-slate-900 text-xs font-bold uppercase tracking-widest w-fit">
+                                <span className="flex items-center gap-1 px-2.5 py-1 mb-4 rounded-md bg-primary text-slate-900 text-xs font-bold w-fit">
                                     <Star aria-hidden="true" className="w-3.5 h-3.5 fill-slate-900" />
                                     Tövsiyə Olunur
                                 </span>
@@ -88,9 +87,7 @@ export default function CountryClient({ initialCountryData, initialUniversitiesD
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     {country.highlights.map((h, i) => (
                                         <div key={i} className="flex gap-4 bg-white rounded-2xl border border-slate-100 p-5 shadow-sm">
-                                            <div className="size-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
-                                                <CheckCircle2 className="w-5 h-5 text-primary" />
-                                            </div>
+                                            <CheckCircle2 aria-hidden="true" className="w-5 h-5 text-slate-900 shrink-0 mt-0.5" />
                                             <div>
                                                 <h3 className="font-bold text-slate-900 mb-1 text-sm">{h.title}</h3>
                                                 {h.description && (

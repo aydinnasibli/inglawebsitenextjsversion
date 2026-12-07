@@ -19,9 +19,8 @@ export default function ContactCard({
     return (
         <section
             aria-labelledby="program-contact"
-            className="bg-slate-900 text-white rounded-2xl p-6 md:p-8 shadow-lg border border-slate-800 relative overflow-hidden grid gap-6 md:grid-cols-2 md:items-center"
+            className="bg-slate-900 text-white rounded-2xl p-6 md:p-8 border border-slate-800 relative overflow-hidden grid gap-6 md:grid-cols-2 md:items-center"
         >
-            <div className="absolute -top-6 -right-6 w-24 h-24 bg-primary/20 rounded-full blur-2xl pointer-events-none" />
             <div className="relative z-10">
                 <h2 id="program-contact" className="text-lg font-bold mb-2">Sualınız var?</h2>
                 <p className="text-slate-400 text-sm max-w-sm">{description}</p>

@@ -46,7 +46,7 @@ export default function CountryCard({
     return (
         <Link
             href={country.slug ? `/studyabroad/${country.slug}` : "/contact"}
-            className={`group flex flex-col bg-white rounded-2xl overflow-hidden border border-slate-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 ${className}`}
+            className={`group flex flex-col bg-white rounded-2xl overflow-hidden border border-slate-100 shadow-sm hover:shadow-md hover:border-slate-200 transition-all duration-300 ${className}`}
         >
             <div className={`relative overflow-hidden bg-slate-100 ${compactOnPhone ? "h-28 sm:h-48" : "h-48"}`}>
                 <Image

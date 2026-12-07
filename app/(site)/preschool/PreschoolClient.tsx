@@ -79,7 +79,7 @@ export default function PreschoolClient({ initialData, faqs = [] }: Props) {
                             <Link
                                 key={program.id}
                                 href={program.slug ? `/preschool/${program.slug}` : "/contact"}
-                                className="group flex flex-col bg-white rounded-2xl overflow-hidden border border-slate-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
+                                className="group flex flex-col bg-white rounded-2xl overflow-hidden border border-slate-100 shadow-sm hover:shadow-md hover:border-slate-200 transition-all duration-300"
                             >
                                 {/* Image */}
                                 <div className="relative h-52 overflow-hidden bg-slate-100">

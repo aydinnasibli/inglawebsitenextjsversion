@@ -149,24 +149,15 @@
    backgrounds text stays dark and yellow is the accent: a bar, an underline,
    a fill. (Yellow text is fine on dark backgrounds.) */
 
-/* Small section label above a heading: dark text after a short yellow bar. */
+/* Small section label above a heading. Plain sentence-case text in the
+   body face: no all-caps letter-spacing and no decorative bar, the
+   machine-default "eyebrow" look. */
 @utility eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.625rem;
+  display: block;
   font-size: var(--text-sm);
   line-height: var(--text-sm--line-height);
-  font-weight: 700;
-  letter-spacing: var(--tracking-widest);
-  text-transform: uppercase;
+  font-weight: 600;
   color: var(--color-slate-600);
-  &::before {
-    content: "";
-    width: 1.5rem;
-    height: 3px;
-    border-radius: 9999px;
-    background-color: var(--color-primary);
-  }
 }
 
 /* Text link on a light background: dark, and on hover a yellow underline

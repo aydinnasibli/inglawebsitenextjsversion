@@ -6,7 +6,7 @@ import { formatDate } from "@/lib/format-date";
 
 function CategoryBadge({ title }: { title: string }) {
     return (
-        <span className="inline-block px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-widest bg-primary/15 text-slate-900">
+        <span className="inline-block px-2 py-0.5 rounded-md text-xs font-semibold bg-primary text-slate-900">
             {title}
         </span>
     );
@@ -34,7 +34,7 @@ export function BigNewsCard({ post, variant = "section", basePath = "/news", pre
         <Link
             href={`${basePath}/${post.slug}`}
             draggable={false}
-            className={`group relative overflow-hidden rounded-2xl bg-slate-900 flex flex-col shadow-xl hover:shadow-2xl transition-all duration-300 ease-out ${frame}`}
+            className={`group relative overflow-hidden rounded-2xl bg-slate-900 flex flex-col ${frame}`}
         >
             {post.mainImage && (
                 <CmsImage
@@ -130,18 +130,9 @@ export type HeadlineBase = "/news" | "/blog";
 /** The hero manşet card is as wide as the hero's side column (components/home/HomeHero.tsx). */
 export const HERO_CARD_SIZES = "(min-width: 2560px) 560px, (min-width: 1920px) 480px, (min-width: 1024px) 420px, 92vw";
 
-/** The "Son Xəbərlər" label: a pill with a dot that pings a few times on load. */
+/** The "Son Xəbərlər" heading of the news block. */
 export function NewsLabel() {
-    return (
-        <h2 className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-xs font-bold uppercase tracking-widest text-slate-800">
-            <span className="relative flex h-2 w-2" aria-hidden="true">
-                {/* Pings a few times when the page loads, then rests as a dot */}
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" style={{ animationIterationCount: 3 }} />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-primary" />
-            </span>
-            Son Xəbərlər
-        </h2>
-    );
+    return <h2 className="text-lg font-bold text-slate-900">Son Xəbərlər</h2>;
 }
 
 /** Side column: 360px from lg, wider once the page container widens (globals.css). */
@@ -165,7 +156,6 @@ export default function FeaturedNewsHero({ data }: FeaturedNewsHeroProps) {
         <section className="relative bg-background-light overflow-hidden">
             {/* Subtle grid pattern */}
             <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffd90009_1px,transparent_1px),linear-gradient(to_bottom,#ffd90009_1px,transparent_1px)] bg-size-[44px_44px] pointer-events-none" />
-            <div className="absolute -top-32 -left-32 w-[400px] h-[400px] bg-primary/5 rounded-full blur-3xl pointer-events-none" />
 
             <div className="container-page py-12 md:py-16 relative z-10">
 

@@ -63,7 +63,7 @@ export default function FairClient({ fair }: FairClientProps) {
                 }
                 aside={
                     /* Action card */
-                    <div className="w-full md:w-72 lg:w-[340px] shrink-0 bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-6 flex flex-col gap-4">
+                    <div className="w-full md:w-72 lg:w-[340px] shrink-0 bg-slate-800 border border-slate-700 rounded-2xl p-6 flex flex-col gap-4">
                         <p className="text-slate-300 text-sm leading-relaxed">{fair.shortDescription}</p>
                         {fair.registrationLink && !isCompleted && (
                             <a
@@ -125,8 +125,8 @@ export default function FairClient({ fair }: FairClientProps) {
                                                 />
                                             </div>
                                         ) : (
-                                            <div className="w-14 h-14 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center">
-                                                <GraduationCap className="w-7 h-7 text-primary" />
+                                            <div className="w-14 h-14 rounded-xl bg-white border border-slate-200 flex items-center justify-center">
+                                                <GraduationCap aria-hidden="true" className="w-7 h-7 text-slate-400" />
                                             </div>
                                         )}
                                         <div>

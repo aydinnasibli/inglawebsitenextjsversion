@@ -123,9 +123,7 @@ export default function TrainingClient({ initialTrainings }: TrainingClientProps
                         { Icon: TrendingUp,  title: "İnkişafın İzlənməsi", desc: "Həftəlik hesabatlar və mütəmadi fərdi məsləhətləşmələr." },
                     ].map(({ Icon, title, desc }) => (
                         <div key={title} className="flex gap-4">
-                            <div className="size-11 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
-                                <Icon aria-hidden="true" className="w-5 h-5 text-primary" />
-                            </div>
+                            <Icon aria-hidden="true" className="w-5 h-5 text-slate-900 shrink-0 mt-0.5" />
                             <div>
                                 <h3 className="font-bold text-slate-900 mb-1">{title}</h3>
                                 <p className="text-sm text-slate-500 leading-relaxed">{desc}</p>

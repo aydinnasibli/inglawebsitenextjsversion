@@ -43,7 +43,6 @@ export default function ProgramHero({
                 </>
             )}
             <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffd90008_1px,transparent_1px),linear-gradient(to_bottom,#ffd90008_1px,transparent_1px)] bg-size-[40px_40px] pointer-events-none" />
-            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-primary/5 rounded-full blur-3xl pointer-events-none" />
 
             <div className="relative z-10 container-page py-14 md:py-20">
                 {nav}
@@ -95,12 +94,12 @@ export function HeroBreadcrumbs({ items, className = "text-slate-500 mb-6" }: { 
 }
 
 const BADGE_TONES = {
-    /** Yellow outline pill: the section name. */
-    outline: "gap-2 px-3 py-1.5 bg-primary/10 border border-primary/20 text-primary uppercase tracking-widest",
-    /** Translucent white pill: a detail such as the age group. */
-    glass: "gap-1 px-3 py-1.5 bg-white/10 text-white",
-    /** Solid yellow pill. */
-    solid: "gap-1 px-3 py-1.5 bg-primary text-slate-900 uppercase tracking-widest",
+    /** Plain yellow text: the section name. */
+    outline: "gap-2 text-primary text-sm font-semibold",
+    /** Quiet tag: a detail such as the age group. */
+    glass: "gap-1 px-2.5 py-1 rounded-md bg-white/10 text-white",
+    /** Solid yellow tag. */
+    solid: "gap-1 px-2.5 py-1 rounded-md bg-primary text-slate-900",
 } as const;
 
 export function HeroBadge({
@@ -117,7 +116,7 @@ export function HeroBadge({
     children: ReactNode;
 }) {
     return (
-        <span className={`inline-flex items-center rounded-full text-xs font-bold w-fit ${BADGE_TONES[tone]} ${className}`}>
+        <span className={`inline-flex items-center text-xs font-bold w-fit ${BADGE_TONES[tone]} ${className}`}>
             {Icon && <Icon aria-hidden="true" className={`w-3.5 h-3.5 ${iconClassName}`} />}
             {children}
         </span>

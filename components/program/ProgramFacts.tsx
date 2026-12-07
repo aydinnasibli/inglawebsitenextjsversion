@@ -101,8 +101,8 @@ export function RegisterButton({
 }) {
     const sizeClass =
         size === "lg"
-            ? "text-lg shadow-lg shadow-primary/20 hover:brightness-105"
-            : "text-sm hover:brightness-105 hover:-translate-y-0.5";
+            ? "text-lg hover:brightness-105"
+            : "text-sm hover:brightness-105";
     return (
         <button
             type="button"

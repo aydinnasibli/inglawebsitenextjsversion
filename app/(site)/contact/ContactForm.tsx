@@ -134,7 +134,7 @@ export default function ContactForm() {
                 <button
                     type="submit"
                     disabled={submitting}
-                    className="w-full py-4 bg-primary text-slate-900 rounded-xl font-bold text-sm hover:brightness-105 hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed disabled:translate-y-0"
+                    className="w-full py-4 bg-primary text-slate-900 rounded-xl font-bold text-sm hover:brightness-105 transition-[filter] flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed disabled:translate-y-0"
                 >
                     {submitting ? (
                         <>

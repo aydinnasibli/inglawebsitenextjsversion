@@ -66,9 +66,6 @@ export default function TrainingDetailClient({ training }: TrainingDetailClientP
                     training.content ? (
                         <section aria-labelledby="training-content" className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 sm:p-8">
                             <div className="flex items-center gap-3 mb-6">
-                                <div className="size-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
-                                    <BookOpen aria-hidden="true" className="w-5 h-5 text-primary" />
-                                </div>
                                 <h2 id="training-content" className="font-black text-slate-900 text-xl">Təlim Məzmunu</h2>
                             </div>
                             <div className="prose prose-slate max-w-measure text-slate-700 leading-relaxed">

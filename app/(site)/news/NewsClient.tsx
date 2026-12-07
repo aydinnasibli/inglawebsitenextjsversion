@@ -178,7 +178,7 @@ export default function NewsClient({ posts, categories }: NewsClientProps) {
                             <section className="mb-10">
                                 <Link
                                     href={`/news/${featuredPost.slug}`}
-                                    className="group relative overflow-hidden rounded-2xl bg-white shadow-xl lg:flex h-auto lg:min-h-80 hover:shadow-2xl transition-all duration-300 block border border-slate-100"
+                                    className="group relative overflow-hidden rounded-2xl bg-white border border-slate-100 shadow-sm lg:flex h-auto lg:min-h-80 hover:shadow-md transition-shadow duration-300 block border border-slate-100"
                                 >
                                     <div className="lg:w-2/5 overflow-hidden h-56 lg:h-auto relative">
                                         {featuredPost.mainImage ? (

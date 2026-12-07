@@ -66,7 +66,7 @@ export default function FairsSection({ fairs, showHeader = true, className = "bg
                             <Link
                                 key={fair.id}
                                 href={`/studyabroad/fairs/${fair.slug}`}
-                                className="group flex flex-col bg-background-light rounded-2xl overflow-hidden border border-slate-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
+                                className="group flex flex-col bg-background-light rounded-2xl overflow-hidden border border-slate-100 shadow-sm hover:shadow-md hover:border-slate-200 transition-all duration-300"
                             >
                                 {/* Cover image */}
                                 <div className="relative h-48 overflow-hidden bg-slate-100">
@@ -86,7 +86,7 @@ export default function FairsSection({ fairs, showHeader = true, className = "bg
 
                                     {/* Uni count badge */}
                                     {uniCount > 0 && (
-                                        <span className="absolute top-3 right-3 inline-flex items-center gap-1 px-2.5 py-1 bg-black/60 backdrop-blur-sm text-white text-xs font-semibold rounded-full">
+                                        <span className="absolute top-3 right-3 inline-flex items-center gap-1 px-2.5 py-1 bg-black/70 text-white text-xs font-semibold rounded-full">
                                             <GraduationCap className="w-3 h-3" />
                                             {uniCount} Universitet
                                         </span>
@@ -134,8 +134,8 @@ export default function FairsSection({ fairs, showHeader = true, className = "bg
                                                         />
                                                     </div>
                                                 ) : (
-                                                    <div key={i} className="w-8 h-8 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0">
-                                                        <GraduationCap className="w-4 h-4 text-primary" />
+                                                    <div key={i} className="w-8 h-8 rounded-lg bg-white border border-slate-200 flex items-center justify-center shrink-0">
+                                                        <GraduationCap aria-hidden="true" className="w-4 h-4 text-slate-400" />
                                                     </div>
                                                 )
                                             )}

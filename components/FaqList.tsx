@@ -26,7 +26,7 @@ export default function FaqList({ items, idPrefix = "faq" }: { items: FAQItem[];
                         // chevron circle); keyboard focus uses the site-wide dark outline.
                         className={`group rounded-xl border transition-[border-color,box-shadow,background-color,transform] duration-300 ease-out ${isOpen
                             ? "border-slate-200 bg-white shadow-lg shadow-slate-900/5"
-                            : "border-slate-100 bg-background-light hover:-translate-y-0.5 hover:border-slate-200 hover:bg-white hover:shadow-md hover:shadow-slate-900/5"
+                            : "border-slate-100 bg-background-light hover:border-slate-200 hover:bg-white"
                             }`}
                     >
                         <h3>

@@ -212,7 +212,7 @@ export default function StudyAbroadClient({ initialCountriesData, initialFairsDa
                                     { n: "4", title: "Viza & Yola Hazırlıq", desc: "Viza prosesindən adaptasiyaya qədər tam dəstək alın." },
                                 ].map(({ n, title, desc }) => (
                                     <div key={n} className="flex gap-4">
-                                        <div className="size-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0 font-black text-slate-900 text-sm">{n}</div>
+                                        <div className="w-6 shrink-0 font-black text-slate-900 text-2xl leading-none tabular-nums">{n}</div>
                                         <div>
                                             <h3 className="font-bold text-slate-900 mb-1">{title}</h3>
                                             <p className="text-sm text-slate-500 leading-relaxed">{desc}</p>

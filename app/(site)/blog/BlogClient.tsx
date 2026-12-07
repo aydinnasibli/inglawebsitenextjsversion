@@ -183,7 +183,7 @@ export default function BlogClient({ posts, categories }: BlogClientProps) {
                                 </h2>
                                 <Link
                                     href={`/blog/${featuredPost.slug}`}
-                                    className="group relative overflow-hidden rounded-2xl bg-white shadow-xl lg:flex h-auto lg:min-h-96 hover:shadow-2xl transition-all duration-300 block"
+                                    className="group relative overflow-hidden rounded-2xl bg-white border border-slate-100 shadow-sm lg:flex h-auto lg:min-h-96 hover:shadow-md transition-shadow duration-300 block"
                                 >
                                     <div className="lg:w-1/2 overflow-hidden h-64 lg:h-auto relative">
                                         {featuredPost.mainImage ? (

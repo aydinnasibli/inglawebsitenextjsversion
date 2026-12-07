@@ -129,7 +129,7 @@ const Navbar = () => {
                     ref={menuRef}
                     tabIndex={-1}
                     style={{ paddingTop: menuTop }}
-                    className="fixed inset-0 bg-white/95 backdrop-blur-sm z-40 transition-all duration-300 xl:hidden"
+                    className="fixed inset-0 bg-white z-40 transition-all duration-300 xl:hidden"
                     role="dialog"
                     aria-modal="true"
                     aria-labelledby="mobile-menu-heading"

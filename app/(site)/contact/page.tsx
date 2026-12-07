@@ -57,11 +57,9 @@ export default function ContactPage() {
                             return (
                             <div key={location.name} className="bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-sm">
                                 <div className="flex items-center gap-3 px-6 py-4 border-b border-slate-100">
-                                    <div className="size-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
-                                        <Icon className="w-5 h-5 text-primary" aria-hidden="true" />
-                                    </div>
+                                    <Icon className="w-5 h-5 text-slate-900 shrink-0" aria-hidden="true" />
                                     <div>
-                                        <span className="text-xs font-bold text-slate-500 uppercase tracking-widest">{location.badge}</span>
+                                        <span className="text-xs font-semibold text-slate-500">{location.badge}</span>
                                         <p className="font-black text-slate-900 text-sm leading-tight">{location.name}</p>
                                     </div>
                                 </div>
