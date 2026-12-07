@@ -13,6 +13,7 @@ import { socialImage } from '@/lib/social-image'
 import { formatDate } from '@/lib/format-date'
 import { excerptFrom, toPlainText, toTextBlocks } from '@/lib/plain-text'
 import type { NewsPost } from '@/types/content'
+import { openGraph, searchTitle } from '@/lib/seo'
 
 export const revalidate = 600
 
@@ -43,28 +44,25 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const post = await getNewsBySlug(slug)
     if (!post) return { title: 'Xəbər tapılmadı' }
     const ogImage = socialImage(post.mainImage, post.title)
-    const title = post.seo?.title || post.title
+    // Editors' SEO title as typed; otherwise the headline, shortened for
+    // search results. Share previews keep the full headline.
+    const title = post.seo?.title || searchTitle(post.title)
+    const shareTitle = post.seo?.title || post.title
     const description = toPlainText(post.seo?.description) || summary(post)
 
     return {
         title,
         description,
         alternates: { canonical: `/news/${slug}` },
-        openGraph: {
+        openGraph: openGraph({
+            path: `/news/${slug}`,
             type: 'article',
-            title,
+            title: shareTitle,
             description,
-            url: `/news/${slug}`,
             publishedTime: post.publishedAt,
             modifiedTime: post.updatedAt ?? post.publishedAt,
             images: ogImage ? [ogImage] : [],
-        },
-        twitter: {
-            card: 'summary_large_image',
-            title,
-            description,
-            images: ogImage ? [ogImage] : [],
-        },
+        }),
     }
 }
 

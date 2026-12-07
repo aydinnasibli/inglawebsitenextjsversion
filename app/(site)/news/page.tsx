@@ -3,6 +3,7 @@ import { getNews, getNewsBySlug, getNewsCategories } from '@/lib/content'
 import { excerptFrom } from '@/lib/plain-text'
 import type { NewsListItem } from '@/types/content'
 import NewsClient from './NewsClient'
+import { openGraph } from '@/lib/seo'
 
 export const revalidate = 600
 
@@ -10,11 +11,11 @@ export const metadata: Metadata = {
     title: 'Xəbərlər',
     alternates: { canonical: '/news' },
     description: 'Ingla School-un son xəbərləri, tədbirlər, nailiyyətlər və elanlar.',
-    openGraph: {
+    openGraph: openGraph({
+        path: '/news',
         title: 'Xəbərlər | Ingla School',
         description: 'Ingla School-un son xəbərləri, tədbirlər, nailiyyətlər və elanlar.',
-        type: 'website',
-    },
+    }),
 }
 
 /** Card excerpts: about three lines of text, plenty for the card's line clamp. */

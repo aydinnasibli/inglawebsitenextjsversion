@@ -1,11 +1,16 @@
 import type { Metadata } from "next";
 import LegalPage from "../LegalPage";
+import { openGraph } from '@/lib/seo'
+
+const TITLE = "Cookie Siyasəti";
+const DESCRIPTION =
+    "Ingla School saytında hansı cookie-lərdən istifadə olunur və onları necə idarə edə bilərsiniz.";
 
 export const metadata: Metadata = {
-    title: "Cookie Siyasəti",
-    description:
-        "Ingla School saytında hansı cookie-lərdən istifadə olunur və onları necə idarə edə bilərsiniz.",
+    title: TITLE,
+    description: DESCRIPTION,
     alternates: { canonical: "/cookies" },
+    openGraph: openGraph({ path: "/cookies", title: `${TITLE} | Ingla School`, description: DESCRIPTION }),
 };
 
 export default function CookiesPage() {

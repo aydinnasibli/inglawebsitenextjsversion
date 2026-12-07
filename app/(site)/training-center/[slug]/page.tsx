@@ -7,6 +7,7 @@ import TrainingDetailClient from './TrainingDetailClient';
 import { JsonLd, breadcrumbSchema } from '@/lib/structured-data';
 import { socialImage } from '@/lib/social-image'
 import { metaDescription } from '@/lib/plain-text'
+import { openGraph } from '@/lib/seo'
 
 export const revalidate = 600;
 
@@ -39,11 +40,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
         title: training.title,
         description,
         alternates: { canonical: `/training-center/${slug}` },
-        openGraph: {
+        openGraph: openGraph({
+            path: `/training-center/${slug}`,
             title: `${training.title} | Ingla School`,
             description,
             images: training.featuredImage ? [socialImage(training.featuredImage, training.title)!] : [],
-        },
+        }),
     }
 }
 

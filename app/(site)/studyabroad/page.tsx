@@ -3,6 +3,7 @@ import StudyAbroadClient from '@/components/StudyAbroadClient';
 import { getCountries, getFairs, getFaqs } from '@/lib/content';
 import { JsonLd, faqSchema } from '@/lib/structured-data';
 import type { FAQItem } from '@/types/faq-testimonials';
+import { openGraph } from '@/lib/seo'
 
 export const revalidate = 600;
 
@@ -11,12 +12,11 @@ export const metadata: Metadata = {
     alternates: { canonical: '/studyabroad' },
     description: 'Dünyanın ən yaxşı universitetlərində təhsil imkanları. Xaricdə təhsil üçün peşəkar məsləhət və tam dəstək.',
     keywords: 'xaricdə təhsil, universitet, beynəlxalq təhsil, təhsil qrantları, study abroad',
-    openGraph: {
+    openGraph: openGraph({
+        path: '/studyabroad',
         title: 'Xaricdə Təhsil | Ingla School',
         description: 'Dünyanın ən yaxşı universitetlərində təhsil imkanları',
-        type: 'website',
-        locale: 'az_AZ',
-    },
+    }),
 };
 
 async function getStudyAbroadData() {

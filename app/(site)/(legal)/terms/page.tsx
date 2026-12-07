@@ -1,11 +1,16 @@
 import type { Metadata } from "next";
 import LegalPage from "../LegalPage";
+import { openGraph } from '@/lib/seo'
+
+const TITLE = "İstifadə Şərtləri";
+const DESCRIPTION =
+    "Ingla School veb saytından istifadə şərtləri — məzmun, qeydiyyat müraciətləri və məsuliyyət qaydaları.";
 
 export const metadata: Metadata = {
-    title: "İstifadə Şərtləri",
-    description:
-        "Ingla School veb saytından istifadə şərtləri — məzmun, qeydiyyat müraciətləri və məsuliyyət qaydaları.",
+    title: TITLE,
+    description: DESCRIPTION,
     alternates: { canonical: "/terms" },
+    openGraph: openGraph({ path: "/terms", title: `${TITLE} | Ingla School`, description: DESCRIPTION }),
 };
 
 export default function TermsPage() {

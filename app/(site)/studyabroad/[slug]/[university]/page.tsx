@@ -9,6 +9,7 @@ import {
 } from '@/lib/content';
 import { JsonLd, breadcrumbSchema } from '@/lib/structured-data';
 import { metaDescription } from '@/lib/plain-text'
+import { openGraph } from '@/lib/seo'
 
 export const revalidate = 600;
 
@@ -53,12 +54,11 @@ export async function generateMetadata({ params }: UniversityPageProps): Promise
             alternates: { canonical: `/studyabroad/${slug}/${universitySlug}` },
             // A page with only a name and a logo stays out of search (and out of the sitemap).
             ...(universityHasDetails(university) ? {} : { robots: { index: false, follow: true } }),
-            openGraph: {
+            openGraph: openGraph({
+                path: `/studyabroad/${slug}/${universitySlug}`,
                 title: `${university.name} | Ingla School`,
                 description,
-                type: 'website',
-                locale: 'az_AZ',
-            },
+            }),
         };
     } catch (error) {
         console.error('Error generating university metadata:', error);

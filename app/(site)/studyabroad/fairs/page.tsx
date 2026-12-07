@@ -5,6 +5,7 @@ import { getFairs } from '@/lib/content';
 import type { FairListItem } from '@/types/content';
 import FairsSection from '@/components/FairsSection';
 import PageHeader from '@/components/PageHeader';
+import { openGraph } from '@/lib/seo'
 
 export const revalidate = 600;
 
@@ -12,12 +13,11 @@ export const metadata: Metadata = {
     title: 'Universitetlər Sərgiləri',
     alternates: { canonical: '/studyabroad/fairs' },
     description: 'Xarici universitetlərin nümayəndələri ilə birbaşa görüşün. Sərgi təqvimini izləyin.',
-    openGraph: {
+    openGraph: openGraph({
+        path: '/studyabroad/fairs',
         title: 'Universitetlər Sərgiləri | Ingla School',
         description: 'Xarici universitetlərin nümayəndələri ilə birbaşa görüşün.',
-        type: 'website',
-        locale: 'az_AZ',
-    },
+    }),
 };
 
 export default async function FairsPage() {

@@ -4,35 +4,10 @@ import {
 } from 'lucide-react';
 import PageHeader from "@/components/PageHeader";
 import ContactForm from "./ContactForm";
+import { LOCATIONS, mapUrl } from "@/lib/locations";
 
-const LOCATIONS = [
-    {
-        name: "Grand Hayat Residence",
-        address: "Tbilisi pr., Grand Hayat Residence, Bakı, Azərbaycan",
-        email: "info@inglaschool.com",
-        hours: "09:00 – 21:00",
-        mapQuery: "Grand+Hayat+Residence+Tbilisi+prospekti+Baku",
-        badge: "Tbilisi prospekti",
-        Icon: Building2,
-        schools: [
-            { name: "Ingla School Baku", phone: "010 310 71 17" },
-            { name: "Ingla Kids and Preschool", phone: "010 310 51 15" },
-        ],
-    },
-    {
-        name: "Zahid Xəlilov 59a",
-        address: "Zahid Xəlilov küç. 59a, Bakı, Azərbaycan",
-        email: "info@inglaschool.com",
-        hours: "09:00 – 21:00",
-        mapQuery: "Zahid+Xelilov+59a+Baku",
-        badge: "Zahid Xəlilov",
-        Icon: MapPin,
-        schools: [
-            { name: "Ingla School Baku", phone: "010 310 61 16" },
-            { name: "Ingla International", phone: "010 310 41 14" },
-        ],
-    },
-];
+// Card icons, in LOCATIONS order (lib/locations.ts).
+const LOCATION_ICONS = [Building2, MapPin];
 
 /** Google's keyless embed. The CSP in next.config.ts allows frames from www.google.com. */
 const mapEmbedUrl = (address: string) =>
@@ -77,11 +52,13 @@ export default function ContactPage() {
                             <h2 className="text-2xl md:text-3xl font-black text-slate-900">Ünvanlarımız</h2>
                         </div>
 
-                        {LOCATIONS.map((location) => (
+                        {LOCATIONS.map((location, index) => {
+                            const Icon = LOCATION_ICONS[index] ?? MapPin;
+                            return (
                             <div key={location.name} className="bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-sm">
                                 <div className="flex items-center gap-3 px-6 py-4 border-b border-slate-100">
                                     <div className="size-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
-                                        <location.Icon className="w-5 h-5 text-primary" aria-hidden="true" />
+                                        <Icon className="w-5 h-5 text-primary" aria-hidden="true" />
                                     </div>
                                     <div>
                                         <span className="text-xs font-bold text-slate-500 uppercase tracking-widest">{location.badge}</span>
@@ -94,7 +71,7 @@ export default function ContactPage() {
                                         <div>
                                             <p className="text-xs text-slate-500 uppercase tracking-wide font-bold mb-0.5">Ünvan</p>
                                             <p className="text-sm text-slate-700">{location.address}</p>
-                                            <a href={`https://maps.google.com/?q=${location.mapQuery}`} target="_blank" rel="noreferrer"
+                                            <a href={mapUrl(location)} target="_blank" rel="noreferrer"
                                                 className="text-xs link-accent font-bold inline-flex min-h-11 items-center gap-1">
                                                 Xəritədə bax <ExternalLink className="w-3 h-3" aria-hidden="true" />
                                             </a>
@@ -142,7 +119,8 @@ export default function ContactPage() {
                                     />
                                 </div>
                             </div>
-                        ))}
+                            );
+                        })}
 
                         {/* WhatsApp */}
                         <a href="https://wa.me/994103107117" target="_blank" rel="noreferrer"

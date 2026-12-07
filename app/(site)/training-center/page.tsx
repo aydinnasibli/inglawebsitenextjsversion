@@ -3,6 +3,7 @@ import { getTrainings as fetchTrainings } from '@/lib/content';
 import type { TrainingListItem } from '@/types/content';
 import { Metadata } from 'next';
 import TrainingClient from './TrainingClient';
+import { openGraph } from '@/lib/seo'
 
 export const revalidate = 600;
 
@@ -11,12 +12,11 @@ export const metadata: Metadata = {
     description: 'Korporativ müştərilər və peşəkarlar üçün ixtisaslaşmış sertifikat proqramları. Bakıda peşəkar inkişaf təlimləri.',
     keywords: 'təlim mərkəzi, korporativ təlim, sertifikat proqramı, peşəkar inkişaf, Bakı',
     alternates: { canonical: '/training-center' },
-    openGraph: {
+    openGraph: openGraph({
+        path: '/training-center',
         title: 'Təlim Mərkəzi | Ingla School',
         description: 'Korporativ müştərilər və peşəkarlar üçün ixtisaslaşmış sertifikat proqramları.',
-        type: 'website',
-        locale: 'az_AZ',
-    },
+    }),
 }
 
 async function getTrainings(): Promise<TrainingListItem[]> {

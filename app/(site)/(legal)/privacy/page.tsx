@@ -1,11 +1,16 @@
 import type { Metadata } from "next";
 import LegalPage from "../LegalPage";
+import { openGraph } from '@/lib/seo'
+
+const TITLE = "Məxfilik Siyasəti";
+const DESCRIPTION =
+    "Ingla School şəxsi məlumatlarınızı necə toplayır, istifadə edir və qoruyur — məxfilik siyasətimiz.";
 
 export const metadata: Metadata = {
-    title: "Məxfilik Siyasəti",
-    description:
-        "Ingla School şəxsi məlumatlarınızı necə toplayır, istifadə edir və qoruyur — məxfilik siyasətimiz.",
+    title: TITLE,
+    description: DESCRIPTION,
     alternates: { canonical: "/privacy" },
+    openGraph: openGraph({ path: "/privacy", title: `${TITLE} | Ingla School`, description: DESCRIPTION }),
 };
 
 export default function PrivacyPage() {

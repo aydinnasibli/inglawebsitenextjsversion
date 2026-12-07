@@ -1,4 +1,6 @@
-export const SITE_URL = "https://inglaschool.az";
+import { SITE_URL } from "@/lib/seo";
+
+export { SITE_URL };
 export const ORGANIZATION_ID = `${SITE_URL}/#organization`;
 
 /** A JSON-LD node. Kept structural rather than pulling in a schema.org type package. */

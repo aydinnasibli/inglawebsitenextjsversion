@@ -4,6 +4,7 @@ import { getBlogCategories, getPostBySlug, getPosts } from '@/lib/content'
 import { excerptFrom } from '@/lib/plain-text'
 import type { PostListItem } from '@/types/content'
 import BlogClient from './BlogClient'
+import { openGraph } from '@/lib/seo'
 
 export const revalidate = 600
 
@@ -11,11 +12,11 @@ export const metadata: Metadata = {
     title: 'Blog',
     alternates: { canonical: '/blog' },
     description: 'Ingla School-un blogu: təhsil, dil öyrənmə, xaricdə təhsil və karyera inkişafı haqqında ən son məqalələr.',
-    openGraph: {
+    openGraph: openGraph({
+        path: '/blog',
         title: 'Blog | Ingla School',
         description: 'Ingla School-un blogu: təhsil, dil öyrənmə, xaricdə təhsil və karyera inkişafı haqqında ən son məqalələr.',
-        type: 'website',
-    },
+    }),
 }
 
 /** Card excerpts: about three lines of text, plenty for the card's line clamp. */

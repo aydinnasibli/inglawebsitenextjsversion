@@ -5,6 +5,7 @@ import { getCountryBySlug, getCountrySlugs, getUniversitiesByCountry } from '@/l
 import { JsonLd, breadcrumbSchema } from '@/lib/structured-data';
 import { locative } from '@/lib/azerbaijani'
 import { metaDescription } from '@/lib/plain-text'
+import { openGraph } from '@/lib/seo'
 
 export const revalidate = 600;
 
@@ -43,12 +44,11 @@ export async function generateMetadata({ params }: CountryPageProps): Promise<Me
             description,
             keywords: `${country.nameAz}, xaricdə təhsil, universitet, beynəlxalq təhsil`,
             alternates: { canonical: `/studyabroad/${slug}` },
-            openGraph: {
+            openGraph: openGraph({
+                path: `/studyabroad/${slug}`,
                 title: `${locative(country.nameAz)} Təhsil | Ingla School`,
                 description,
-                type: 'website',
-                locale: 'az_AZ',
-            },
+            }),
         };
     } catch (error) {
         console.error('Error generating metadata:', error);

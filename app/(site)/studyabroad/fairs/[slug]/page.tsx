@@ -5,6 +5,7 @@ import { getFairBySlug, getFairSlugs } from '@/lib/content';
 import type { Fair } from '@/types/content';
 import { JsonLd, breadcrumbSchema } from '@/lib/structured-data';
 import { metaDescription } from '@/lib/plain-text'
+import { openGraph, searchTitle } from '@/lib/seo'
 
 export const revalidate = 600;
 
@@ -31,15 +32,14 @@ export async function generateMetadata({ params }: FairPageProps): Promise<Metad
         }
         const description = fair.seoDescription || metaDescription(fair.shortDescription, fair.fullDescription);
         return {
-            title: fair.seoTitle || fair.name,
+            title: fair.seoTitle || searchTitle(fair.name),
             description,
             alternates: { canonical: `/studyabroad/fairs/${slug}` },
-            openGraph: {
+            openGraph: openGraph({
+                path: `/studyabroad/fairs/${slug}`,
                 title: `${fair.name} | Ingla School`,
                 description,
-                type: 'website',
-                locale: 'az_AZ',
-            },
+            }),
         };
     } catch {
         return { title: 'Sərgilər' };

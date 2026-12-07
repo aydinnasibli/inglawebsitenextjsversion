@@ -5,6 +5,7 @@ import type { Service } from "@/types/content";
 import ServiceDetailClient from './ServiceDetailClient';
 import { JsonLd, breadcrumbSchema } from '@/lib/structured-data';
 import { metaDescription } from '@/lib/plain-text'
+import { openGraph } from '@/lib/seo'
 
 interface ServicePageProps {
     params: Promise<{
@@ -50,11 +51,11 @@ export async function generateMetadata({ params }: ServicePageProps): Promise<Me
         title: service.seoTitle || service.title,
         description,
         alternates: { canonical: `/services/${slug}` },
-        openGraph: {
-            title: service.seoTitle || service.title,
+        openGraph: openGraph({
+            path: `/services/${slug}`,
+            title: `${service.seoTitle || service.title} | Ingla School`,
             description,
-            type: 'website',
-        },
+        }),
     };
 }
 

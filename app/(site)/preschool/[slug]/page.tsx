@@ -5,6 +5,7 @@ import type { PreschoolService } from "@/types/content";
 import PreschoolDetailClient from "./PreschoolDetailClient";
 import { JsonLd, breadcrumbSchema } from '@/lib/structured-data';
 import { metaDescription } from '@/lib/plain-text'
+import { openGraph } from '@/lib/seo'
 
 export const revalidate = 600;
 
@@ -32,11 +33,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
             title: service.seoTitle || service.title,
             description,
             alternates: { canonical: `/preschool/${slug}` },
-            openGraph: {
-                title: service.seoTitle || service.title,
+            openGraph: openGraph({
+                path: `/preschool/${slug}`,
+                title: `${service.seoTitle || service.title} | Ingla School`,
                 description,
-                type: "website",
-            },
+            }),
         };
     } catch {
         return { title: "Preschool" };

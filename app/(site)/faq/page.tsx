@@ -5,6 +5,7 @@ import ContactCta from '@/components/ContactCta'
 import { getFaqs } from '@/lib/content'
 import { JsonLd, breadcrumbSchema, faqSchema } from '@/lib/structured-data'
 import type { FAQItem } from '@/types/faq-testimonials'
+import { openGraph } from '@/lib/seo'
 
 export const revalidate = 600
 
@@ -15,12 +16,11 @@ export const metadata: Metadata = {
     title: TITLE,
     description: DESCRIPTION,
     alternates: { canonical: '/faq' },
-    openGraph: {
+    openGraph: openGraph({
+        path: '/faq',
         title: `${TITLE} | Ingla School`,
         description: DESCRIPTION,
-        url: '/faq',
-        type: 'website',
-    },
+    }),
 }
 
 /** The admin's FAQ categories (lib/admin/collections.ts), in page order. */

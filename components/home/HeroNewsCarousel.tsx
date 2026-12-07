@@ -43,6 +43,16 @@ function usePageHidden() {
     return useSyncExternalStore(subscribeVisibility, () => document.hidden, () => false);
 }
 
+function subscribeLoad(onChange: () => void) {
+    window.addEventListener("load", onChange);
+    return () => window.removeEventListener("load", onChange);
+}
+
+/** True once the window's load event has fired: every eager resource, the LCP image included, is in. */
+function usePageLoaded() {
+    return useSyncExternalStore(subscribeLoad, () => document.readyState === "complete", () => false);
+}
+
 /** The story coming up from the list grows into the big card; the old one fades out under it. */
 const bigVariants: Variants = {
     enter: (reduce: boolean) => (reduce ? { opacity: 0, zIndex: 1 } : { opacity: 0, y: 48, scale: 0.94, zIndex: 1 }),
@@ -77,6 +87,7 @@ export default function HeroNewsCarousel({ items, basePath, className = "" }: {
     const pageHidden = usePageHidden();
 
     const multiple = count > 1;
+    const pageLoaded = usePageLoaded();
     const autoplay = multiple && !reduce;
     const paused = hovered || focused || pageHidden;
     const current = items[index];
@@ -148,8 +159,11 @@ export default function HeroNewsCarousel({ items, basePath, className = "" }: {
                     </span>
                 )}
 
-                {/* Loads the other stories' big images (lazily, after the first one) so none comes in blank */}
-                {multiple && (
+                {/* Loads the other stories' big images so none comes in blank. Only
+                    after the page's load event: this box sits in the viewport, so
+                    "lazy" alone fetched all four at once and they competed with the
+                    first story's image, the page's LCP, for bandwidth. */}
+                {multiple && pageLoaded && (
                     <div aria-hidden="true" className="invisible absolute inset-0 -z-10">
                         {items.slice(1).map((post) =>
                             post.mainImage ? (

@@ -183,7 +183,7 @@ export default function UniversityDetail({ university: uni, country, others }: U
                     uni.logo?.url ? (
                         <div className="relative shrink-0 w-40 h-28 md:w-52 md:h-36 bg-white rounded-2xl">
                             {/* The title next to it already names the university. */}
-                            <Image src={uni.logo.url} alt="" fill sizes="208px" className="object-contain p-4" />
+                            <Image src={uni.logo.url} alt={uni.logo.alt || uni.name} fill sizes="208px" className="object-contain p-4" />
                         </div>
                     ) : undefined
                 }

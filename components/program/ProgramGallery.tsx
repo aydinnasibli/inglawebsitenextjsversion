@@ -107,7 +107,9 @@ export default function ProgramGallery({ images, title }: { images: ImageAsset[]
                         >
                             <Image
                                 src={img.url}
-                                alt={img.alt || ""}
+                                // The button's aria-label names it for screen readers; the alt is
+                                // still what image search indexes, so it is never left empty.
+                                alt={img.alt || `${title} — ${idx + 1}`}
                                 fill
                                 sizes={sizes}
                                 className="object-contain transition-transform duration-500 group-hover:scale-[1.03]"
