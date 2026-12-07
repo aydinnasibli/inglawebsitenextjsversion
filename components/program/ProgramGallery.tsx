@@ -110,10 +110,13 @@ export default function ProgramGallery({ images, title }: { images: ImageAsset[]
                                 alt={img.alt || ""}
                                 fill
                                 sizes={sizes}
-                                className="object-contain"
+                                className="object-contain transition-transform duration-500 group-hover:scale-[1.03]"
                             />
-                            <span className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">
-                                <ZoomIn aria-hidden="true" className="w-10 h-10 text-white opacity-0 group-hover:opacity-100 transition-opacity drop-shadow-lg" />
+                            {/* Hover: the picture eases in and a small zoom badge appears in
+                                the corner. A 20% black wash over the whole poster turned
+                                the yellow artwork a muddy grey. */}
+                            <span className="absolute right-2 bottom-2 flex size-9 items-center justify-center rounded-full bg-white/95 text-slate-900 shadow-md opacity-0 translate-y-1 transition-[opacity,transform] group-hover:opacity-100 group-hover:translate-y-0 group-focus-visible:opacity-100 group-focus-visible:translate-y-0">
+                                <ZoomIn aria-hidden="true" className="w-4 h-4" />
                             </span>
                         </button>
                     </li>

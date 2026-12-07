@@ -3,9 +3,12 @@
 import { useState, useMemo } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, ImageIcon, Mail, Search, SearchX, Sparkles, User, X } from 'lucide-react';
+import { ArrowRight, ImageIcon, SearchX, Sparkles, User, X } from 'lucide-react';
 import type { BlogCategory, PostListItem } from "@/types/content";
 import { formatDate } from "@/lib/format-date";
+import PageHeader from "@/components/PageHeader";
+import SearchField from "@/components/SearchField";
+import ContactCta from "@/components/ContactCta";
 
 interface BlogClientProps {
     posts: PostListItem[];
@@ -65,57 +68,19 @@ export default function BlogClient({ posts, categories }: BlogClientProps) {
         : filteredPosts;
 
     return (
-        <div className="flex-1 bg-background-light text-slate-900 py-10">
-            <div className="container-page flex flex-col">
+        <div className="flex-1 bg-background-light text-slate-900">
+            <PageHeader
+                breadcrumbs={[{ label: "Ana Səhifə", href: "/" }, { label: "Blog" }]}
+                title="Ingla School Blog"
+                description="Təhsil və texnologiya sahəsində ən son yeniliklərlə tanış olun"
+            />
+            <div className="container-page flex flex-col py-8">
 
-                {/* Page Header */}
-                <div className="flex flex-col gap-4 mb-8">
-                    <div className="flex items-center gap-3">
-                        <div className="flex items-center justify-center shrink-0 rounded-full size-12 ring-2 ring-primary ring-offset-2 border border-slate-200">
-                            <Image
-                                src="/assets/logoingla.png"
-                                alt=""
-                                width={40}
-                                height={40}
-                                className="size-10 object-contain"
-                            />
-                        </div>
-                        <div className="flex flex-col">
-                            <h1 className="text-xl font-bold">Ingla School Blog</h1>
-                            <p className="text-slate-500 text-sm">
-                                Təhsil və texnologiya sahəsində ən son yeniliklərlə tanış olun
-                            </p>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Sticky search + category bar */}
-                <div className="flex flex-col md:flex-row gap-4 mb-8 sticky top-[81px] bg-background-light/90 backdrop-blur-sm py-4 z-40 border-b border-slate-100">
+                {/* Search + category bar */}
+                <div className="flex flex-col md:flex-row gap-4 mb-8">
                     {/* Search */}
                     <div className="flex-1 min-w-0">
-                        <div className="relative flex w-full items-stretch rounded-xl h-12 shadow-sm">
-                            <div className="flex items-center justify-center pl-4 rounded-l-xl bg-white border-y border-l border-slate-200">
-                                <Search className="w-5 h-5 text-slate-400" aria-hidden="true" />
-                            </div>
-                            <input
-                                type="search"
-                                aria-label="Məqalə axtar"
-                                className="flex w-full min-w-0 flex-1 rounded-r-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary border-y border-r border-l-0 border-slate-200 bg-white h-full placeholder:text-slate-400 pl-4 pr-10 text-sm outline-none"
-                                placeholder="Məqalə axtar..."
-                                value={searchQuery}
-                                onChange={(e) => setSearchQuery(e.target.value)}
-                            />
-                            {searchQuery && (
-                                <button
-                                    type="button"
-                                    onClick={() => setSearchQuery("")}
-                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 after:absolute after:-inset-3.5 after:content-['']"
-                                    aria-label="Axtarışı sil"
-                                >
-                                    <X className="w-4 h-4" aria-hidden="true" />
-                                </button>
-                            )}
-                        </div>
+                        <SearchField label="Məqalə axtar" placeholder="Məqalə axtar..." value={searchQuery} onChange={setSearchQuery} />
                     </div>
 
                     {/* Category pills */}
@@ -294,7 +259,7 @@ export default function BlogClient({ posts, categories }: BlogClientProps) {
                                         ? `Axtarış nəticələri (${gridPosts.length})`
                                         : "Son Məqalələr"}
                                 </h2>
-                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                <div className="card-grid gap-6">
                                     {gridPosts.map((post) => (
                                         <Link
                                             href={`/blog/${post.slug}`}
@@ -421,21 +386,7 @@ export default function BlogClient({ posts, categories }: BlogClientProps) {
                     </>
                 )}
 
-                {/* Contact CTA */}
-                <div className="mt-16 mb-10 bg-background-dark text-white rounded-2xl p-8 flex flex-col items-center text-center shadow-lg">
-                    <Mail className="w-12 h-12 text-primary mb-4" aria-hidden="true" />
-                    <h2 className="text-xl font-bold mb-2">Sualınız var?</h2>
-                    <p className="text-sm text-slate-400 mb-6 max-w-sm">
-                        Təhsil proqramlarımız barədə ətraflı məlumat üçün bizimlə əlaqə saxlayın —
-                        ilkin məsləhət pulsuzdur.
-                    </p>
-                    <Link
-                        href="/contact"
-                        className="inline-flex items-center gap-2 bg-primary text-slate-900 font-bold px-8 py-3 rounded-lg text-sm hover:brightness-110 transition-all"
-                    >
-                        Bizimlə Əlaqə <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                    </Link>
-                </div>
+                <ContactCta className="mt-16 mb-10" />
 
             </div>
         </div>

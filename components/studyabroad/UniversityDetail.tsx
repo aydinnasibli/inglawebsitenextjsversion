@@ -261,7 +261,7 @@ export default function UniversityDetail({ university: uni, country, others }: U
                             )}
                         </div>
 
-                        <aside className="flex flex-col gap-6">
+                        <aside className="flex flex-col gap-6 lg:top-28 lg:[@media(min-height:45rem)]:sticky">
                             {infoCard}
                             {helpCard}
                             {backLink}

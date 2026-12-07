@@ -1,8 +1,7 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
-import { ArrowRight } from 'lucide-react'
 import PageHeader from '@/components/PageHeader'
 import FaqList from '@/components/FaqList'
+import ContactCta from '@/components/ContactCta'
 import { getFaqs } from '@/lib/content'
 import { JsonLd, breadcrumbSchema, faqSchema } from '@/lib/structured-data'
 import type { FAQItem } from '@/types/faq-testimonials'
@@ -77,7 +76,7 @@ export default async function FaqPage() {
             />
 
             <div className="container-page py-14 md:py-20">
-                {groups.length > 0 ? (
+                {groups.length > 1 ? (
                     <div className="flex flex-col gap-12 lg:gap-16">
                         {groups.map((group) => (
                             // Wide screens: the group name on the left, its
@@ -97,22 +96,17 @@ export default async function FaqPage() {
                             </section>
                         ))}
                     </div>
-                ) : (
-                    // No questions yet: point to the contact page instead of an empty page.
-                    <div className="max-w-measure flex flex-col items-start gap-4">
-                        <h2 className="text-xl font-bold text-slate-900">Sualınız var?</h2>
-                        <p className="text-slate-600 leading-relaxed">
-                            Təhsil proqramlarımız barədə ətraflı məlumat üçün bizimlə əlaqə saxlayın —
-                            ilkin məsləhət pulsuzdur.
-                        </p>
-                        <Link
-                            href="/contact"
-                            className="inline-flex items-center gap-2 min-h-11 bg-primary text-slate-900 font-bold px-8 py-3 rounded-lg text-sm hover:brightness-110 transition-all"
-                        >
-                            Bizimlə Əlaqə <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                        </Link>
-                    </div>
-                )}
+                ) : groups.length === 1 ? (
+                    // One group: its name beside the questions only left an empty
+                    // column, so the questions sit in one centred reading column.
+                    <section aria-labelledby={`faq-group-${groups[0].key}`} className="max-w-measure mx-auto">
+                        <h2 id={`faq-group-${groups[0].key}`} className="sr-only">{groups[0].label}</h2>
+                        <FaqList items={groups[0].items} idPrefix={`faq-${groups[0].key}`} />
+                    </section>
+                ) : null}
+
+                {/* Did not find the answer: the next step, and the whole page when there are no questions yet. */}
+                <ContactCta className={`${groups.length > 0 ? "mt-16 md:mt-20" : ""} ${groups.length === 1 ? "max-w-measure mx-auto" : ""}`} />
             </div>
         </div>
     )

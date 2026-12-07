@@ -8,8 +8,11 @@ import { STUDY_INFO_FIELDS } from "@/components/studyabroad/study-info";
  * linking to the country page. Built only from the study-info fields the
  * editors fill in; a column no country has is left out.
  *
- * On narrow screens the table scrolls inside its own box with the country
- * column pinned, so the page itself never scrolls sideways.
+ * Phones and tablets get one card per country instead: in the table only the country and
+ * language fitted on a 375px screen, and the fees, living costs and deadlines
+ * sat off to the right with nothing to say the table scrolled. From lg the
+ * table scrolls inside its own box with the country column pinned, so the
+ * page itself never scrolls sideways.
  */
 export default function CountryComparison({ countries }: { countries: Country[] }) {
     const columns = STUDY_INFO_FIELDS.filter(({ key }) => countries.some((c) => c.studyInfo?.[key]));
@@ -18,17 +21,50 @@ export default function CountryComparison({ countries }: { countries: Country[] 
     if (columns.length === 0 || rows.length === 0) return null;
 
     return (
-        <section aria-labelledby="country-comparison-title" className="pb-16 md:pb-20">
+        // Not a labelled landmark itself: the table's scroll box below is the
+        // region named by the heading (two landmarks with one name confused
+        // screen-reader landmark lists).
+        <section className="pb-16 md:pb-20">
             <div className="container-page">
                 <h2 id="country-comparison-title" className="text-section-title font-black text-slate-900 mb-8">
                     Təhsil Məlumatları
                 </h2>
 
+                <ul className="lg:hidden grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {rows.map((country) => (
+                        <li key={country.id} className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+                            <Link
+                                href={`/studyabroad/${country.slug}`}
+                                className="flex items-center gap-3 min-h-14 px-5 py-3 border-b border-slate-100 text-sm font-black text-slate-900 title-accent"
+                            >
+                                {country.flagImage?.url && (
+                                    <Image
+                                        src={country.flagImage.url}
+                                        alt=""
+                                        width={28}
+                                        height={20}
+                                        className="w-7 h-5 rounded object-cover shrink-0 border border-slate-100"
+                                    />
+                                )}
+                                {country.nameAz || country.name}
+                            </Link>
+                            <dl className="px-5 py-2 divide-y divide-slate-100">
+                                {columns.filter(({ key }) => country.studyInfo?.[key]).map(({ key, label }) => (
+                                    <div key={key} className="flex items-baseline justify-between gap-4 py-2.5">
+                                        <dt className="text-xs font-bold text-slate-500 uppercase tracking-wide shrink-0">{label}</dt>
+                                        <dd className="text-sm font-semibold text-slate-800 text-right">{country.studyInfo?.[key]}</dd>
+                                    </div>
+                                ))}
+                            </dl>
+                        </li>
+                    ))}
+                </ul>
+
                 <div
                     role="region"
                     aria-labelledby="country-comparison-title"
                     tabIndex={0}
-                    className="overflow-x-auto overscroll-x-contain bg-white rounded-2xl border border-slate-100 shadow-sm"
+                    className="hidden lg:block overflow-x-auto overscroll-x-contain bg-white rounded-2xl border border-slate-100 shadow-sm"
                 >
                     {/* Separate borders: with collapsed ones the pinned column's edge lets scrolled text show through. */}
                     <table className="w-full border-separate border-spacing-0 text-left">

@@ -22,9 +22,11 @@ const EMPTY_FORM: FormData = { name: "", surname: "", phone: "", email: "", mess
 // Field order on screen, for moving focus to the first error.
 const FIELD_ORDER: (keyof FormData)[] = ["name", "surname", "phone", "email", "message"];
 
-const inputBase = "w-full min-h-11 px-4 py-3 rounded-xl border bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary transition-colors text-sm";
-const inputOk = "border-slate-200";
-const inputErr = "border-red-400 focus:ring-red-400";
+// Focus darkens the border with a soft shadow (as the blog/news search does);
+// a 2px yellow ring on white was a heavy frame that still read faintly.
+const inputBase = "w-full min-h-11 px-4 py-3 rounded-xl border bg-white text-slate-900 placeholder:text-slate-400 outline-none focus:outline-none transition-[border-color,box-shadow] text-sm";
+const inputOk = "border-slate-200 focus:border-slate-900 focus:shadow-[0_0_0_4px_rgba(15,23,42,0.06)]";
+const inputErr = "border-red-400 focus:border-red-500 focus:shadow-[0_0_0_4px_rgba(239,68,68,0.12)]";
 const labelClass = "block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1.5";
 
 export default function ContactForm() {

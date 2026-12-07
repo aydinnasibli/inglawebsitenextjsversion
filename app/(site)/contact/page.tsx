@@ -56,8 +56,22 @@ export default function ContactPage() {
             <div className="container-page py-16 md:py-20">
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
 
+                    {/* ── Form: first on phones, so it is not 2,500px down under the
+                        offices and maps; the right column from lg. ── */}
+                    {/* Follows the long address column, but only on screens tall enough to
+                        show the whole form (a 768px laptop's browser window isn't). */}
+                    <div className="lg:col-start-2 lg:row-start-1 bg-white rounded-2xl border border-slate-100 shadow-sm p-6 sm:p-8 lg:top-28 lg:[@media(min-height:50rem)]:sticky">
+                        <div className="mb-8">
+                            <p className="eyebrow mb-2">Yazın</p>
+                            <h2 className="text-2xl font-black text-slate-900">Müraciət Formu</h2>
+                            <p className="text-slate-500 text-sm mt-1">Formu doldurun, ən qısa müddətdə cavab verəcəyik.</p>
+                        </div>
+
+                        <ContactForm />
+                    </div>
+
                     {/* ── LEFT: Offices ── */}
-                    <div className="flex flex-col gap-8">
+                    <div className="lg:col-start-1 lg:row-start-1 flex flex-col gap-8">
                         <div>
                             <p className="eyebrow mb-2">Ofislərimiz</p>
                             <h2 className="text-2xl md:text-3xl font-black text-slate-900">Ünvanlarımız</h2>
@@ -142,19 +156,6 @@ export default function ContactPage() {
                             </div>
                             <ArrowRight className="w-5 h-5 text-[#25D366] ml-auto group-hover:translate-x-1 transition-transform" aria-hidden="true" />
                         </a>
-                    </div>
-
-                    {/* ── RIGHT: Form ── */}
-                    {/* Follows the long address column, but only on screens tall enough to
-                        show the whole form (a 768px laptop's browser window isn't). */}
-                    <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 sm:p-8 lg:top-28 lg:[@media(min-height:50rem)]:sticky">
-                        <div className="mb-8">
-                            <p className="eyebrow mb-2">Yazın</p>
-                            <h2 className="text-2xl font-black text-slate-900">Müraciət Formu</h2>
-                            <p className="text-slate-500 text-sm mt-1">Formu doldurun, ən qısa müddətdə cavab verəcəyik.</p>
-                        </div>
-
-                        <ContactForm />
                     </div>
 
                 </div>

@@ -56,7 +56,7 @@ export default function TrainingClient({ initialTrainings }: TrainingClientProps
                     <h2 id="programs-heading" className="text-section-title font-black text-slate-900">Təlim Proqramları</h2>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div className="card-grid gap-6">
                     {trainings.map((t, idx) => {
                         const hasSlug = !!t.slug;
                         const cardBody = (

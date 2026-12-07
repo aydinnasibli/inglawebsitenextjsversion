@@ -30,6 +30,10 @@ interface FormErrors {
 
 const EMPTY_FORM: FormData = { name: "", surname: "", phone: "", email: "", message: "" };
 
+// The UI kit's Button draws a half-yellow ring on focus, which vanishes on the
+// yellow send button: a white outline instead, as on the site's other dark panels.
+const BUTTON_FOCUS = "focus-visible:ring-0 focus-visible:border-transparent focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
+
 // Field order on screen, for moving focus to the first error.
 const FIELD_ORDER: (keyof FormData)[] = ["name", "surname", "phone", "email", "message"];
 
@@ -158,8 +162,9 @@ export default function RegistrationModal({ isOpen, onClose, serviceTitle }: Reg
         closeRef.current = handleClose;
     });
 
-    // While open: move focus into the dialog (and back afterwards), close on
-    // Escape, and mark <html> so the floating WhatsApp button steps aside.
+    // While open: move focus into the dialog (and back afterwards), keep Tab
+    // inside it, close on Escape, stop the page behind from scrolling, and
+    // mark <html> so the floating WhatsApp button steps aside.
     useEffect(() => {
         if (!isOpen) return;
 
@@ -168,14 +173,39 @@ export default function RegistrationModal({ isOpen, onClose, serviceTitle }: Reg
 
         const root = document.documentElement;
         root.setAttribute(OPEN_ATTRIBUTE, "");
+        const previousOverflow = document.body.style.overflow;
+        document.body.style.overflow = "hidden";
 
         const onKeyDown = (event: KeyboardEvent) => {
-            if (event.key === "Escape") closeRef.current();
+            if (event.key === "Escape") {
+                closeRef.current();
+                return;
+            }
+            // Tab used to walk out of the dialog into the page behind it.
+            if (event.key !== "Tab" || !dialogRef.current) return;
+            const focusable = Array.from(
+                dialogRef.current.querySelectorAll<HTMLElement>(
+                    'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+                )
+            ).filter((el) => el.offsetParent !== null);
+            if (focusable.length === 0) return;
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+            const current = document.activeElement;
+            const inside = dialogRef.current.contains(current);
+            if (event.shiftKey && (current === first || !inside || current === dialogRef.current)) {
+                event.preventDefault();
+                last.focus();
+            } else if (!event.shiftKey && (current === last || !inside)) {
+                event.preventDefault();
+                first.focus();
+            }
         };
         document.addEventListener("keydown", onKeyDown);
         return () => {
             document.removeEventListener("keydown", onKeyDown);
             root.removeAttribute(OPEN_ATTRIBUTE);
+            document.body.style.overflow = previousOverflow;
             previousFocus?.focus();
         };
     }, [isOpen]);
@@ -406,14 +436,14 @@ export default function RegistrationModal({ isOpen, onClose, serviceTitle }: Reg
                                 type="button"
                                 onClick={handleClose}
                                 disabled={isSubmitting}
-                                className="flex-1 h-11 bg-gray-700 hover:bg-gray-600 text-white border-0"
+                                className={`flex-1 h-11 bg-gray-700 hover:bg-gray-600 text-white border-0 ${BUTTON_FOCUS}`}
                             >
                                 Ləğv et
                             </Button>
                             <Button
                                 type="submit"
                                 disabled={isSubmitting}
-                                className="flex-1 h-11 bg-yellow-500 hover:bg-yellow-600 text-black font-semibold"
+                                className={`flex-1 h-11 bg-yellow-500 hover:bg-yellow-600 text-black font-semibold ${BUTTON_FOCUS}`}
                             >
                                 {isSubmitting ? (
                                     <>

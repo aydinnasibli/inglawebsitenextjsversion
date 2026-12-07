@@ -21,8 +21,10 @@ const icon = "size-3.5 text-slate-400 transition-colors duration-200 group-hover
  * number and the social icons, and the rest joins from sm and md.
  */
 export default function ContactStripe() {
+    // An <aside> landmark, so screen-reader landmark lists include the stripe
+    // (it sits above the header, outside every other landmark).
     return (
-        <div className="border-b border-slate-200/70 bg-background-light text-slate-600">
+        <aside aria-label="Əlaqə Məlumatları" className="border-b border-slate-200/70 bg-background-light text-slate-600">
             <div className="container-page flex items-center justify-between gap-4 text-xs font-medium">
                 <ul className="flex items-center gap-x-6">
                     <li>
@@ -63,6 +65,6 @@ export default function ContactStripe() {
                     ))}
                 </ul>
             </div>
-        </div>
+        </aside>
     );
 }

@@ -33,21 +33,30 @@ interface PageHeaderProps {
     className?: string;
 }
 
-export function Breadcrumbs({ items }: { items: Crumb[] }) {
+/**
+ * "dark" sits on the dark page header (current page in yellow); "light" sits
+ * on the light page background, where yellow text is too faint, so the
+ * current page is dark and cut to one line (article titles run long).
+ */
+export function Breadcrumbs({ items, tone = "dark", className = "mb-6" }: { items: Crumb[]; tone?: "dark" | "light"; className?: string }) {
+    const light = tone === "light";
     return (
-        <nav aria-label="Breadcrumb" className="mb-6">
+        <nav aria-label="Breadcrumb" className={className}>
             <ol className="flex flex-wrap items-center gap-x-2 text-slate-500 text-xs font-medium">
                 {items.map((item, i) => {
                     const last = i === items.length - 1;
                     return (
-                        <li key={`${item.label}-${i}`} className="flex items-center gap-2">
+                        <li key={`${item.label}-${i}`} className={`flex items-center gap-2 ${last ? "min-w-0" : ""}`}>
                             {item.href && !last ? (
                                 // Padding grows the tap area to 44px without moving the text.
-                                <Link href={item.href} className="-my-3.5 py-3.5 -mx-1.5 px-1.5 hover:text-primary transition-colors">
+                                <Link href={item.href} className={`-my-3.5 py-3.5 -mx-1.5 px-1.5 transition-colors ${light ? "hover:text-slate-900" : "hover:text-primary"}`}>
                                     {item.label}
                                 </Link>
                             ) : (
-                                <span className="text-primary" aria-current={last ? "page" : undefined}>
+                                <span
+                                    className={light ? "text-slate-900 line-clamp-1 max-w-[40ch]" : "text-primary"}
+                                    aria-current={last ? "page" : undefined}
+                                >
                                     {item.label}
                                 </span>
                             )}

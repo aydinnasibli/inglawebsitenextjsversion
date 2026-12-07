@@ -21,9 +21,12 @@ export default function FaqList({ items, idPrefix = "faq" }: { items: FAQItem[];
                 return (
                     <div
                         key={faq.id}
+                        // Open and hovered items lift with a neutral border: a half-yellow
+                        // border read as a faint wash. Yellow stays a solid accent (the
+                        // chevron circle); keyboard focus uses the site-wide dark outline.
                         className={`group rounded-xl border transition-[border-color,box-shadow,background-color,transform] duration-300 ease-out ${isOpen
-                            ? "border-primary/50 bg-white shadow-lg shadow-slate-900/5"
-                            : "border-slate-100 bg-background-light hover:-translate-y-0.5 hover:border-primary/40 hover:bg-white hover:shadow-md hover:shadow-slate-900/5"
+                            ? "border-slate-200 bg-white shadow-lg shadow-slate-900/5"
+                            : "border-slate-100 bg-background-light hover:-translate-y-0.5 hover:border-slate-200 hover:bg-white hover:shadow-md hover:shadow-slate-900/5"
                             }`}
                     >
                         <h3>
@@ -32,7 +35,7 @@ export default function FaqList({ items, idPrefix = "faq" }: { items: FAQItem[];
                                 aria-expanded={isOpen}
                                 aria-controls={panelId}
                                 id={triggerId}
-                                className="w-full min-h-14 px-6 py-4 flex justify-between items-center text-left gap-4 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                                className="w-full min-h-14 px-6 py-4 flex justify-between items-center text-left gap-4 rounded-xl"
                                 onClick={() => setOpenId(isOpen ? null : faq.id)}
                             >
                                 <span className="font-semibold text-slate-900 text-sm md:text-base">{faq.question}</span>

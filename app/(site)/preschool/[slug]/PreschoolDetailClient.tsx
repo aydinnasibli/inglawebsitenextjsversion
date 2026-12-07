@@ -33,13 +33,14 @@ export default function PreschoolDetailClient({ initialData }: Props) {
 
     return (
         <div className="flex-1 bg-background-light text-slate-900 min-h-screen pb-20">
+            {/* Banner, not the full photo: the cover images are posters with
+                their own lettering, which collided with the page title. */}
             <ProgramHero
                 title={service.title}
                 image={service.featuredImage}
-                imageClassName="opacity-60"
+                imageClassName="opacity-20"
                 nav={
                     <HeroBreadcrumbs
-                        className="text-slate-400 mb-5"
                         items={[
                             { label: "Ana Səhifə", href: "/" },
                             { label: "Preschool", href: "/preschool" },
@@ -59,14 +60,9 @@ export default function PreschoolDetailClient({ initialData }: Props) {
             />
 
             <ProgramLayout
+                lead={<ProgramIntro lead={service.shortDescription} requirements={service.requirements} />}
                 main={
                     <>
-                        <ProgramIntro lead={service.shortDescription} requirements={service.requirements} />
-
-                        {/* On phones and tablets the sidebar comes after the whole page,
-                            so the register button is repeated here, early. */}
-                        <RegisterButton onClick={openRegistration} className="lg:hidden" />
-
                         <ProgramFeatures items={service.keyFeatures} />
 
                         {service.fullDescription && (

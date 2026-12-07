@@ -4,7 +4,10 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Calendar, ArrowLeft } from 'lucide-react'
 import { RichText } from '@/components/rich-text'
-import { getNewsBySlug, getNewsSlugs } from '@/lib/content'
+import { getNews, getNewsBySlug, getNewsSlugs } from '@/lib/content'
+import { Breadcrumbs } from '@/components/PageHeader'
+import MoreArticles from '@/components/MoreArticles'
+import ContactCta from '@/components/ContactCta'
 import { JsonLd, articleSchema, breadcrumbSchema } from '@/lib/structured-data'
 import { socialImage } from '@/lib/social-image'
 import { formatDate } from '@/lib/format-date'
@@ -75,6 +78,10 @@ export default async function NewsPostPage({ params }: Props) {
     // instead of leaving a blank area under the picture.
     const leadBlocks = toPlainText(post.body) ? [] : toTextBlocks(post.excerpt)
 
+    const moreNews = (await getNews().catch(() => []))
+        .filter((n) => n.id !== post.id)
+        .slice(0, 3)
+
     return (
         <>
             <JsonLd
@@ -98,13 +105,15 @@ export default async function NewsPostPage({ params }: Props) {
             <article className="flex-1 bg-background-light py-12 md:py-16">
                 <div className="container-page">
                     <div className="max-w-5xl mx-auto">
-                        <Link
-                            href="/news"
-                            className="inline-flex items-center min-h-11 -mt-3 text-sm font-medium text-slate-500 hover:text-slate-900 transition-colors mb-7 group"
-                        >
-                            <ArrowLeft className="w-4 h-4 mr-2 group-hover:-translate-x-1 transition-transform" aria-hidden="true" />
-                            Xəbərlərə Qayıt
-                        </Link>
+                        <Breadcrumbs
+                            tone="light"
+                            className="mb-8"
+                            items={[
+                                { label: 'Ana Səhifə', href: '/' },
+                                { label: 'Xəbərlər', href: '/news' },
+                                { label: post.title },
+                            ]}
+                        />
 
                         <header className="mb-12 text-center max-w-4xl mx-auto">
                             {post.categories.length > 0 && (
@@ -171,6 +180,9 @@ export default async function NewsPostPage({ params }: Props) {
                             </Link>
                         </div>
                     </div>
+
+                    <MoreArticles heading="Son Xəbərlər" basePath="/news" items={moreNews} />
+                    <ContactCta className="mt-16" />
                 </div>
             </article>
         </>

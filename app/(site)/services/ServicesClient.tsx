@@ -83,7 +83,7 @@ export default function ServicesPage({ initialServicesData, faqs = [] }: Service
             {/* Services Section */}
             <section className="py-16 md:py-20">
                 <div className="container-page">
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div className="card-grid gap-6">
                         {displayServices.map((service, idx) => (
                             <Link
                                 key={service.id}

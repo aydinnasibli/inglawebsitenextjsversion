@@ -33,12 +33,13 @@ export default function LegalPage({ title, intro, lastUpdated, sections }: Legal
             </PageHeader>
 
             {/* Body: aligned with the header on the page container, the text held to a reading
-                width (18px text in 44rem is about 70 characters a line). */}
-            <div className="container-page py-14 md:py-20">
-                <div className="max-w-measure">
+                width (18px text in 44rem is about 70 characters a line). From lg the
+                section list fills the space to the right and follows the reader. */}
+            <div className="container-page py-14 md:py-20 lg:grid lg:grid-cols-[minmax(0,var(--container-measure))_minmax(0,17rem)] lg:justify-between lg:gap-16">
+                <div className="min-w-0">
                     <div className="flex flex-col gap-10">
-                        {sections.map((section) => (
-                            <section key={section.heading} className="flex flex-col gap-3">
+                        {sections.map((section, i) => (
+                            <section key={section.heading} id={`bolme-${i + 1}`} className="flex flex-col gap-3">
                                 <h2 className="text-xl md:text-2xl font-black text-slate-900">
                                     {section.heading}
                                 </h2>
@@ -75,6 +76,21 @@ export default function LegalPage({ title, intro, lastUpdated, sections }: Legal
                         </p>
                     </div>
                 </div>
+
+                <nav aria-label="Mündəricat" className="hidden lg:block sticky top-28 self-start">
+                    <ol className="flex flex-col border-l-2 border-slate-200">
+                        {sections.map((section, i) => (
+                            <li key={section.heading}>
+                                <a
+                                    href={`#bolme-${i + 1}`}
+                                    className="-ml-0.5 flex min-h-11 items-center border-l-2 border-transparent py-2 pl-4 text-sm font-medium text-slate-600 hover:border-primary hover:text-slate-900 transition-colors"
+                                >
+                                    {section.heading}
+                                </a>
+                            </li>
+                        ))}
+                    </ol>
+                </nav>
             </div>
         </div>
     );

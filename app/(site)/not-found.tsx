@@ -48,7 +48,7 @@ export default function SiteNotFound() {
                     <li key={section.path}>
                         <Link
                             href={section.path}
-                            className="inline-flex min-h-11 items-center text-sm font-medium text-slate-700 underline-offset-[6px] decoration-primary decoration-[3px] transition-colors hover:text-slate-900 hover:underline"
+                            className="inline-flex min-h-11 min-w-11 items-center justify-center text-sm font-medium text-slate-700 underline-offset-[6px] decoration-primary decoration-[3px] transition-colors hover:text-slate-900 hover:underline"
                         >
                             {section.name}
                         </Link>

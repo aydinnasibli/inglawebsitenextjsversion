@@ -39,12 +39,14 @@ export function ProgramDetailsCard({
                 {facts.length > 0 && (
                     <dl className="px-6 py-5 flex flex-col gap-4">
                         {facts.map(({ Icon, label, value }) => (
-                            <div key={label} className="flex gap-3">
-                                <Icon aria-hidden="true" className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-                                <div className="min-w-0">
-                                    <dt className="text-xs font-bold text-slate-500 uppercase tracking-wide">{label}</dt>
-                                    <dd className="text-sm font-semibold text-slate-800">{value}</dd>
-                                </div>
+                            // A <dl> group may hold only <dt> and <dd>, so the icon sits
+                            // inside the <dt>, placed in the left gutter.
+                            <div key={label} className="relative pl-7 min-w-0">
+                                <dt className="text-xs font-bold text-slate-500 uppercase tracking-wide">
+                                    <Icon aria-hidden="true" className="absolute left-0 top-0.5 w-4 h-4 text-primary" />
+                                    {label}
+                                </dt>
+                                <dd className="text-sm font-semibold text-slate-800">{value}</dd>
                             </div>
                         ))}
                     </dl>
@@ -60,14 +62,16 @@ export function ProgramDetailsCard({
             {facts.length > 0 && (
                 <dl className="space-y-4 mb-8">
                     {facts.map(({ Icon, label, value }) => (
-                        <div key={label} className="flex items-start gap-4">
-                            <div className="size-10 rounded-full bg-primary/10 flex items-center justify-center text-slate-900 shrink-0">
-                                <Icon aria-hidden="true" className="w-5 h-5" />
-                            </div>
-                            <div className="min-w-0">
-                                <dt className="text-xs text-slate-500 uppercase font-bold tracking-wider mb-1">{label}</dt>
-                                <dd className="font-medium text-slate-900">{value}</dd>
-                            </div>
+                        // A <dl> group may hold only <dt> and <dd>, so the icon sits
+                        // inside the <dt>, placed in the left gutter.
+                        <div key={label} className="relative pl-14 min-h-10 min-w-0">
+                            <dt className="text-xs text-slate-500 uppercase font-bold tracking-wider mb-1">
+                                <span aria-hidden="true" className="absolute left-0 top-0 size-10 rounded-full bg-primary/10 flex items-center justify-center text-slate-900">
+                                    <Icon className="w-5 h-5" />
+                                </span>
+                                {label}
+                            </dt>
+                            <dd className="font-medium text-slate-900">{value}</dd>
                         </div>
                     ))}
                 </dl>

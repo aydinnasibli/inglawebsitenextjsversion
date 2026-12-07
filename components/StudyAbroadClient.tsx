@@ -62,20 +62,22 @@ export default function StudyAbroadClient({ initialCountriesData, initialFairsDa
                                 <h2 className="text-section-title font-black text-slate-900">Populyar Təhsil Mərkəzləri</h2>
                             </div>
 
-                            <div className="grid grid-cols-1 sm:grid-cols-2 min-[120rem]:grid-cols-3 gap-5">
+                            <div className="grid grid-cols-2 min-[120rem]:grid-cols-3 gap-3 sm:gap-5">
                                 {display.map((country, idx) => (
                                     <CountryCard
                                         key={country.id}
                                         country={country}
-                                        sizes="(min-width: 1024px) 440px, (min-width: 640px) 50vw, 100vw"
+                                        sizes="(min-width: 1024px) 440px, 50vw"
                                         priority={idx === 0}
+                                        compactOnPhone
                                     />
                                 ))}
                             </div>
                         </div>
 
                         {/* Right: Sticky Fairs Panel */}
-                        <aside className="lg:sticky lg:top-24">
+                        {/* A div, not <aside>: inside <main> a complementary landmark is flagged as misplaced. */}
+                        <div className="lg:sticky lg:top-24">
                             <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
                                 {/* Panel header */}
                                 <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
@@ -189,7 +191,7 @@ export default function StudyAbroadClient({ initialCountriesData, initialFairsDa
                                     </Link>
                                 </div>
                             </div>
-                        </aside>
+                        </div>
 
                     </div>
                 </div>

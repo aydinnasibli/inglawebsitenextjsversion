@@ -5,7 +5,7 @@ import { Star, Clock, CreditCard, Calendar } from 'lucide-react';
 import { RichText } from '@/components/rich-text';
 import type { Service } from "@/types/content";
 import RegistrationModal from "@/components/RegistrationModal";
-import ProgramHero, { HeroBackLink, HeroBadge } from "@/components/program/ProgramHero";
+import ProgramHero, { HeroBreadcrumbs, HeroBadge } from "@/components/program/ProgramHero";
 import ProgramLayout from "@/components/program/ProgramLayout";
 import { ProgramIntro, ProgramFeatures } from "@/components/program/ProgramIntro";
 import { ProgramDetailsCard, RegisterButton } from "@/components/program/ProgramFacts";
@@ -34,29 +34,36 @@ export default function ServiceDetailClient({ initialServiceData }: ServiceDetai
 
     return (
         <div className="flex-1 bg-background-light text-slate-900 min-h-screen pb-20">
+            {/* Banner, not the full photo: the cover images are posters with
+                their own lettering, which collided with the page title. */}
             <ProgramHero
                 title={service.title}
                 image={service.featuredImage}
-                imageClassName="opacity-90"
-                nav={<HeroBackLink href="/services" label="Bütün Xidmətlər" />}
+                imageClassName="opacity-20"
+                nav={
+                    <HeroBreadcrumbs
+                        items={[
+                            { label: "Ana Səhifə", href: "/" },
+                            { label: "Tədris İstiqamətləri", href: "/services" },
+                            { label: service.title },
+                        ]}
+                    />
+                }
                 badges={service.isFeatured ? (
                     <HeroBadge tone="glass" icon={Star} iconClassName="fill-white">Populyar</HeroBadge>
                 ) : undefined}
             />
 
             <ProgramLayout
+                lead={
+                    <ProgramIntro
+                        lead={service.shortDescription}
+                        audience={service.targetAudience}
+                        requirements={service.requirements}
+                    />
+                }
                 main={
                     <>
-                        <ProgramIntro
-                            lead={service.shortDescription}
-                            audience={service.targetAudience}
-                            requirements={service.requirements}
-                        />
-
-                        {/* On phones and tablets the sidebar comes after the whole page,
-                            so the register button is repeated here, early. */}
-                        <RegisterButton onClick={openRegistration} textClassName="text-background-dark" className="lg:hidden" />
-
                         <ProgramFeatures items={service.keyFeatures} />
 
                         <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 md:p-10 shadow-sm">

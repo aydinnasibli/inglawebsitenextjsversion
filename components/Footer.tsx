@@ -11,6 +11,7 @@ const pageLinks = [
     { href: "/training-center", label: "Təlim Mərkəzi" },
     { href: "/about", label: "Haqqımızda" },
     { href: "/blog", label: "Blog" },
+    { href: "/news", label: "Xəbərlər" },
     { href: "/faq", label: "Tez-tez Verilən Suallar" },
 ];
 

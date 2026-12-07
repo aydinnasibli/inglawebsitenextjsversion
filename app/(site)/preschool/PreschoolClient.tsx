@@ -74,7 +74,7 @@ export default function PreschoolClient({ initialData, faqs = [] }: Props) {
             {/* ── PROGRAMS GRID ── */}
             <section className="py-16 md:py-20">
                 <div className="container-page">
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div className="card-grid gap-6">
                         {display.map((program, idx) => (
                             <Link
                                 key={program.id}

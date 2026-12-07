@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import type { Metadata } from 'next';
 import Image from 'next/image';
+import PageHeader from '@/components/PageHeader';
 
 export const metadata: Metadata = {
     title: 'Haqqımızda',
@@ -21,45 +22,29 @@ export const metadata: Metadata = {
 
 export default function AboutPage() {
     return (
-        // overflow-x-clip: the blurred decoration below reaches past the page gutter on phones.
-        <div className="flex-1 overflow-x-clip bg-background-light text-slate-900">
-            {/* Hero Section */}
-            <div className="container-page py-12 md:py-20">
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-                    <div className="flex flex-col gap-8">
-                        <div className="flex flex-col gap-4">
-                            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-slate-800 text-xs font-bold uppercase tracking-wider w-fit">
-                                Haqqımızda
-                            </span>
-                            <h1 className="text-4xl md:text-6xl font-black leading-tight tracking-tight">
-                                Gələcəyin İnnovativ <span className="text-primary">Lideri</span>
-                            </h1>
-                            <p className="text-lg text-slate-600 max-w-xl leading-relaxed">
-                                İllərlə formalaşan təcrübə ilə sizi uğura aparan bilik və metodlarla zənginləşdiririk. Keyfiyyətli təhsil və innovativ yanaşmalarla gələcəyinizə sərmayə edin.
-                            </p>
-                        </div>
+        <div className="flex-1 bg-background-light text-slate-900">
+            <PageHeader
+                breadcrumbs={[{ label: 'Ana Səhifə', href: '/' }, { label: 'Haqqımızda' }]}
+                badge={{ icon: Sparkles, label: 'Haqqımızda' }}
+                title={<>Gələcəyin İnnovativ <span className="text-primary">Lideri</span></>}
+                description="İllərlə formalaşan təcrübə ilə sizi uğura aparan bilik və metodlarla zənginləşdiririk. Keyfiyyətli təhsil və innovativ yanaşmalarla gələcəyinizə sərmayə edin."
+                aside={
+                    // Decorative photo: the heading beside it says what the page is about.
+                    <div className="relative w-full md:w-72 lg:w-96 2xl:w-[28rem] aspect-[4/3] shrink-0 rounded-2xl overflow-hidden ring-1 ring-white/10 shadow-2xl">
+                        <Image
+                            src="/assets/bg.webp"
+                            alt=""
+                            fill
+                            preload
+                            sizes="(min-width: 1536px) 448px, (min-width: 1024px) 384px, (min-width: 768px) 288px, 92vw"
+                            className="object-cover"
+                        />
                     </div>
-                    <div className="relative">
-                        <div className="w-full aspect-[4/3] rounded-2xl shadow-2xl relative z-10 overflow-hidden">
-                            {/* Decorative photo: the heading beside it says what the page is about. */}
-                            <Image
-                                src="/assets/bg.webp"
-                                alt=""
-                                fill
-                                preload
-                                sizes="(min-width: 2560px) 752px, (min-width: 1920px) 656px, (min-width: 1280px) 584px, (min-width: 1024px) 46vw, 92vw"
-                                className="object-cover"
-                            />
-                        </div>
-                        {/* Smaller offsets while the image spans the page, so the shapes stay inside the side gutter. */}
-                        <div className="absolute -bottom-4 -right-4 sm:-bottom-6 sm:-right-6 w-48 h-48 bg-primary/20 rounded-full blur-3xl -z-0" aria-hidden="true"></div>
-                        <div className="absolute -top-4 -left-2 lg:-top-6 lg:-left-6 w-32 h-32 bg-primary rounded-2xl -z-0 opacity-20 rotate-12" aria-hidden="true"></div>
-                    </div>
-                </div>
-            </div>
+                }
+            />
 
             {/* Stats Section */}
-            <div className="container-page py-8">
+            <div className="container-page pt-14 md:pt-20 pb-8">
                 <div className="text-center mb-8">
                     <h2 className="text-section-title font-bold tracking-tight mb-2">Uğur Hekayəmiz</h2>
                     <p className="text-slate-500">Bizimlə birlikdə irəliləyənlər</p>

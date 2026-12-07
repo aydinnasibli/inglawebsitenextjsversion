@@ -21,24 +21,34 @@ export function toCountryCard(c: Country): CountryCardData {
     };
 }
 
-/** The country card used on /studyabroad and the homepage. */
+/**
+ * The country card used on /studyabroad and the homepage.
+ *
+ * `compactOnPhone`: below sm the card drops its description and footer and
+ * gets a shorter photo, so /studyabroad can show two countries a row on
+ * phones (ten full-width cards were about 4,000px of scrolling before the
+ * fairs panel).
+ */
 export default function CountryCard({
     country,
     sizes,
     priority = false,
     className = "",
+    compactOnPhone = false,
 }: {
     country: CountryCardData;
     sizes: string;
     priority?: boolean;
     className?: string;
+    compactOnPhone?: boolean;
 }) {
+    const phoneHidden = compactOnPhone ? "max-sm:hidden" : "";
     return (
         <Link
             href={country.slug ? `/studyabroad/${country.slug}` : "/contact"}
             className={`group flex flex-col bg-white rounded-2xl overflow-hidden border border-slate-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 ${className}`}
         >
-            <div className="relative h-48 overflow-hidden bg-slate-100">
+            <div className={`relative overflow-hidden bg-slate-100 ${compactOnPhone ? "h-28 sm:h-48" : "h-48"}`}>
                 <Image
                     src={country.image}
                     alt={country.name || "Country"}
@@ -49,21 +59,21 @@ export default function CountryCard({
                 />
                 <div className="absolute inset-0 bg-linear-to-t from-black/50 to-transparent" />
                 {(country.universitiesCount ?? 0) > 0 && (
-                    <span className="absolute top-3 left-3 px-2.5 py-1 bg-primary text-slate-900 text-xs font-bold uppercase tracking-wider rounded-full">
+                    <span className={`absolute left-3 top-3 bg-primary ${compactOnPhone ? "max-sm:left-2 max-sm:top-2 max-sm:px-2 max-sm:py-0.5 max-sm:tracking-wide px-2.5 py-1" : "px-2.5 py-1"} text-slate-900 text-xs font-bold uppercase tracking-wider rounded-full`}>
                         {country.universitiesCount}+ Universitet
                     </span>
                 )}
             </div>
-            <div className="flex flex-col gap-2 p-5 grow">
+            <div className={`flex flex-col gap-2 grow ${compactOnPhone ? "p-3 sm:p-5" : "p-5"}`}>
                 <h3 className="text-base font-black text-slate-900 title-accent leading-snug">
                     {country.nameAz || country.name}
                 </h3>
                 {country.shortDescription && (
-                    <p className="text-sm text-slate-600 line-clamp-2 leading-relaxed">
+                    <p className={`text-sm text-slate-600 line-clamp-2 leading-relaxed ${phoneHidden}`}>
                         {country.shortDescription}
                     </p>
                 )}
-                <div className="mt-auto pt-3 border-t border-slate-100 flex items-center justify-between">
+                <div className={`mt-auto pt-3 border-t border-slate-100 flex items-center justify-between ${phoneHidden}`}>
                     <span className="flex items-center gap-1 text-xs text-slate-500">
                         <GraduationCap aria-hidden="true" className="w-3.5 h-3.5 text-primary" />
                         {country.universitiesCount}+ tərəfdaş

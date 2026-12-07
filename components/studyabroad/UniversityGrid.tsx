@@ -11,13 +11,17 @@ interface UniversityGridProps {
 /**
  * Partner university logos, each linking to the university's page. Two per
  * row on phones (one per row made the Germany page 7,500px tall), up to five
- * on wide screens.
+ * on wide screens. A flex row rather than a grid, so a last row that is not
+ * full is centred instead of leaving one logo alone on the left.
  */
 export default function UniversityGrid({ countrySlug, universities }: UniversityGridProps) {
     return (
-        <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 gap-3 sm:gap-6">
+        <ul className="flex flex-wrap justify-center gap-3 sm:gap-6">
             {universities.map((uni) => (
-                <li key={uni.id}>
+                <li
+                    key={uni.id}
+                    className="basis-[calc((100%-0.75rem)/2)] sm:basis-[calc((100%-3rem)/3)] lg:basis-[calc((100%-4.5rem)/4)] 2xl:basis-[calc((100%-6rem)/5)] min-w-0"
+                >
                     <Link
                         href={`/studyabroad/${countrySlug}/${uni.slug}`}
                         className="group flex flex-col h-full bg-white rounded-2xl overflow-hidden border border-slate-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300"

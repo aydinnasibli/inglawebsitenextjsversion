@@ -3,9 +3,11 @@
 import { useState, useMemo } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, Calendar, Newspaper, Search, X } from "lucide-react";
+import { ArrowRight, Calendar, Newspaper, X } from "lucide-react";
 import type { NewsCategory, NewsListItem } from "@/types/content";
 import { formatDate } from "@/lib/format-date";
+import PageHeader from "@/components/PageHeader";
+import SearchField from "@/components/SearchField";
 
 interface NewsClientProps {
     posts: NewsListItem[];
@@ -64,36 +66,20 @@ export default function NewsClient({ posts, categories }: NewsClientProps) {
     return (
         <div className="flex-1 bg-background-light text-slate-900">
 
-            {/* Page header */}
-            <div className="border-b border-slate-100 bg-white">
-                <div className="container-page py-10">
-                    <p className="eyebrow mb-2">Ingla School</p>
-                    <h1 className="text-3xl md:text-4xl font-black text-slate-900 mb-2">Xəbərlər</h1>
-                    <p className="text-slate-500 text-sm max-w-xl">
-                        Məktəbimizin son xəbərləri, tədbirlər, nailiyyətlər və elanlar.
-                    </p>
-                </div>
-            </div>
+            <PageHeader
+                breadcrumbs={[{ label: "Ana Səhifə", href: "/" }, { label: "Xəbərlər" }]}
+                badge={{ icon: Newspaper, label: "Ingla School" }}
+                title="Xəbərlər"
+                description="Məktəbimizin son xəbərləri, tədbirlər, nailiyyətlər və elanlar."
+            />
 
             <div className="container-page py-8">
 
                 {/* Search + category filter: nothing to search or filter without news */}
                 {hasNews && (
-                    <div className="flex flex-col md:flex-row gap-4 mb-8 sticky top-[81px] bg-background-light/90 backdrop-blur-sm py-4 z-40 border-b border-slate-100">
+                    <div className="flex flex-col md:flex-row gap-4 mb-8">
                         <div className="flex-1 min-w-0">
-                            <div className="flex w-full items-stretch rounded-xl h-11 shadow-sm">
-                                <div className="flex items-center justify-center pl-4 rounded-l-xl bg-white border-y border-l border-slate-200">
-                                    <Search className="w-5 h-5 text-slate-400" aria-hidden="true" />
-                                </div>
-                                <input
-                                    type="search"
-                                    aria-label="Xəbər axtar"
-                                    className="flex w-full min-w-0 flex-1 rounded-r-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary border-y border-r border-l-0 border-slate-200 bg-white h-full placeholder:text-slate-400 px-4 text-sm outline-none"
-                                    placeholder="Xəbər axtar..."
-                                    value={searchQuery}
-                                    onChange={(e) => setSearchQuery(e.target.value)}
-                                />
-                            </div>
+                            <SearchField label="Xəbər axtar" placeholder="Xəbər axtar..." value={searchQuery} onChange={setSearchQuery} />
                         </div>
 
                         {showCategoryFilter && (
@@ -249,7 +235,7 @@ export default function NewsClient({ posts, categories }: NewsClientProps) {
                                         ? `Axtarış nəticələri (${gridPosts.length})`
                                         : "Bütün Xəbərlər"}
                                 </h2>
-                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                                <div className="card-grid gap-5">
                                     {gridPosts.map((post) => (
                                         <Link
                                             href={`/news/${post.slug}`}

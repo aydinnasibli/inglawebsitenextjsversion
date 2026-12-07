@@ -145,7 +145,9 @@ export default function FairClient({ fair }: FairClientProps) {
                 </div>
 
                 {/* Sidebar */}
-                <aside className="flex flex-col gap-6">
+                {/* Follows the reader down long fair write-ups (some run 4,000px), on
+                    windows tall enough to show all of it. */}
+                <aside className="flex flex-col gap-6 lg:top-28 lg:self-start lg:[@media(min-height:45rem)]:sticky">
                     <div className="bg-white rounded-2xl border border-slate-100 p-6 flex flex-col gap-4">
                         <h3 className="font-black text-slate-900 text-base">Sərgi Məlumatları</h3>
                         <div className="flex flex-col gap-4">

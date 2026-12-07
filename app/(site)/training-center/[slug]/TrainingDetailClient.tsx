@@ -32,7 +32,6 @@ export default function TrainingDetailClient({ training }: TrainingDetailClientP
     return (
         <div className="flex-1 bg-background-light text-slate-900">
             <ProgramHero
-                variant="banner"
                 title={training.title}
                 image={training.featuredImage?.url}
                 imageClassName="opacity-20"
