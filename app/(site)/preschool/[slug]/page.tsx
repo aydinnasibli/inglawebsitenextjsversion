@@ -4,6 +4,7 @@ import { getPreschoolServiceBySlug, getPreschoolSlugs } from "@/lib/content";
 import type { PreschoolService } from "@/types/content";
 import PreschoolDetailClient from "./PreschoolDetailClient";
 import { JsonLd, breadcrumbSchema } from '@/lib/structured-data';
+import { metaDescription } from '@/lib/plain-text'
 
 export const revalidate = 600;
 
@@ -26,13 +27,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
         const { slug } = await params;
         const service = await getPreschoolServiceBySlug(slug);
         if (!service) return { title: "Preschool" };
+        const description = service.seoDescription || metaDescription(service.shortDescription, service.fullDescription);
         return {
             title: service.seoTitle || service.title,
-            description: service.seoDescription || service.shortDescription,
+            description,
             alternates: { canonical: `/preschool/${slug}` },
             openGraph: {
                 title: service.seoTitle || service.title,
-                description: service.seoDescription || service.shortDescription,
+                description,
                 type: "website",
             },
         };
@@ -49,6 +51,7 @@ export default async function PreschoolServicePage({ params }: PageProps) {
         service = await getPreschoolServiceBySlug(slug);
     } catch (error) {
         console.error("Error fetching preschool service:", error);
+        throw error;
     }
 
     if (!service) notFound();

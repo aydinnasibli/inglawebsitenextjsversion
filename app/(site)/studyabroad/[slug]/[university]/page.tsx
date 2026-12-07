@@ -8,6 +8,7 @@ import {
     universityHasDetails,
 } from '@/lib/content';
 import { JsonLd, breadcrumbSchema } from '@/lib/structured-data';
+import { metaDescription } from '@/lib/plain-text'
 
 export const revalidate = 600;
 
@@ -38,7 +39,12 @@ export async function generateMetadata({ params }: UniversityPageProps): Promise
 
         const { university, country } = data;
         const countryName = country.nameAz || country.name;
-        const description = university.seoDescription || university.shortDescription || undefined;
+        // Most universities have no text of their own yet: fall back to the
+        // country's, so the snippet still describes the page.
+        const description = university.seoDescription || metaDescription(
+            university.name, university.shortDescription, university.fullDescription,
+            country.shortDescription, country.fullDescription,
+        );
 
         return {
             title: university.seoTitle || `${university.name} | ${countryName}`,
@@ -68,7 +74,7 @@ async function getUniversityData(slug: string, universitySlug: string) {
         return { ...data, others: all.filter((u) => u.id !== data.university.id) };
     } catch (error) {
         console.error('Error fetching university data:', error);
-        return null;
+        throw error;
     }
 }
 

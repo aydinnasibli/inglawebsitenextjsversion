@@ -47,3 +47,6 @@ server.log
 
 # local tooling (Claude Code worktrees and settings)
 /.claude/
+
+# Playwright MCP screenshots and snapshots
+/.playwright-mcp/

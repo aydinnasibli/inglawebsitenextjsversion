@@ -4,6 +4,7 @@ import { getServiceBySlug, getServiceSlugs } from "@/lib/content";
 import type { Service } from "@/types/content";
 import ServiceDetailClient from './ServiceDetailClient';
 import { JsonLd, breadcrumbSchema } from '@/lib/structured-data';
+import { metaDescription } from '@/lib/plain-text'
 
 interface ServicePageProps {
     params: Promise<{
@@ -18,7 +19,7 @@ async function getService(slug: string): Promise<Service | null> {
         return await getServiceBySlug(slug);
     } catch (error) {
         console.error('Error fetching service:', error);
-        return null;
+        throw error;
     }
 }
 
@@ -43,13 +44,15 @@ export async function generateMetadata({ params }: ServicePageProps): Promise<Me
         };
     }
 
+    const description = service.seoDescription || metaDescription(service.shortDescription, service.fullDescription);
+
     return {
         title: service.seoTitle || service.title,
-        description: service.seoDescription || service.shortDescription,
+        description,
         alternates: { canonical: `/services/${slug}` },
         openGraph: {
             title: service.seoTitle || service.title,
-            description: service.seoDescription || service.shortDescription,
+            description,
             type: 'website',
         },
     };

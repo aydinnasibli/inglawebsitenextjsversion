@@ -6,6 +6,7 @@ import CoverPageHeader from "@/components/studyabroad/CoverPageHeader";
 import UniversityGrid from "@/components/studyabroad/UniversityGrid";
 import { STUDY_INFO_FIELDS } from "@/components/studyabroad/study-info";
 import type { Country, University } from "@/types/content";
+import { locative } from "@/lib/azerbaijani";
 
 interface CountryClientProps {
     initialCountryData: Country;
@@ -43,7 +44,7 @@ export default function CountryClient({ initialCountryData, initialUniversitiesD
                                 <Image src={country.flagImage} alt="" width={56} height={40} className="object-cover w-full h-full" />
                             </span>
                         )}
-                        <span>{country.nameAz}də Təhsil</span>
+                        <span>{locative(country.nameAz)} Təhsil</span>
                     </span>
                 }
                 description={
@@ -158,7 +159,7 @@ export default function CountryClient({ initialCountryData, initialUniversitiesD
                         {/* CTA card */}
                         <div className="bg-primary rounded-2xl p-6">
                             <h2 className="font-black text-slate-900 text-base mb-1">Pulsuz Məsləhət</h2>
-                            <p className="text-slate-800 text-sm mb-4 leading-relaxed">{country.nameAz}də təhsil üçün bizimlə əlaqə saxlayın.</p>
+                            <p className="text-slate-800 text-sm mb-4 leading-relaxed">{locative(country.nameAz)} təhsil üçün bizimlə əlaqə saxlayın.</p>
                             <Link
                                 href="/contact"
                                 className="flex items-center justify-center gap-2 w-full py-3 bg-slate-900 text-white rounded-xl font-bold text-sm hover:bg-slate-800 transition-colors"
@@ -199,7 +200,7 @@ export default function CountryClient({ initialCountryData, initialUniversitiesD
                     <div className="relative bg-primary rounded-3xl px-8 md:px-16 py-14 overflow-hidden flex flex-col md:flex-row items-center justify-between gap-8">
                         <div className="absolute inset-0 bg-[linear-gradient(135deg,#ffffff20_0%,transparent_60%)] pointer-events-none" />
                         <div className="relative z-10">
-                            <h2 className="text-section-title font-black text-slate-900 mb-2">{country.nameAz}də Oxumaq İstəyirsiniz?</h2>
+                            <h2 className="text-section-title font-black text-slate-900 mb-2">{locative(country.nameAz)} Oxumaq İstəyirsiniz?</h2>
                             <p className="text-slate-800 max-w-md">Pulsuz məsləhət üçün bu gün bizimlə əlaqə saxlayın.</p>
                         </div>
                         <div className="relative z-10 flex gap-3 shrink-0">

@@ -15,6 +15,13 @@
       "when": 1796123952719,
       "tag": "0001_admin_auth",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796635145420,
+      "tag": "0002_form_rate_limit",
+      "breakpoints": true
     }
   ]
 }

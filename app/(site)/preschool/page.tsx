@@ -17,9 +17,10 @@ async function getPrograms(): Promise<PreschoolService[]> {
     try {
         return await getPreschoolServices();
     } catch (error) {
-        // Falls back to the built-in programme list rather than failing the build.
         console.error("Error fetching preschool services:", error);
-        return [];
+        // Rethrow: on a failed revalidation Next keeps serving the last good
+        // page; with no data yet the built-in list still shows (empty CMS).
+        throw error;
     }
 }
 

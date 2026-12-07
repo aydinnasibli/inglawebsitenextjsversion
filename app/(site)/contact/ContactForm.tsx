@@ -5,6 +5,7 @@ import { z } from "zod";
 import { Toaster, toast } from "sonner";
 import { Loader2, Send } from "lucide-react";
 import { submitRegistration } from "@/app/actions/registration";
+import { HoneypotField } from "@/components/HoneypotField";
 
 const ContactSchema = z.object({
     name: z.string().min(2, "Ad ən azı 2 hərf olmalıdır"),
@@ -34,6 +35,7 @@ export default function ContactForm() {
     const [errors, setErrors] = useState<FormErrors>({});
     const [submitting, setSubmitting] = useState(false);
     const focusFirstError = useRef(false);
+    const honeypot = useRef<HTMLInputElement>(null);
 
     const set = (field: keyof FormData) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         setFormData(prev => ({ ...prev, [field]: e.target.value }));
@@ -77,6 +79,7 @@ export default function ContactForm() {
             const res = await submitRegistration({
                 ...result.data,
                 serviceTitle: "Əlaqə Formu",
+                website: honeypot.current?.value,
             });
             if (res.success) {
                 toast.success("Müraciətiniz göndərildi! Tezliklə sizinlə əlaqə saxlayacağıq.", { id: toastId });
@@ -95,7 +98,8 @@ export default function ContactForm() {
     return (
         <>
             <Toaster richColors position="top-right" />
-            <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
+            <form onSubmit={handleSubmit} noValidate className="relative flex flex-col gap-5">
+                <HoneypotField inputRef={honeypot} />
                 <div className="grid grid-cols-2 gap-4">
                     <div>
                         <label htmlFor="contact-name" className={labelClass}>Ad *</label>

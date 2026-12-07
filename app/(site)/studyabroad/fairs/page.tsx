@@ -26,6 +26,7 @@ export default async function FairsPage() {
         fairs = await getFairs();
     } catch (error) {
         console.error('Error fetching fairs:', error);
+        throw error;
     }
 
     return (

@@ -94,6 +94,23 @@ export function excerptFrom(input: string | null | undefined, max = 160): string
     return truncateWords(toPlainText(input), max);
 }
 
+/**
+ * Meta description built from a page's own text: joins the sources in order
+ * (skipping empty or repeated ones) until there are about 120 characters, then
+ * cuts to 160. Pass an editor-written SEO description on its own, not through
+ * this, so it is used exactly as typed.
+ */
+export function metaDescription(...sources: (string | null | undefined)[]): string | undefined {
+    let text = "";
+    for (const source of sources) {
+        const plain = toPlainText(source);
+        if (!plain || text.includes(plain)) continue;
+        text = text ? `${text.replace(/[.!?…]?$/, ".")} ${plain}` : plain;
+        if (text.length >= 120) break;
+    }
+    return text ? truncateWords(text, 160) : undefined;
+}
+
 export interface TextBlock {
     kind: "heading" | "paragraph";
     text: string;

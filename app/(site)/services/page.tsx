@@ -17,10 +17,10 @@ async function getServiceList(): Promise<ServiceListItem[]> {
     try {
         return await getServices();
     } catch (error) {
-        // The page renders a static fallback list when the CMS is unreachable,
-        // so a transient CMS outage must not take down the whole build/page.
         console.error("Error fetching services:", error);
-        return [];
+        // Rethrow: on a failed revalidation Next keeps serving the last good
+        // page; with no data yet the built-in list still shows (empty CMS).
+        throw error;
     }
 }
 

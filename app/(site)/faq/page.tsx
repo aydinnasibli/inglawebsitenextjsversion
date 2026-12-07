@@ -52,7 +52,7 @@ async function getFaqGroups() {
         })).filter((group) => group.items.length > 0)
     } catch (e) {
         console.error('Failed to fetch FAQs:', e)
-        return []
+        throw e
     }
 }
 

@@ -24,7 +24,7 @@ async function getTrainings(): Promise<TrainingListItem[]> {
         return await fetchTrainings()
     } catch (error) {
         console.error('Error fetching trainings:', error)
-        return []
+        throw error
     }
 }
 

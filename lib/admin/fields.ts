@@ -93,16 +93,22 @@ const TRANSLITERATION: Record<string, string> = {
     Ə: 'e', İ: 'i', Ö: 'o', Ü: 'u', Ş: 's', Ç: 'c', Ğ: 'g',
 }
 
+const MAX_SLUG = 96
+
 /** "Xaricdə Təhsil — İngiltərə" → "xaricde-tehsil-ingiltere" */
 export function slugify(input: string): string {
-    return input
+    const full = input
         .replace(/[əıöüşçğƏİÖÜŞÇĞ]/g, (ch) => TRANSLITERATION[ch] ?? ch)
         .normalize('NFKD')
         .replace(/[̀-ͯ]/g, '')
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, '-')
-        .slice(0, 96)
         .replace(/^-+|-+$/g, '')
+    if (full.length <= MAX_SLUG) return full
+    // Cut at the last whole word that fits, not mid-word ("...-daskend-f").
+    const cut = full.slice(0, MAX_SLUG + 1)
+    const dash = cut.lastIndexOf('-')
+    return (dash > MAX_SLUG / 2 ? cut.slice(0, dash) : full.slice(0, MAX_SLUG)).replace(/-+$/, '')
 }
 
 export const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/

@@ -6,6 +6,7 @@ import { Metadata } from 'next';
 import TrainingDetailClient from './TrainingDetailClient';
 import { JsonLd, breadcrumbSchema } from '@/lib/structured-data';
 import { socialImage } from '@/lib/social-image'
+import { metaDescription } from '@/lib/plain-text'
 
 export const revalidate = 600;
 
@@ -18,7 +19,7 @@ async function getTraining(slug: string): Promise<Training | null> {
         return await getTrainingBySlug(slug)
     } catch (error) {
         console.error('Error fetching training:', error)
-        return null
+        throw error
     }
 }
 
@@ -32,7 +33,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
         }
     }
 
-    const description = training.description || `${training.title} təlim proqramı haqqında ətraflı məlumat.`
+    const description = metaDescription(training.description, training.content) || `${training.title} təlim proqramı haqqında ətraflı məlumat.`
 
     return {
         title: training.title,

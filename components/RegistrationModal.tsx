@@ -5,6 +5,7 @@ import { X, User, Mail, Phone, MessageSquare, Send, Loader2 } from "lucide-react
 import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
 import { submitRegistration } from "@/app/actions/registration";
+import { HoneypotField } from "@/components/HoneypotField";
 
 interface RegistrationModalProps {
     isOpen: boolean;
@@ -55,6 +56,7 @@ export default function RegistrationModal({ isOpen, onClose, serviceTitle }: Reg
     const dialogRef = useRef<HTMLDivElement>(null);
     const successRef = useRef<HTMLDivElement>(null);
     const focusFirstError = useRef(false);
+    const honeypot = useRef<HTMLInputElement>(null);
 
     const validateForm = (): boolean => {
         const newErrors: FormErrors = {};
@@ -113,6 +115,7 @@ export default function RegistrationModal({ isOpen, onClose, serviceTitle }: Reg
                 email: formData.email.trim(),
                 message: formData.message.trim(),
                 serviceTitle,
+                website: honeypot.current?.value,
             });
 
             if (result.success) {
@@ -300,7 +303,8 @@ export default function RegistrationModal({ isOpen, onClose, serviceTitle }: Reg
                     )}
 
                     {/* Form */}
-                    <form onSubmit={handleSubmit} noValidate className="space-y-6">
+                    <form onSubmit={handleSubmit} noValidate className="relative space-y-6">
+                        <HoneypotField inputRef={honeypot} />
                         {/* Name and Surname Row */}
                         <div className="grid grid-cols-2 gap-4">
                             <div>

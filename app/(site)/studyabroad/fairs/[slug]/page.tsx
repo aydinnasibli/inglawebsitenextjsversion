@@ -4,6 +4,7 @@ import FairClient from '@/components/FairClient';
 import { getFairBySlug, getFairSlugs } from '@/lib/content';
 import type { Fair } from '@/types/content';
 import { JsonLd, breadcrumbSchema } from '@/lib/structured-data';
+import { metaDescription } from '@/lib/plain-text'
 
 export const revalidate = 600;
 
@@ -28,13 +29,14 @@ export async function generateMetadata({ params }: FairPageProps): Promise<Metad
         if (!fair) {
             return { title: 'Sərgi tapılmadı' };
         }
+        const description = fair.seoDescription || metaDescription(fair.shortDescription, fair.fullDescription);
         return {
             title: fair.seoTitle || fair.name,
-            description: fair.seoDescription || fair.shortDescription,
+            description,
             alternates: { canonical: `/studyabroad/fairs/${slug}` },
             openGraph: {
                 title: `${fair.name} | Ingla School`,
-                description: fair.shortDescription,
+                description,
                 type: 'website',
                 locale: 'az_AZ',
             },
@@ -52,6 +54,7 @@ export default async function FairPage({ params }: FairPageProps) {
         fair = await getFairBySlug(slug);
     } catch (error) {
         console.error('Error fetching fair:', error);
+        throw error;
     }
 
     if (!fair) notFound();

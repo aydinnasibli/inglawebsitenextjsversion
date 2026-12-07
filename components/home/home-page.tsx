@@ -105,7 +105,7 @@ async function getBentoData(): Promise<BentoItem[]> {
         return buildBentoFromImages(await getBentoCategoryImages());
     } catch (error) {
         console.error('Error fetching bento data:', error);
-        return [];
+        throw error;
     }
 }
 
@@ -114,7 +114,6 @@ async function getBentoData(): Promise<BentoItem[]> {
  * section is still empty. The first published news item takes over by itself.
  */
 async function getHeadlines(): Promise<{ newsData: HomepageNews; headlineBase: HeadlineBase }> {
-    const empty: HomepageNews = { latest: [] };
     try {
         const news = await getHomepageNews();
         if (news.latest.length > 0) return { newsData: news, headlineBase: "/news" };
@@ -140,7 +139,7 @@ async function getHeadlines(): Promise<{ newsData: HomepageNews; headlineBase: H
         return { newsData: { latest }, headlineBase: "/blog" };
     } catch (error) {
         console.error('Error fetching homepage headlines:', error);
-        return { newsData: empty, headlineBase: "/news" };
+        throw error;
     }
 }
 
@@ -157,7 +156,7 @@ async function getFaqData(): Promise<FAQItem[]> {
             }));
     } catch (error) {
         console.error('Error fetching FAQ data:', error);
-        return [];
+        throw error;
     }
 }
 
@@ -179,7 +178,7 @@ async function getTestimonialsData(): Promise<TestimonialItem[]> {
             }));
     } catch (error) {
         console.error('Error fetching testimonials data:', error);
-        return [];
+        throw error;
     }
 }
 
@@ -188,7 +187,7 @@ async function getCountryCards(): Promise<CountryCardData[]> {
         return (await getCountries()).slice(0, 4).map(toCountryCard);
     } catch (error) {
         console.error('Error fetching countries:', error);
-        return [];
+        throw error;
     }
 }
 
@@ -197,7 +196,7 @@ async function getLatestFairs(): Promise<FairListItem[]> {
         return (await getFairs()).slice(0, 3);
     } catch (error) {
         console.error('Error fetching fairs:', error);
-        return [];
+        throw error;
     }
 }
 

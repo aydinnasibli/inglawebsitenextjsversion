@@ -3,6 +3,8 @@ import { notFound } from 'next/navigation';
 import CountryClient from '@/components/CountryClient';
 import { getCountryBySlug, getCountrySlugs, getUniversitiesByCountry } from '@/lib/content';
 import { JsonLd, breadcrumbSchema } from '@/lib/structured-data';
+import { locative } from '@/lib/azerbaijani'
+import { metaDescription } from '@/lib/plain-text'
 
 export const revalidate = 600;
 
@@ -34,14 +36,16 @@ export async function generateMetadata({ params }: CountryPageProps): Promise<Me
             };
         }
 
+        const description = country.seoDescription || metaDescription(country.shortDescription, country.fullDescription);
+
         return {
-            title: country.seoTitle || `${country.nameAz}də Təhsil`,
-            description: country.seoDescription || country.shortDescription,
+            title: country.seoTitle || `${locative(country.nameAz)} Təhsil`,
+            description,
             keywords: `${country.nameAz}, xaricdə təhsil, universitet, beynəlxalq təhsil`,
             alternates: { canonical: `/studyabroad/${slug}` },
             openGraph: {
-                title: `${country.nameAz}də Təhsil | Ingla School`,
-                description: country.shortDescription,
+                title: `${locative(country.nameAz)} Təhsil | Ingla School`,
+                description,
                 type: 'website',
                 locale: 'az_AZ',
             },
@@ -71,7 +75,7 @@ async function getCountryData(slug: string) {
         };
     } catch (error) {
         console.error('Error fetching country data:', error);
-        return null;
+        throw error;
     }
 }
 

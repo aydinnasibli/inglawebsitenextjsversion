@@ -31,7 +31,7 @@ async function withCardExcerpts(posts: PostListItem[]): Promise<PostListItem[]> 
         posts.map(async (post) => {
             let excerpt = excerptFrom(post.excerpt, CARD_EXCERPT_CHARS)
             if (!excerpt) {
-                const full = await getPostBySlug(post.slug).catch(() => null)
+                const full = await getPostBySlug(post.slug)
                 excerpt = excerptFrom(full?.body, CARD_EXCERPT_CHARS)
             }
             return { ...post, excerpt: excerpt || null }
@@ -45,7 +45,7 @@ async function getBlogData() {
         return { posts: await withCardExcerpts(posts), categories }
     } catch (e) {
         console.error('Failed to fetch blog data:', e)
-        return { posts: [], categories: [] }
+        throw e
     }
 }
 

@@ -25,7 +25,7 @@ async function getStudyAbroadData() {
         return { countries, fairs };
     } catch (error) {
         console.error('Error fetching study abroad data:', error);
-        return { countries: [], fairs: [] };
+        throw error;
     }
 }
 
@@ -38,7 +38,7 @@ async function getStudyAbroadFaqs(): Promise<FAQItem[]> {
             .map((i) => ({ id: i.id, question: i.question, answer: i.answer, category: i.category }));
     } catch (error) {
         console.error('Error fetching study abroad FAQs:', error);
-        return [];
+        throw error;
     }
 }
 

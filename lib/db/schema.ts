@@ -357,6 +357,17 @@ export const adminLoginAttempts = pgTable(
  * Single row (id = 1). Sessions issued before sessionsValidAfter are rejected,
  * which is how "sign out on all devices" works (lib/admin/auth.ts).
  */
+/** One row per contact/registration email sent; read by the per-IP rate limit. */
+export const formSubmissions = pgTable(
+    'form_submissions',
+    {
+        id: id(),
+        ip: text().notNull(),
+        createdAt: createdAt(),
+    },
+    (t) => [index('form_submissions_created_at_idx').on(t.createdAt)],
+)
+
 export const adminSettings = pgTable('admin_settings', {
     id: integer().primaryKey().default(1),
     sessionsValidAfter: timestamp({ withTimezone: true }).notNull().defaultNow(),

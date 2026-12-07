@@ -91,7 +91,7 @@ export default async function BlogPostPage({ params }: Props) {
     // of leaving a blank area under the picture.
     const leadBlocks = toPlainText(post.body) ? [] : toTextBlocks(post.excerpt)
 
-    const morePosts = (await getPosts().catch(() => []))
+    const morePosts = (await getPosts())
         .filter((p) => p.id !== post.id)
         .slice(0, 3)
 

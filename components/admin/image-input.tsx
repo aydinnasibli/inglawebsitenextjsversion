@@ -23,7 +23,9 @@ const iconButton =
 /** Re-encoded before upload when large. GIF is left alone: it may be animated. */
 const SHRINKABLE = ["image/jpeg", "image/png", "image/webp", "image/avif"];
 const MAX_EDGE = 2400;
-const SHRINK_ABOVE_BYTES = 1.5 * 1024 * 1024;
+// Low enough to catch PNG photos and screenshots (often 0.5–1.5 MB that WebP
+// cuts to a fraction); a re-encode that isn't smaller is discarded anyway.
+const SHRINK_ABOVE_BYTES = 500 * 1024;
 const QUALITY = 0.85;
 
 interface Prepared {
@@ -59,7 +61,7 @@ function withExtension(name: string, ext: string) {
 
 /**
  * Reads the image's size and, for big photos (long edge over 2400px or more
- * than 1.5 MB), scales it down to a 2400px long edge and re-encodes it as
+ * than 500 KB), scales it down to a 2400px long edge and re-encodes it as
  * WebP in the browser. The original is kept whenever that doesn't make the
  * file smaller or the browser can't do it.
  */

@@ -78,7 +78,7 @@ export default async function NewsPostPage({ params }: Props) {
     // instead of leaving a blank area under the picture.
     const leadBlocks = toPlainText(post.body) ? [] : toTextBlocks(post.excerpt)
 
-    const moreNews = (await getNews().catch(() => []))
+    const moreNews = (await getNews())
         .filter((n) => n.id !== post.id)
         .slice(0, 3)
 
