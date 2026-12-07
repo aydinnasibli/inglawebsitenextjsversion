@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Cropper, { type Area } from "react-easy-crop";
-import { Crop, Loader2, Maximize, RotateCcw, Scan, X } from "lucide-react";
+import { Crop, Loader2, RotateCcw, Scan, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { focusPosition } from "@/components/CmsImage";
@@ -96,13 +96,9 @@ function FramePreview({ image, aspect, alwaysCover, overlay, className }: {
     if (aspect === "natural") {
         // Mirrors <ArticleCover>: the image in its own shape, tall ones whole at 4:5.
         const ratio = image.width && image.height ? image.width / image.height : null;
-        if (!ratio) aspect = "16 / 9";
-        else {
-            aspect = String(Math.max(ratio, 4 / 5));
-            image = ratio < 4 / 5 ? { ...image, fit: "contain" } : { ...image, fit: undefined, focus: undefined };
-        }
+        aspect = ratio ? String(Math.max(ratio, 4 / 5)) : "16 / 9";
     }
-    const contain = image.fit === "contain" && !alwaysCover;
+    const contain = !alwaysCover;
     return (
         <div className={cn("relative overflow-hidden rounded-lg bg-slate-200", className)} style={{ aspectRatio: aspect }}>
             {contain && (
@@ -384,34 +380,18 @@ export function ImageFramingDialog({ open, value, folder, onClose, onSave }: {
                                 </div>
                             ) : (
                                 <div role="tabpanel" className="flex flex-col gap-4">
-                                    <fieldset>
-                                        <legend className="mb-2 text-sm font-medium text-slate-700">Çərçivədə necə görünsün</legend>
-                                        <div className="flex flex-wrap gap-2">
-                                            <button type="button" aria-pressed={draft.fit !== "contain"} onClick={() => setDraft((d) => ({ ...d, fit: undefined }))} className={cn(chip, draft.fit !== "contain" ? chipOn : chipOff)}>
-                                                <Scan className="size-4" aria-hidden /> Çərçivəni doldur
+                                    <p className="text-sm text-slate-500">
+                                        Şəkil saytda hər yerdə tam göstərilir; boş qalan yer şəklin bulanıq surəti ilə dolur. Fokus nöqtəsi yalnız kiçik şəkillərdə istifadə olunur.
+                                    </p>
+                                    <div className="flex flex-col gap-2">
+                                        <p className="text-sm font-medium text-slate-700">Fokus nöqtəsi — şəklin ən vacib yerinə toxunun</p>
+                                        <FocusPicker image={draft} onChange={(focus) => setDraft((d) => ({ ...d, focus }))} />
+                                        {draft.focus && (
+                                            <button type="button" onClick={() => setDraft((d) => ({ ...d, focus: undefined }))} className={cn(chip, chipOff, "self-start")}>
+                                                <RotateCcw className="size-4" aria-hidden /> Mərkəzə qaytar
                                             </button>
-                                            <button type="button" aria-pressed={draft.fit === "contain"} onClick={() => setDraft((d) => ({ ...d, fit: "contain" }))} className={cn(chip, draft.fit === "contain" ? chipOn : chipOff)}>
-                                                <Maximize className="size-4" aria-hidden /> Şəkli tam göstər
-                                            </button>
-                                        </div>
-                                        <p className="mt-2 text-sm text-slate-500">
-                                            {draft.fit === "contain"
-                                                ? "Şəkil heç bir çərçivədə kəsilmir; boş qalan yer şəklin bulanıq surəti ilə dolur. Mətnli afişalar üçün uyğundur."
-                                                : "Şəkil hər çərçivəni doldurur, artıq hissələri kəsilir. Aşağıda vacib nöqtəni seçin ki, həmişə görünsün."}
-                                        </p>
-                                    </fieldset>
-                                    {draft.fit !== "contain" && (
-                                        <div className="flex flex-col gap-2">
-                                            <p className="text-sm font-medium text-slate-700">Fokus nöqtəsi — şəklin ən vacib yerinə toxunun</p>
-                                            <FocusPicker image={draft} onChange={(focus) => setDraft((d) => ({ ...d, focus }))} />
-                                            {draft.focus && (
-                                                <button type="button" onClick={() => setDraft((d) => ({ ...d, focus: undefined }))} className={cn(chip, chipOff, "self-start")}>
-                                                    <RotateCcw className="size-4" aria-hidden /> Mərkəzə qaytar
-                                                </button>
-                                            )}
-                                        </div>
-                                    )}
-                                    {draft.fit === "contain" && <FramePreview image={draft} aspect="16 / 9" className="mx-auto w-full max-w-2xl" />}
+                                        )}
+                                    </div>
                                 </div>
                             )}
                         </section>
