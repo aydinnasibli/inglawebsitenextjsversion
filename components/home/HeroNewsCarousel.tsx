@@ -2,6 +2,7 @@
 
 import { useState, useSyncExternalStore, type FocusEvent, type PointerEvent } from "react";
 import Image from "next/image";
+import { CmsImage } from "@/components/CmsImage";
 import Link from "next/link";
 import { AnimatePresence, motion, type Variants } from "framer-motion";
 import { ArrowRight, Calendar, ImageIcon } from "lucide-react";
@@ -196,10 +197,10 @@ function NewsRow({ post, basePath }: { post: NewsListItem; basePath: HeadlineBas
         >
             <span className="relative h-12 w-16 shrink-0 overflow-hidden rounded-lg bg-slate-100">
                 {post.mainImage ? (
-                    <Image
-                        src={post.mainImage.url}
+                    <CmsImage
+                        image={post.mainImage}
+                        alwaysCover
                         alt=""
-                        fill
                         sizes="64px"
                         draggable={false}
                         className="object-cover transition-transform duration-300 group-hover:scale-105"

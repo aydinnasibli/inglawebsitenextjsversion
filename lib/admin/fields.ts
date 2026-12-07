@@ -33,7 +33,12 @@ export type Field =
           notBefore?: string
       })
     | (Base & { type: 'select'; options: Option[]; defaultValue?: string })
-    | (Base & { type: 'image'; caption?: boolean })
+    | (Base & {
+          type: 'image'
+          caption?: boolean
+          /** Crop, focus point and fit, previewed in the frames blog and news covers appear in. */
+          framing?: boolean
+      })
     | (Base & { type: 'gallery' })
     | (Base & { type: 'stringList' })
     | (Base & { type: 'objectList'; fields: Field[]; itemTitle: string })

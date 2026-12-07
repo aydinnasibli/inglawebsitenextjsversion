@@ -370,7 +370,7 @@ export const collections: Collection[] = [
             { name: 'title', label: 'Başlıq', type: 'text', required: true },
             { name: 'slug', label: 'URL ünvanı (slug)', type: 'slug', source: 'title', required: true, advanced: true, help: 'Səhifənin ünvanı. Başlıqdan avtomatik yaradılır; dəyişsəniz köhnə keçidlər işləməyəcək.' },
             { name: 'authorId', label: 'Müəllif', type: 'reference', collection: 'authors', required: true },
-            { name: 'mainImage', label: 'Əsas şəkil', type: 'image' },
+            { name: 'mainImage', label: 'Əsas şəkil', type: 'image', framing: true },
             { name: 'categoryIds', label: 'Kateqoriyalar', type: 'references', collection: 'blog-categories' },
             { name: 'publishedAt', label: 'Dərc tarixi', type: 'datetime', required: true, defaultNow: true },
             { name: 'excerpt', label: 'Qısa məzmun', type: 'textarea', rows: 3 },
@@ -427,7 +427,7 @@ export const collections: Collection[] = [
         fields: [
             { name: 'title', label: 'Başlıq', type: 'text', required: true },
             { name: 'slug', label: 'URL ünvanı (slug)', type: 'slug', source: 'title', required: true, advanced: true, help: 'Səhifənin ünvanı. Başlıqdan avtomatik yaradılır; dəyişsəniz köhnə keçidlər işləməyəcək.' },
-            { name: 'mainImage', label: 'Əsas şəkil', type: 'image' },
+            { name: 'mainImage', label: 'Əsas şəkil', type: 'image', framing: true },
             { name: 'categoryIds', label: 'Kateqoriyalar', type: 'references', collection: 'news-categories' },
             { name: 'publishedAt', label: 'Dərc tarixi', type: 'datetime', required: true, defaultNow: true },
             { name: 'excerpt', label: 'Qısa məzmun', type: 'textarea', rows: 3 },

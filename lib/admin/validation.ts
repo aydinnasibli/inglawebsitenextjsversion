@@ -47,12 +47,26 @@ function textSchema(field: Extract<Field, { type: 'text' | 'textarea' | 'url' | 
     return base.nullable().transform((v) => (v == null ? null : emptyToNull(v)))
 }
 
+const percent = z.number().min(0).max(100)
+
 const imageAsset = z.object({
     url: z.string().refine((v) => isAllowedImageSrc(v), 'Şəkilləri idarəetmə paneli vasitəsilə yükləyin.'),
     alt: z.string().trim().max(300, tooLong(300)).optional().transform((v) => v || undefined),
     caption: z.string().trim().max(300, tooLong(300)).optional().transform((v) => v || undefined),
     width: z.number().int().positive().optional(),
     height: z.number().int().positive().optional(),
+    focus: z.object({ x: percent, y: percent }).optional(),
+    fit: z.literal('contain').optional(),
+    source: z
+        .object({
+            url: z.string().refine((v) => isAllowedImageSrc(v), 'Şəkilləri idarəetmə paneli vasitəsilə yükləyin.'),
+            width: z.number().int().positive().optional(),
+            height: z.number().int().positive().optional(),
+        })
+        .optional(),
+    crop: z
+        .object({ x: percent, y: percent, width: percent, height: percent, aspect: z.string().max(20) })
+        .optional(),
 })
 
 /** Drops empty values so jsonb objects only hold what was filled in. */

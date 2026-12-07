@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from "react";
 import Link from "next/link";
-import Image from "next/image";
+import { CmsImage } from "@/components/CmsImage";
 import { ArrowRight, Calendar, Newspaper, X } from "lucide-react";
 import type { NewsCategory, NewsListItem } from "@/types/content";
 import { formatDate } from "@/lib/format-date";
@@ -182,10 +182,9 @@ export default function NewsClient({ posts, categories }: NewsClientProps) {
                                 >
                                     <div className="lg:w-2/5 overflow-hidden h-56 lg:h-auto relative">
                                         {featuredPost.mainImage ? (
-                                            <Image
-                                                src={featuredPost.mainImage.url}
+                                            <CmsImage
+                                                image={featuredPost.mainImage}
                                                 alt={featuredPost.title}
-                                                fill
                                                 sizes={FEATURED_IMAGE_SIZES}
                                                 loading="eager"
                                                 fetchPriority="high"
@@ -244,10 +243,9 @@ export default function NewsClient({ posts, categories }: NewsClientProps) {
                                         >
                                             <div className="aspect-video overflow-hidden relative shrink-0 bg-slate-100">
                                                 {post.mainImage ? (
-                                                    <Image
-                                                        src={post.mainImage.url}
+                                                    <CmsImage
+                                                        image={post.mainImage}
                                                         alt={post.title}
-                                                        fill
                                                         sizes={CARD_IMAGE_SIZES}
                                                         className="object-cover group-hover:scale-105 transition-transform duration-300"
                                                     />

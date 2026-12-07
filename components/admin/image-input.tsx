@@ -3,11 +3,14 @@
 import { useId, useRef, useState } from "react";
 import Image from "next/image";
 import { upload } from "@vercel/blob/client";
-import { ArrowLeft, ArrowRight, ImagePlus, Loader2, RefreshCw, Trash2, TriangleAlert } from "lucide-react";
+import { ArrowLeft, ArrowRight, Crop, ImagePlus, Loader2, RefreshCw, Trash2, TriangleAlert } from "lucide-react";
 import { toast } from "sonner";
 
 import type { ImageAsset } from "@/lib/db/schema";
+import { focusPosition } from "@/components/CmsImage";
 import { cn } from "@/lib/utils";
+
+import { ImageFramingDialog } from "./image-framing";
 
 const ACCEPT = "image/jpeg,image/png,image/webp,image/avif,image/gif";
 const MAX_BYTES = 15 * 1024 * 1024;
@@ -225,6 +228,7 @@ export function ImageInput({
     onChange,
     folder,
     withCaption,
+    framing,
     invalid,
     required,
 }: {
@@ -233,11 +237,14 @@ export function ImageInput({
     onChange: (v: ImageAsset | null | ((prev: ImageAsset | null) => ImageAsset | null)) => void;
     folder: string;
     withCaption?: boolean;
+    /** Offer crop, focus point and fit, with a preview of the site's frames (blog and news covers). */
+    framing?: boolean;
     invalid?: boolean;
     required?: boolean;
 }) {
     const { progress, uploading, run } = useUploader(folder);
     const replaceRef = useRef<HTMLInputElement>(null);
+    const [framingOpen, setFramingOpen] = useState(false);
 
     const replace = async (files: File[]) => {
         const [uploaded] = await run(files.slice(0, 1));
@@ -250,11 +257,21 @@ export function ImageInput({
     }
 
     const altMissing = !value.alt?.trim();
+    // The site's frames are 16:9 to 1:1; a portrait or very wide photo loses a lot in them.
+    const ratio = value.width && value.height ? value.width / value.height : null;
+    const needsFraming = framing && ratio !== null && (ratio < 1.2 || ratio > 2.2) && !value.focus && !value.fit && !value.crop;
 
     return (
         <div className="flex flex-col gap-3 rounded-xl border border-slate-200 p-3 sm:flex-row">
             <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden rounded-lg bg-slate-100 sm:w-48">
-                <Image src={value.url} alt={value.alt ?? ""} fill sizes="(max-width: 640px) 100vw, 192px" className="object-cover" />
+                <Image
+                    src={value.url}
+                    alt={value.alt ?? ""}
+                    fill
+                    sizes="(max-width: 640px) 100vw, 192px"
+                    className={framing && value.fit === "contain" ? "object-contain" : "object-cover"}
+                    style={framing && value.fit !== "contain" ? { objectPosition: focusPosition(value) } : undefined}
+                />
                 {uploading && (
                     <div className="absolute inset-0 grid place-items-center bg-white/80 text-sm font-medium text-slate-700">
                         <Loader2 className="size-5 animate-spin" aria-hidden /> {progress ?? 0}%
@@ -286,7 +303,23 @@ export function ImageInput({
                         <input id={`${id}-caption`} value={value.caption ?? ""} onChange={(e) => onChange({ ...value, caption: e.target.value })} className={smallInput} />
                     </>
                 )}
+                {needsFraming && (
+                    <p className="flex items-start gap-1.5 text-xs leading-snug text-amber-800">
+                        <TriangleAlert className="mt-px size-3.5 shrink-0" aria-hidden />
+                        {ratio! < 1.2 ? "Şəkil şaquli və ya kvadratdır" : "Şəkil çox enlidir"}{" — "}saytın çərçivələrində kəsiləcək. &quot;Kəs və yerləşdir&quot; ilə necə görünəcəyini yoxlayın.
+                    </p>
+                )}
                 <div className="mt-auto flex flex-wrap gap-2 pt-1">
+                    {framing && (
+                        <button
+                            type="button"
+                            onClick={() => setFramingOpen(true)}
+                            disabled={uploading}
+                            className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-slate-900 px-3 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+                        >
+                            <Crop className="size-4" aria-hidden /> Kəs və yerləşdir
+                        </button>
+                    )}
                     <button
                         type="button"
                         onClick={() => replaceRef.current?.click()}
@@ -318,6 +351,16 @@ export function ImageInput({
                     />
                 </div>
             </div>
+            {framing && (
+                <ImageFramingDialog
+                    open={framingOpen}
+                    value={value}
+                    folder={folder}
+                    onClose={() => setFramingOpen(false)}
+                    // Keep alt and caption as they are now.
+                    onSave={(patch) => onChange((prev) => (prev ? { ...prev, ...patch } : prev))}
+                />
+            )}
         </div>
     );
 }

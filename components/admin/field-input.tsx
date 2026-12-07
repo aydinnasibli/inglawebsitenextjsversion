@@ -230,6 +230,7 @@ export function FieldInput({ field, value, onChange, path, ctx, slugSource }: Fi
                     onChange={onChange}
                     folder={ctx.uploadFolder}
                     withCaption={field.caption}
+                    framing={field.framing}
                     invalid={Boolean(error)}
                     required={field.required}
                 />

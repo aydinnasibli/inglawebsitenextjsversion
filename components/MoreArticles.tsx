@@ -1,4 +1,5 @@
-import Image from "next/image";
+import { CmsImage } from "@/components/CmsImage";
+import type { ImageAsset } from "@/lib/db/schema";
 import Link from "next/link";
 import { ArrowRight, Calendar, ImageIcon } from "lucide-react";
 import { formatDate } from "@/lib/format-date";
@@ -10,7 +11,7 @@ interface ArticleCard {
     title: string;
     excerpt?: string | null;
     publishedAt: string;
-    mainImage?: { url: string } | null;
+    mainImage?: ImageAsset | null;
 }
 
 const CARD_IMAGE_SIZES =
@@ -45,10 +46,9 @@ export default function MoreArticles({
                     >
                         <div className="relative aspect-video overflow-hidden bg-slate-100 shrink-0">
                             {item.mainImage ? (
-                                <Image
-                                    src={item.mainImage.url}
+                                <CmsImage
+                                    image={item.mainImage}
                                     alt=""
-                                    fill
                                     sizes={CARD_IMAGE_SIZES}
                                     className="object-cover group-hover:scale-105 transition-transform duration-300"
                                 />

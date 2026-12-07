@@ -1,5 +1,5 @@
 import { Metadata } from 'next'
-import Image from 'next/image'
+import { CmsImage } from '@/components/CmsImage'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Calendar, ArrowLeft } from 'lucide-react'
@@ -140,10 +140,9 @@ export default async function NewsPostPage({ params }: Props) {
 
                         {post.mainImage && (
                             <div className="relative w-full aspect-video mb-12 md:mb-16 rounded-3xl overflow-hidden shadow-2xl border border-slate-200">
-                                <Image
-                                    src={post.mainImage.url}
+                                <CmsImage
+                                    image={post.mainImage}
                                     alt={post.mainImage.alt || post.title}
-                                    fill
                                     sizes={HERO_IMAGE_SIZES}
                                     loading="eager"
                                     fetchPriority="high"

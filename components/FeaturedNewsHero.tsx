@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { CmsImage } from "@/components/CmsImage";
 import Link from "next/link";
 import { ArrowRight, Calendar, ImageIcon } from "lucide-react";
 import type { HomepageNews, NewsListItem } from "@/types/content";
@@ -37,10 +37,9 @@ export function BigNewsCard({ post, variant = "section", basePath = "/news", pre
             className={`group relative overflow-hidden rounded-2xl bg-slate-900 flex flex-col shadow-xl hover:shadow-2xl transition-all duration-300 ease-out ${frame}`}
         >
             {post.mainImage && (
-                <Image
-                    src={post.mainImage.url}
+                <CmsImage
+                    image={post.mainImage}
                     alt={post.title}
-                    fill
                     sizes={hero ? HERO_CARD_SIZES : BIG_CARD_SIZES}
                     // In the hero it is the largest image on the first screen.
                     preload={preload ?? variant === "hero"}
@@ -91,10 +90,10 @@ export function SmallNewsCard({ post, basePath = "/news" }: { post: NewsListItem
             {/* Thumbnail */}
             <div className="relative w-20 h-16 rounded-lg overflow-hidden shrink-0 bg-slate-100">
                 {post.mainImage ? (
-                    <Image
-                        src={post.mainImage.url}
+                    <CmsImage
+                        image={post.mainImage}
+                        alwaysCover
                         alt={post.title}
-                        fill
                         sizes="80px"
                         className="object-cover group-hover:scale-105 transition-transform duration-300"
                     />

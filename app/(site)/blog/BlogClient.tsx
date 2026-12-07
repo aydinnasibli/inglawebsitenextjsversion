@@ -3,6 +3,7 @@
 import { useState, useMemo } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { CmsImage } from "@/components/CmsImage";
 import { ArrowRight, ImageIcon, SearchX, Sparkles, User, X } from 'lucide-react';
 import type { BlogCategory, PostListItem } from "@/types/content";
 import { formatDate } from "@/lib/format-date";
@@ -186,10 +187,9 @@ export default function BlogClient({ posts, categories }: BlogClientProps) {
                                 >
                                     <div className="lg:w-1/2 overflow-hidden h-64 lg:h-auto relative">
                                         {featuredPost.mainImage ? (
-                                            <Image
-                                                src={featuredPost.mainImage.url}
+                                            <CmsImage
+                                                image={featuredPost.mainImage}
                                                 alt={featuredPost.title}
-                                                fill
                                                 sizes={FEATURED_IMAGE_SIZES}
                                                 loading="eager"
                                                 fetchPriority="high"
@@ -269,10 +269,9 @@ export default function BlogClient({ posts, categories }: BlogClientProps) {
                                             {/* Thumbnail */}
                                             <div className="aspect-video overflow-hidden relative shrink-0">
                                                 {post.mainImage ? (
-                                                    <Image
-                                                        src={post.mainImage.url}
+                                                    <CmsImage
+                                                        image={post.mainImage}
                                                         alt={post.title}
-                                                        fill
                                                         sizes={CARD_IMAGE_SIZES}
                                                         className="object-cover group-hover:scale-105 transition-transform duration-300"
                                                     />
@@ -361,10 +360,10 @@ export default function BlogClient({ posts, categories }: BlogClientProps) {
                                 >
                                     <div className="aspect-video overflow-hidden relative">
                                         {filteredPosts[0].mainImage ? (
-                                            <Image
-                                                src={filteredPosts[0].mainImage.url}
+                                            <CmsImage
+                                                image={filteredPosts[0].mainImage}
                                                 alt={filteredPosts[0].title}
-                                                fill sizes="(min-width: 640px) 384px, 92vw" className="object-cover group-hover:scale-105 transition-transform duration-300"
+                                                sizes="(min-width: 640px) 384px, 92vw" className="object-cover group-hover:scale-105 transition-transform duration-300"
                                             />
                                         ) : (
                                             <div className="w-full h-full bg-slate-100 flex items-center justify-center">

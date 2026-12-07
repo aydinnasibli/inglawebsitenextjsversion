@@ -20,6 +20,19 @@ export interface ImageAsset {
     caption?: string
     width?: number
     height?: number
+    /**
+     * Point (0–100 % from the left / top) that stays in view when a frame
+     * crops the image. Missing means the centre.
+     */
+    focus?: { x: number; y: number }
+    /** 'contain' shows the whole image over a blurred copy of itself instead of cropping it to the frame. */
+    fit?: 'contain'
+    /**
+     * Set when `url` is a crop made in the admin: the uploaded original and the
+     * crop area within it (percentages), so the crop can be reopened and changed.
+     */
+    source?: { url: string; width?: number; height?: number }
+    crop?: { x: number; y: number; width: number; height: number; aspect: string }
 }
 
 export interface ContactInfo {
