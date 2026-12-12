@@ -496,7 +496,7 @@ export const collections: Collection[] = [
             { name: 'name', label: 'Ad və soyad', type: 'text', required: true },
             { name: 'position', label: 'Vəzifə və ya status', type: 'text', help: 'Məsələn, tələbə, valideyn, məzun.' },
             { name: 'company', label: 'Şirkət və ya təhsil müəssisəsi', type: 'text', help: 'İstəyə bağlı: harada işləyir və ya oxuyur.' },
-            { name: 'testimonial', label: 'Rəy', type: 'textarea', required: true, max: 300, rows: 4 },
+            { name: 'testimonial', label: 'Rəy', type: 'textarea', required: true, max: 1000, rows: 8 },
             { name: 'image', label: 'Foto', type: 'image', help: 'Rəy yazanın fotosu (istəyə bağlı).' },
             { name: 'rating', label: 'Qiymətləndirmə', type: 'number', integer: true, min: 1, max: 5, defaultValue: 5, required: true, help: '1-dən 5-ə qədər ulduz.' },
             {
