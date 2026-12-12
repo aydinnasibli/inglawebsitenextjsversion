@@ -7,11 +7,11 @@ import { usePageHidden, usePrefersReducedMotion } from "@/lib/use-page-state";
 import type { TestimonialItem } from "@/types/faq-testimonials";
 
 /** How long each step stays before the row moves on by one review. */
-const STEP_MS = 5000;
+const STEP_MS = 3000;
 
 /**
  * Every active review from the admin's "Rəylər" collection in one row: 1 card
- * on phones, 2 on tablets, 3 from lg. It moves on by one card every 5s and
+ * on phones, 2 on tablets, 3 from lg. It moves on by one card every 3s and
  * wraps to the start after the last one. Visitors can swipe or use the arrows;
  * any of that restarts the timer. Pauses on mouse hover, keyboard focus and a
  * hidden tab; stays still for visitors who ask for reduced motion.
