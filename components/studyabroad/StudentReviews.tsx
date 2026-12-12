@@ -13,8 +13,8 @@ export default function StudentReviews({ reviews }: { reviews: TestimonialItem[]
         <section aria-labelledby="studyabroad-reviews-title" className="bg-white py-16 md:py-20">
             <div className="container-page">
                 <div className="mb-10">
-                    <p className="eyebrow mb-2">Tələbə Rəyləri</p>
-                    <h2 id="studyabroad-reviews-title" className="text-section-title font-black text-slate-900">Uğur Hekayələri</h2>
+                    <p className="eyebrow mb-2">Rəylər</p>
+                    <h2 id="studyabroad-reviews-title" className="text-section-title font-black text-slate-900">Tələbə Rəyləri</h2>
                 </div>
 
                 {/* Phone and tablet: swipeable row. lg+: grid. */}

@@ -1,8 +1,8 @@
-import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, Star, User } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import BentoBox, { type BentoItem } from "@/components/BentoBox";
 import FaqList from "@/components/FaqList";
+import ReviewsCarousel from "@/components/home/ReviewsCarousel";
 import CountryCard, { type CountryCardData } from "@/components/studyabroad/CountryCard";
 import type { FAQItem, TestimonialItem } from "@/types/faq-testimonials";
 
@@ -66,42 +66,11 @@ export function TestimonialsSection({ testimonials }: { testimonials: Testimonia
         <section className="py-20 bg-white">
             <div className="container-page">
                 <div className="text-center mb-14">
-                    <p className="eyebrow mb-2">Tələbə Rəyləri</p>
-                    <h2 className="text-3xl md:text-4xl font-black text-slate-900">Uğur Hekayələri</h2>
+                    <p className="eyebrow mb-2">Rəylər</p>
+                    <h2 className="text-3xl md:text-4xl font-black text-slate-900">Tələbə Rəyləri</h2>
                     <p className="text-slate-500 mt-3 max-w-xl mx-auto">Ingla School məzunları öz təcrübələrini paylaşır.</p>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {testimonials.slice(0, 3).map((t) => (
-                        <div key={t.id} className="bg-background-light p-8 rounded-2xl border border-slate-100 flex flex-col gap-5">
-                            <div className="flex gap-0.5">
-                                {[...Array(5)].map((_, i) => (
-                                    <Star key={i} className={`w-4 h-4 ${i < t.rating ? "fill-primary text-primary" : "text-slate-300"}`} />
-                                ))}
-                            </div>
-                            <p className="text-slate-700 italic text-sm leading-relaxed flex-1">
-                                &ldquo;{t.testimonial}&rdquo;
-                            </p>
-                            <div className="flex items-center gap-3 pt-4 border-t border-slate-100">
-                                <div className="size-10 rounded-full overflow-hidden bg-slate-200 shrink-0">
-                                    {t.image ? (
-                                        <Image src={t.image} alt={t.name} width={40} height={40} className="object-cover w-full h-full" />
-                                    ) : (
-                                        <div className="w-full h-full flex items-center justify-center">
-                                            <User className="w-4 h-4 text-slate-400" />
-                                        </div>
-                                    )}
-                                </div>
-                                <div>
-                                    <p className="text-sm font-bold text-slate-900 flex items-center gap-1">
-                                        {t.name}
-                                        {t.featured && <BadgeCheck className="w-3.5 h-3.5 text-primary" />}
-                                    </p>
-                                    <p className="text-xs text-slate-500">{t.position}{t.company && ` · ${t.company}`}</p>
-                                </div>
-                            </div>
-                        </div>
-                    ))}
-                </div>
+                <ReviewsCarousel reviews={testimonials} />
             </div>
         </section>
     );

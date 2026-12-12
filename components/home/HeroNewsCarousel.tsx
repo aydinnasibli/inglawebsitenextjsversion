@@ -10,38 +10,13 @@ import {
     BigNewsCard, HERO_CARD_FRAME, HERO_CARD_SIZES, NewsLabel, type HeadlineBase,
 } from "@/components/FeaturedNewsHero";
 import { formatDate } from "@/lib/format-date";
+import { usePageHidden, usePrefersReducedMotion } from "@/lib/use-page-state";
 import type { NewsListItem } from "@/types/content";
 
 /** How long each story stays big before the next one takes its place. */
 const SLIDE_MS = 6000;
 /** ease-out-quint: fast start, long soft landing. */
 const EASE = [0.22, 1, 0.36, 1] as const;
-
-const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
-
-function subscribeReducedMotion(onChange: () => void) {
-    const query = window.matchMedia(REDUCED_MOTION);
-    query.addEventListener("change", onChange);
-    return () => query.removeEventListener("change", onChange);
-}
-
-function subscribeVisibility(onChange: () => void) {
-    document.addEventListener("visibilitychange", onChange);
-    return () => document.removeEventListener("visibilitychange", onChange);
-}
-
-/**
- * The server assumes reduced motion, so nothing moves before hydration and
- * the global reduced-motion CSS (which shortens every animation to 0.01ms)
- * can never fire the timer in a loop.
- */
-function usePrefersReducedMotion() {
-    return useSyncExternalStore(subscribeReducedMotion, () => window.matchMedia(REDUCED_MOTION).matches, () => true);
-}
-
-function usePageHidden() {
-    return useSyncExternalStore(subscribeVisibility, () => document.hidden, () => false);
-}
 
 function subscribeLoad(onChange: () => void) {
     window.addEventListener("load", onChange);
