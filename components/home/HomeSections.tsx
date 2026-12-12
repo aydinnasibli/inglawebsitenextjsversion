@@ -78,7 +78,7 @@ export function TestimonialsSection({ testimonials }: { testimonials: Testimonia
                                     <Star key={i} className={`w-4 h-4 ${i < t.rating ? "fill-primary text-primary" : "text-slate-300"}`} />
                                 ))}
                             </div>
-                            <p className="text-slate-700 italic text-sm leading-relaxed line-clamp-4 flex-1">
+                            <p className="text-slate-700 italic text-sm leading-relaxed flex-1">
                                 &ldquo;{t.testimonial}&rdquo;
                             </p>
                             <div className="flex items-center gap-3 pt-4 border-t border-slate-100">
